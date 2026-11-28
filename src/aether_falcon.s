@@ -24,6 +24,7 @@ start:
     move.w  #135,cam_alt
     jsr     init_terrain_lut_68040
     jsr     thea1200_init_hw
+    jsr     af_play_vector_intro
     jsr     exo_run_prologue
     jsr     exo_run_title_menu
     jsr     hud_fps_init
@@ -33,6 +34,7 @@ mainloop:
     jsr     thea1200_read_peripherals
     cmp.b   #$54,kbd_held_raw
     bne.s   .no_sv
+    clr.b   kbd_held_raw
     jsr     exo_play_sfx_ping
     jsr     exo_save_game
 .no_sv:
@@ -53,7 +55,7 @@ mainloop:
     subq.w  #1,cine_bar_h
     jsr     cine_draw_letterbox
 .no_lb:
-    cmp.b   #$37,kbd_held_raw
+    cmp.b   #$36,kbd_held_raw
     bne.w   .no_md
     clr.b   kbd_held_raw
     addq.b  #1,aga_mood
@@ -148,10 +150,12 @@ scene_timeline_table: dc.l 0,0,0,0
     include "hud_fps.i"
     include "exo_ship_hud.i"
     include "exo_world_objs.i"
+    include "space_station_port.i"
     include "exo_menu.i"
     include "exo_save_load.i"
     include "exo_sound.i"
     include "exo_victory.i"
+    include "af_cutscene_player.i"
     even
 sin_tab:
     dc.w 256,256,256,255,255,254,253,252,251,250,248,247,245,243,241,239

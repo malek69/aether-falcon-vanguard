@@ -1,119 +1,133 @@
         section code,code
 exo_run_prologue:
         movem.l d0-d7/a0-a6,-(sp)
-        move.w  #64,cam_yaw
-        move.w  #64,user_yaw
-        move.w  #26,cine_bar_h
-        move.w  #320,d7
+        move.w  #256,aga_fade_lvl
+        lea     aga_pal256,a0
+        jsr     aga_apply_24bit_fade
+        move.w  #36,cine_bar_h
+        move.b  #1,in_space_mode
+        move.b  #1,ship_throttle
+        move.w  #240,d7
 .pr_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
-        sub.l   #160,cam_y
-        jsr     render_voxel_3d
-        jsr     cine_draw_letterbox
 
-        ; Ciemny panel napisow Prologu na srodku ekranu (Y=78..166)
-        lea     chunky_buf+78*320+32,a0
-        moveq   #87,d6
-.pb_y:  move.w  #255,d5
-.pb_x:  move.b  #128,(a0,d5.w)
-        dbf     d5,.pb_x
-        adda.w  #320,a0
-        dbf     d6,.pb_y
+        addq.w  #1,cam_yaw
+        and.w   #255,cam_yaw
+        move.w  #2,ship_speed_val
+        jsr     render_voxel_3d
+
+        ; Wyczysc Z-buffer i narysuj obracajaca sie Stacje Orbitalna Coriolis 3D oraz mysliwiec 3D!
+        jsr     vec3d_clear_zbuf_fast
+        clr.w   cam_ox
+        clr.w   cam_oy
+        move.w  #-150,cam_oz
+        clr.w   cam_sin
+        move.w  #256,cam_cos
+        clr.b   cam_3d_active
+
+        ; Stacja Coriolis w tle (po lewej)
+        move.w  d7,d0
+        and.w   #255,d0
+        move.w  #204,d1
+        move.w  #192,d2
+        move.w  #-55,d4
+        move.w  #-10,d5
+        move.w  #60,d6
+        lea     station_mesh_v(pc),a0
+        lea     station_mesh_n(pc),a2
+        lea     station_mesh_t(pc),a3
+        jsr     vec3d_draw_mesh_3d
+
+        ; Mysliwiec gracza 3D na pierwszym planie (po prawej)
+        move.w  #196,d0
+        move.w  d7,d1
+        lsl.w   #1,d1
+        and.w   #255,d1
+        move.w  #184,d2
+        move.w  #36,d4
+        move.w  #8,d5
+        move.w  #-45,d6
+        lea     exo_drone_mesh_v(pc),a0
+        lea     exo_drone_mesh_n(pc),a2
+        lea     exo_drone_mesh_t(pc),a3
+        jsr     vec3d_draw_mesh_3d
+
+        jsr     cine_draw_letterbox
+        lea     chunky_buf+36*320,a0
+        lea     chunky_buf+219*320,a1
+        moveq   #79,d5
+        move.l  #$9e9e9e9e,d0
+.ln_lp: move.l  d0,(a0)+
+        move.l  d0,(a1)+
+        dbf     d5,.ln_lp
+
+        lea     pro_title(pc),a2
+        lea     chunky_buf+16*320+92,a3
+        jsr     exo_hud_str
 
         lea     pro_l1(pc),a2
-        lea     chunky_buf+88*320+44,a3
-        bsr.w   .p_str
+        lea     chunky_buf+224*320+44,a3
+        jsr     exo_hud_str
         lea     pro_l2(pc),a2
-        lea     chunky_buf+108*320+44,a3
-        bsr.w   .p_str
+        lea     chunky_buf+234*320+32,a3
+        jsr     exo_hud_str
         lea     pro_l3(pc),a2
-        lea     chunky_buf+128*320+44,a3
-        bsr.w   .p_str
-        lea     pro_l4(pc),a2
-        lea     chunky_buf+152*320+76,a3
-        bsr.w   .p_str
+        lea     chunky_buf+244*320+44,a3
+        jsr     exo_hud_str
 
+        btst    #4,d7
+        beq.s   .pr_skt
+        lea     pro_l4(pc),a2
+        lea     chunky_buf+204*320+84,a3
+        jsr     exo_hud_str
+.pr_skt:
         clr.w   bbox_x1
         move.w  #319,bbox_x2
         clr.w   bbox_y1
         move.w  #255,bbox_y2
         jsr     c2p_160x128_to_aga
 
-        ; Ignoruj pierwsze 30 klatek (0.6s), zeby resztki klawiszy ze startu nie pominely intra
-        cmp.w   #290,d7
+        cmp.w   #220,d7
         bgt.s   .pr_nx
-        cmp.w   #290,d7
+        cmp.w   #220,d7
         bne.s   .pr_chk
         move.b  #$ff,kbd_last_press
         clr.b   mouse_lmb_click
 .pr_chk:move.b  kbd_last_press(pc),d0
-        cmp.b   #$40,d0                 ; Spacja
+        cmp.b   #$40,d0
         beq.s   .pr_dn
-        cmp.b   #$44,d0                 ; Enter
+        cmp.b   #$44,d0
         beq.s   .pr_dn
-        cmp.b   #$45,d0                 ; ESC
+        cmp.b   #$45,d0
         beq.s   .pr_dn
         tst.b   mouse_lmb_click
         bne.s   .pr_dn
 .pr_nx: dbf     d7,.pr_lp
-.pr_dn: move.b  #$ff,kbd_last_press
+.pr_dn: clr.w   ship_speed_val
+        clr.b   in_title_menu
+        move.b  #$ff,kbd_last_press
         clr.b   mouse_lmb_click
         movem.l (sp)+,d0-d7/a0-a6
         rts
-.p_str: moveq   #0,d0
-        move.b  (a2)+,d0
-        beq.s   .p_end
-        cmp.b   #10,d0
-        bge.s   .p_asc
-        subq.w  #1,d0
-        lsl.w   #3,d0
-        lea     pl_glyphs_5x7(pc),a4
-        add.l   d0,a4
-        bra.s   .p_gl
-.p_asc: sub.w   #32,d0
-        lsl.w   #3,d0
-        lea     hud_ascii_5x7,a4
-        add.l   d0,a4
-.p_gl:  move.l  a3,a5
-        moveq   #6,d3
-.p_ylp: move.b  (a4)+,d4
-        btst    #4,d4
-        beq.s   .pb3
-        move.b  #255,(a5)
-.pb3:   btst    #3,d4
-        beq.s   .pb2
-        move.b  #255,1(a5)
-.pb2:   btst    #2,d4
-        beq.s   .pb1
-        move.b  #255,2(a5)
-.pb1:   btst    #1,d4
-        beq.s   .pb0
-        move.b  #255,3(a5)
-.pb0:   btst    #0,d4
-        beq.s   .pnx
-        move.b  #255,4(a5)
-.pnx:   adda.w  #320,a5
-        dbf     d3,.p_ylp
-        addq.l  #6,a3
-        bra.s   .p_str
-.p_end: rts
+pro_title: dc.b "AETHER FALCON: VANGUARD",0
         IFD LANG_PL
-pro_l1: dc.b "ROK 2384. ORBITA PLANETY AETHER-IV.",0
-pro_l2: dc.b "KOLONIA STRACI",4,"A ",4,"ACZNO",7,2," Z FLOT",1,".",0
-pro_l3: dc.b "WYBIERZ PROFESJ",3," I ODBUDUJ SIE",2,".",0
+pro_l1: dc.b "ROK 2384. SEKTOR GRANICZNY SOLIS.",0
+pro_l2: dc.b "HANDLUJ, PRZEMYCAJ I POLUJ NA PIRAT",6,"W.",0
+pro_l3: dc.b "ULEPSZAJ STATEK I SKACZ MI",3,"DZY UK",4,"ADAMI.",0
 pro_l4: dc.b "[SPACJA / MYSZ = DALEJ]",0
         ELSE
-pro_l1: dc.b "YEAR 2384. ORBIT OF PLANET AETHER-IV.",0
-pro_l2: dc.b "THE COLONY LOST CONTACT WITH THE FLEET.",0
-pro_l3: dc.b "CHOOSE YOUR CLASS AND RESTORE THE GRID.",0
+pro_l1: dc.b "YEAR 2384. SOLIS FRONTIER SECTOR.",0
+pro_l2: dc.b "TRADE CARGO, SMUGGLE AND HUNT PIRATES.",0
+pro_l3: dc.b "UPGRADE YOUR SHIP ACROSS 6 STAR SYSTEMS.",0
 pro_l4: dc.b "[SPACE / MOUSE = CONTINUE]",0
         ENDC
         even
 
 exo_run_title_menu:
         movem.l d0-d7/a0-a6,-(sp)
-        clr.w   aga_fade_lvl
+        move.w  #256,aga_fade_lvl
+        move.w  #22,cine_bar_h
         move.w  #64,cam_yaw
         move.w  #64,user_yaw
         move.b  #$ff,kbd_last_press
@@ -180,7 +194,9 @@ exo_run_title_menu:
 .c4:    cmp.b   #$04,d0                 ; 4 = Wczytaj zapis
         bne.s   .c_s
         jsr     exo_load_game
-        bra.w   .tm_ok
+        tst.l   d0
+        beq.w   .tm_lp
+        bra.w   .tm_ld
 .c_s:   cmp.b   #$21,d0                 ; S = Wpisz wlasne ziarno SEED
         bne.s   .c_r
         move.b  #1,seed_edit_mode
@@ -259,13 +275,33 @@ exo_run_title_menu:
 .m_ld:  cmp.w   #154,d1
         bgt.w   .tm_lp
         jsr     exo_load_game
-.tm_ok: clr.b   in_title_menu
-        clr.b   kbd_matrix+$45
+        tst.l   d0
+        beq.w   .tm_lp
+.tm_ld: move.w  cam_yaw(pc),user_yaw
+        bra.s   .tm_go
+.tm_ok: move.w  #0,user_yaw
+        move.w  #0,cam_yaw
+        move.l  #$00005800,cam_x
+        move.l  #$00008000,cam_y
+        move.b  #1,in_space_mode
+        move.b  #1,ship_throttle
+        clr.b   current_system
+        move.l  #250,colony_credits
+.tm_go: clr.b   in_title_menu
+        lea     kbd_matrix,a0
+        moveq   #31,d0
+.cl_km: clr.l   (a0)+
+        dbf     d0,.cl_km
+        move.w  #160,mouse_x
+        move.w  #116,mouse_y
+        move.w  $dff00a,mouse_prev_xy
+        clr.w   mouse_dx
+        clr.w   mouse_dy
+        clr.w   user_pitch
         jsr     exo_load_role_assets
+        clr.b   cine_active
         clr.b   fire_held
         clr.w   ship_bank
-        move.w  #96,user_yaw
-        move.w  #96,cam_yaw
         move.b  #1,intro_turn_done
         movem.l (sp)+,d0-d7/a0-a6
         rts
@@ -277,51 +313,96 @@ exo_generate_world_from_seed:
         bne.s   .sd_nz
         move.l  #8842,d6
         move.l  d6,world_seed_val
-.sd_nz: lea     exo_voxel_data,a0
+.sd_nz: ; Wylicz 4 stale fazy fal z ziarna (bez losowania na piksel -> gladkie gory i oceany!)
+        move.l  d6,d0
+        and.w   #255,d0
+        move.w  d0,.sd_p1
+        lsr.l   #6,d6
+        move.w  d6,d0
+        and.w   #255,d0
+        move.w  d0,.sd_p2
+        lsr.l   #6,d6
+        move.w  d6,d0
+        and.w   #255,d0
+        move.w  d0,.sd_p3
+        lsr.l   #6,d6
+        move.w  d6,d0
+        and.w   #255,d0
+        move.w  d0,.sd_p4
+
+        lea     exo_voxel_data,a0
         lea     65536(a0),a1
         lea     sin_tab,a2
         moveq   #0,d5                 ; y = 0..255
 .gy_lp: moveq   #0,d4                 ; x = 0..255
-.gx_lp: move.w  d4,d0
-        add.w   d6,d0
+.gx_lp: ; Fala 1: sin(2*x + p1)
+        move.w  d4,d0
+        add.w   d0,d0
+        add.w   .sd_p1(pc),d0
         and.w   #255,d0
         add.w   d0,d0
         move.w  (a2,d0.w),d1
+        ; Fala 2: sin(2*y + p2)
         move.w  d5,d0
-        ror.l   #1,d6
-        add.w   d6,d0
+        add.w   d0,d0
+        add.w   .sd_p2(pc),d0
+        and.w   #255,d0
+        add.w   d0,d0
+        add.w   (a2,d0.w),d1
+        ; Fala 3: sin(x + y + p3)
+        move.w  d4,d0
+        add.w   d5,d0
+        add.w   .sd_p3(pc),d0
+        and.w   #255,d0
+        add.w   d0,d0
+        add.w   (a2,d0.w),d1
+        ; Fala 4: 0.5 * sin(3*x - 2*y + p4)
+        move.w  d4,d0
+        add.w   d4,d0
+        add.w   d4,d0
+        sub.w   d5,d0
+        sub.w   d5,d0
+        add.w   .sd_p4(pc),d0
         and.w   #255,d0
         add.w   d0,d0
         move.w  (a2,d0.w),d2
+        asr.w   #1,d2
         add.w   d2,d1
+
         asr.w   #4,d1
         add.w   #34,d1
-        cmp.w   #8,d1
+        cmp.w   #12,d1
         bge.s   .h_lo
-        moveq   #8,d1
-.h_lo:  cmp.w   #95,d1
+        moveq   #12,d1
+.h_lo:  cmp.w   #92,d1
         ble.s   .h_hi
-        moveq   #95,d1
+        moveq   #92,d1
 .h_hi:  move.b  d1,(a0)+
         move.b  #183,d2
-        cmp.b   #13,d1
+        cmp.b   #16,d1
         bgt.s   .c_sh
         move.b  #136,d2
         bra.s   .c_st
-.c_sh:  cmp.b   #16,d1
+.c_sh:  cmp.b   #21,d1
         bgt.s   .c_md
         move.b  #187,d2
         bra.s   .c_st
-.c_md:  cmp.b   #46,d1
+.c_md:  cmp.b   #50,d1
         ble.s   .c_st
         move.b  #176,d2
 .c_st:  move.b  d2,(a1)+
         addq.w  #1,d4
         cmp.w   #256,d4
-        blt.s   .gx_lp
+        blt.w   .gx_lp
         addq.w  #1,d5
         cmp.w   #256,d5
         blt.w   .gy_lp
+        bra.s   .sd_bs
+.sd_p1: dc.w 0
+.sd_p2: dc.w 0
+.sd_p3: dc.w 0
+.sd_p4: dc.w 0
+.sd_bs:
 
         ; Wygeneruj 8 baz z ziarna i wypal ladowiska + kopuly w wokselach
         lea     exo_bases,a3
@@ -581,7 +662,7 @@ exo_draw_menu_bars:
         even
 ; 9 polskich znakow 5x7 AGA: 1=A, 2=C, 3=E, 4=L, 5=N, 6=O, 7=S, 8=Z, 9=Z
 pl_glyphs_5x7:
-        dc.b $0E,$11,$11,$1F,$11,$11,$03,0 ; 1: A ogonek
+        dc.b $0E,$11,$11,$1F,$11,$11,$07,0 ; 1: A ogonek
         dc.b $02,$0E,$11,$10,$10,$11,$0E,0 ; 2: C kreska
         dc.b $1F,$10,$10,$1E,$10,$10,$1F,2 ; 3: E ogonek
         dc.b $10,$10,$14,$18,$10,$10,$1F,0 ; 4: L kreska

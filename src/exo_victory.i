@@ -9,6 +9,7 @@ exo_check_victory:
         jsr     exo_play_sfx_ping
 .vc_lp: jsr     wait_vbl
         jsr     input_update_controls
+        jsr     thea1200_read_peripherals
         add.l   #64,cam_y
         jsr     render_voxel_3d
         jsr     exo_draw_ship_and_hud
@@ -31,9 +32,14 @@ exo_check_victory:
         move.w  #255,bbox_y2
         jsr     c2p_160x128_to_aga
         tst.b   fire_held
-        beq.s   .vc_lp
+        beq.w   .vc_lp
 .cv_no: rts
 victory_shown: dc.b 0,0
+        IFD LANG_PL
+txt_vic1: dc.b "TERRAFORMACJA UKO",5,"CZONA 100%",0
+txt_vic2: dc.b "KOLONIA AKTYWNA - WCI",7,"NIJ F",0
+        ELSE
 txt_vic1: dc.b "TERRAFORMING COMPLETE 100%",0
 txt_vic2: dc.b "COLONY ONLINE - PRESS FIRE",0
+        ENDC
         even
