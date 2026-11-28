@@ -1,3 +1,24 @@
+## [v0.3.0.0] — 2026-11-28 (Przebudowa Elite / Frontier / Privateer — Kokpit 3D FPP, 6 Układów i Port Kosmiczny)
+### Dodano
+- **Kosmiczno-planetarny symulator handlu, przemytu i najemnika (`src/space_station_port.i`, `src/terrain_3d.i`):**
+  - **6 zróżnicowanych układów gwiezdnych:** *Solis Prime*, *Kharak-IV*, *Vespers Belt*, *Glacies-9*, *Aether-Ocean* oraz *Tartarus* — każdy z własnym 24-bitowym oświetleniem AGA (`aga_apply_24bit_tint`), cieniowaną planetą/gwiazdą w tle oraz 96 wielobarwnymi gwiazdami 3D parallax.
+  - **Stacja Orbitalna Coriolis 3D i Brama Skokowa 3D:** obracające się w przestrzeni 3D bryły Gouraud/EnvMap z pulsującym beaconem dokowania (`[T]`) oraz otwartym pierścieniem Bramy Skokowej z wirem energii i kinowym tunelem nadprzestrzennym (`[G]`).
+  - **Płynne przełączanie Orbita / Planeta (`[P]`):** możliwość zejścia z głębokiego kosmosu w atmosferę planety nad wygładzonym terenem wokselowym.
+- **Kokpit 3D / HUD FPP (`src/exo_ship_hud.i`):**
+  - Boczne rozpórki owiewki ze złotymi nitami, górna osłona przeciwodblaskowa, frezowane ramki monitorów MFD, celownik bojowy FPP z lock-onem, nowoczesnym **Hit-Markerem** i podwójnymi wiązkami laserowymi, wskaźniki `SHD`, `WPN`, `THR`, `CRG`, `FUEL` oraz **centralny eliptyczny radar 3D ze słupkami wysokości**.
+- **Terminal Portu Kosmicznego (`[T]` przy stacji):**
+  - **Rynek 8 towarów (`[7/8]` wybór, `[1]` kup, `[2]` sprzedaj):** Żywność, Ruda Metali, Elektronika, Medycyna, Paliwo, Broń*, Kontrabanda*, Relikty Aetheru z dynamicznymi cenami dla każdego układu.
+  - **Tablica Zadań (`[3]`):** losowe kontrakty **Kurier** (`+650 CR`), **Łowca Nagród** (zestrzel 3 piratów za `+900 CR`) oraz **Przemyt*** (`+1200 CR` z okresową kontrolą celną, przed którą chroni dopalacz `Spacja`).
+  - **Stocznia (`[4]`) i Serwis (`[5]`):** rozbudowa klasy statku `Mk-1` → `Mk-4` (`+8 t` ładowni), tankowanie, naprawa tarcz oraz zapis dziennika pilota do `data/colony.sav`.
+- **Szybkie intro wektorowe z akceleracją 32-bitową MC68040 (`src/af_cutscene_player.i`, `tools/build_cutscenes.py`):** 4-krotnie szybsze wypełnianie wielokątów `move.l` i nowa scena startowa *Solis Prime*.
+
+### Naprawiono
+- **Krytyczna naprawa dekodera klawiatury `CIA-A` (`src/game_input.i`):** przeniesiono sprawdzanie bitu `Carry` (`lsr.b #1,d0` → `bcs`) przed instrukcję `and.w #$007f,d0`, która kasowała flagę przeniesienia i blokowała zwalnianie klawiszy w `kbd_matrix`.
+- **Pełny wektor lotu 3D i precyzyjne sterowanie myszą (`src/flight_ctrl.i`, `src/thea1200_hw.i`):** dodano oś pionową `cam_z` zależną od pochylenia dziobu (`user_pitch`), wyzerowano blokującą flagę `cine_active` po wyjściu z menu oraz wprowadzono płynne sterowanie myszą z akumulatorem ułamkowym i obsługą klikania w Porcie Kosmicznym.
+- **Poprawna kolejność Z-Bufora (`src/exo_world_objs.i`):** przeniesiono `vec3d_clear_zbuf_fast` na początek renderowania obiektów 3D w klatce oraz zamknięto dwustronne siatki 3D Stacji Coriolis i myśliwców piratów.
+
+---
+
 ## v0.2.0.6 (2026-11-28)
 
 - **3 odrębne rozgrywki dla profesji (dyskowe wczytywanie fabuły i muzyki `.MOD` po wyborze klasy):**

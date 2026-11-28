@@ -1,3 +1,24 @@
+## [v0.3.0.0] — 2026-11-28 (Elite / Frontier / Privateer Reboot — 3D FPP Cockpit, 6 Star Systems & Spaceport)
+### Added
+- **Space-Planetary Trade, Smuggling & Mercenary Simulator (`src/space_station_port.i`, `src/terrain_3d.i`):**
+  - **6 distinct star systems:** *Solis Prime*, *Kharak-IV*, *Vespers Belt*, *Glacies-9*, *Aether-Ocean*, and *Tartarus* — each featuring custom 24-bit AGA tinting (`aga_apply_24bit_tint`), a shaded background planet/star disc, and 96 multi-colored 3D parallax stars.
+  - **3D Coriolis Orbital Station & Open-Ring Jump Gate:** Gouraud/EnvMap-shaded 3D meshes rotating in space with a pulsing docking beacon (`[T]`) and an open-ring Jump Gate with energy particles and a cinematic hyperspace tunnel (`[G]`).
+  - **Seamless Orbit / Planet Toggle (`[P]`):** descend anytime from deep space into planetary atmosphere over smoothed voxel terrain.
+- **3D FPP Cockpit & HUD (`src/exo_ship_hud.i`):**
+  - Angled canopy struts with rivets, anti-glare top frame, milled MFD borders, FPP combat crosshair with lock-on, **Hit-Marker** feedback, dual twin-laser beams, `SHD`, `WPN`, `THR`, `CRG`, `FUEL` telemetry, and a **central 3D elliptical radar with altitude stems**.
+- **Spaceport Terminal (`[T]` near station):**
+  - **8-Commodity Market (`[7/8]` select, `[1]` buy, `[2]` sell):** Food, Metal Ore, Electronics, Medicine, Fuel, Weapons*, Contraband*, and Aether Relics with dynamic per-system pricing.
+  - **Mission Board (`[3]`):** generates **Courier** (`+650 CR`), **Bounty Hunter** (destroy 3 pirates for `+900 CR`), and **Smuggling*** (`+1200 CR` with periodic customs scans evaded via `Space` afterburner) contracts.
+  - **Shipyard (`[4]`) & Service (`[5]`):** upgrade vessel class `Mk-1` → `Mk-4` (`+8 t` cargo capacity), refuel, recharge shields, and save pilot logbook to `data/colony.sav`.
+- **32-Bit MC68040 Accelerated Vector Intro (`src/af_cutscene_player.i`, `tools/build_cutscenes.py`):** 4x faster `move.l` span filling with updated *Solis Prime* vector artwork.
+
+### Fixed
+- **Critical `CIA-A` Keyboard Release Fix (`src/game_input.i`):** moved the `Carry` flag branch (`lsr.b #1,d0` → `bcs`) ahead of `and.w #$007f,d0`, which previously cleared `Carry` and left pressed keys stuck in `kbd_matrix`.
+- **Full 3D Flight Vector & Precision Mouse Aim (`src/flight_ctrl.i`, `src/thea1200_hw.i`):** added vertical `cam_z` motion linked to `user_pitch`, cleared lingering `cine_active` after the title menu, and added smooth sub-pixel mouse steering plus `LMB` clicking inside the Spaceport menu.
+- **3D Z-Buffer Render Order (`src/exo_world_objs.i`):** moved `vec3d_clear_zbuf_fast` to the start of the 3D world render pass and closed double-sided meshes for the Coriolis Station and Pirate fighters.
+
+---
+
 ## v0.2.0.6 (2026-11-28)
 
 - **3 distinct class gameplay loops (disk-loaded `.MOD` music & story scripts on class selection):**

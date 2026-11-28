@@ -3,7 +3,7 @@
 <p align="right"><strong>Polski</strong> | <a href="README_EN.md">English</a> | <a href="CHANGELOG.md">Changelog</a> | <a href="docs/archive/">Archiwum v0.1.x</a></p>
 
 <div align="center">
-  <h1>AETHER FALCON: VANGUARD / EXOPLANET FRONTIER — v0.2.0.6</h1>
+  <h1>AETHER FALCON: VANGUARD / EXOPLANET FRONTIER — v0.3.0.0</h1>
   <p><strong>Dedykowany silnik 3D w asemblerze MC68040 dla konsoli THEA1200 (320×256 AGA / 256 kolorów)</strong></p>
 </div>
 
@@ -13,7 +13,7 @@
 
 ---
 
-## Pobieranie (`v0.2.0.6` — THEA1200)
+## Pobieranie (`v0.3.0.0` — THEA1200)
 
 | Profil (`--profile`) | Platforma docelowa | Paczki do pobrania |
 | :--- | :--- | :--- |
@@ -33,20 +33,25 @@ Obecna generacja projektu (`v0.2.x`) jest rozwijana **wyłącznie pod architektu
   - **Amiberry**, **FS-UAE** oraz **WinUAE** skonfigurowane jako `A1200 + 68040 + Fast RAM + AGA` (gotowa paczka `_FSUAE.zip`).
 - **Platformy niewspierane:** bazowa Amiga 1200 (`68EC020` bez Fast RAM), Amiga 500/600 (`OCS/ECS`) oraz okrojony tryb `320×128` z linii `v0.1.x` nie są już rozwijane (archiwalne wydania znajdują się w `docs/archive/`).
 
-## Galeria `v0.2.0.6` (Szkielet Silnika 68040 THEA1200)
+## Galeria `v0.3.0.0` (Kokpit 3D FPP, 6 Układów Gwiezdnych i Port Kosmiczny)
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/v0206_01.png" width="420" alt="1. Lot 360°, kompas i radar"><br><b>1. Lot 360°, kompas i radar</b></td>
-    <td align="center"><img src="docs/screenshots/v0206_02.png" width="420" alt="2. Dialog fabularny profesji"><br><b>2. Dialog fabularny profesji</b></td>
+    <td align="center"><img src="docs/screenshots/v0300_01.png" width="420" alt="1. Intro wektorowe Solis Prime"><br><b>1. Intro wektorowe Solis Prime</b></td>
+    <td align="center"><img src="docs/screenshots/v0300_02.png" width="420" alt="2. Prolog 3D — Stacja Coriolis"><br><b>2. Prolog 3D — Stacja Coriolis</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/v0206_03.png" width="420" alt="3. Wybór klasy i kursor"><br><b>3. Wybór klasy i kursor</b></td>
-    <td align="center"><img src="docs/screenshots/v0206_04.png" width="420" alt="4. Prolog z letterboxem"><br><b>4. Prolog z letterboxem</b></td>
+    <td align="center"><img src="docs/screenshots/v0300_03.png" width="420" alt="3. Kokpit FPP, Brama Skokowa i Radar 3D"><br><b>3. Kokpit FPP, Brama Skokowa i Radar 3D</b></td>
+    <td align="center"><img src="docs/screenshots/v0300_04.png" width="420" alt="4. Walka z piratami i dokowanie"><br><b>4. Walka z piratami i dokowanie</b></td>
   </tr>
 </table>
 
-## Co działa w `v0.2.0.6`
+## Nowości w `v0.3.0.0` (*Elite / Frontier / Privateer*)
+- **Kokpit 3D / HUD FPP (`src/exo_ship_hud.i`):** boczne rozpórki owiewki ze złotymi nitami, frezowane ramki monitorów MFD, celownik bojowy z lock-onem i **Hit-Markerem**, podwójne wiązki laserowe, wskaźniki `SHD / WPN / THR / CRG / FUEL` oraz **eliptyczny radar 3D ze słupkami wysokości**.
+- **6 układów gwiezdnych i skoki nadprzestrzenne (`src/space_station_port.i`, `src/terrain_3d.i`):** *Solis Prime*, *Kharak-IV*, *Vespers Belt*, *Glacies-9*, *Aether-Ocean* i *Tartarus* z osobnym 24-bitowym oświetleniem AGA, obracającą się **Stacją Orbitalną Coriolis 3D**, otwartą **Bramą Skokową 3D** (`[G]`) oraz płynnym zejściem na wygładzony teren planetarny (`[P]`).
+- **Port Kosmiczny, Handel, Przemyt i Tablica Zadań (`[T]` przy stacji):** handel **8 towarami** z dynamicznymi cenami, kontrakty **Kurier / Łowca Nagród / Przemyt*** (z kontrolą celną, przed którą chroni dopalacz `Spacja`), **Stocznia** (`Mk-1` → `Mk-4`) i **Serwis**.
+
+## Co działa w `v0.3.0.0`
 - **Silnik terenu Voxel Space 3D 360° (`MC68040`):** pełna rozdzielczość `320×256 AGA`, mgła odległości (`Z-Fog`) oraz bufor głębokości terenu (`vx_ybuf`).
 - **Menu startowe i wybór kampanii (`src/exo_menu.i`):** Nowa Kampania z wyborem roli (**`1: PIONEER`**, **`2: GUARDIAN`**, **`3: ENGINEER`**) lub wczytanie zapisanej kolonii (**`4: LOAD SAVED COLONY`**).
 - **Trwały zapis i odczyt na dysk (`src/exo_save_load.i`):** zapis stanu świata do `data/colony.sav` (auto-save przy aktywacji bazy oraz ręcznie pod klawiszem `S`).
@@ -89,7 +94,7 @@ Projekt łączy dwa rozwijane silniki w czystym asemblerze **MC68040** zsynchron
 - **Sterowanie poduszkowcem 360°:** `W A S D` / `Strzałki` / `Mysz` / `Pad` (skręt 360° i pochylenie), `E` (zwiększenie ciągu), `Q` / `Z` / `C` (zmniejszenie ciągu), `X` (natychmiastowy zawis w miejscu `Throttle = 0`), `Spacja` / `Alt` (dopalacz).
 - **Interakcja, Dziennik i System:** `F` / `R` / `LMB` / `Fire` (wiązka robocza / skaner / łączność z bazą), `J` / `L` / `Tab` (Dziennik Pokładowy i Mapa Topograficzna), `1`–`3` / `Enter` / `LMB` (wybór opcji w dialogach), `M` (oświetlenie atmosfery AGA), `F5` (zapis gry na dysk), `ESC` (wyjście do systemu).
 
-### Aktualne wydanie: v0.2.0.6 (THEA1200 / Amiga 1200 AGA)
+### Aktualne wydanie: v0.3.0.0 (THEA1200 / Amiga 1200 AGA)
 - **3 odrębne profesje i tryby gry:** Pionier (zwiad i skanowanie 8 kryształów Aetheru), Strażnik (patrol bojowy i neutralizacja 8 dronów), Inżynier (fizyczne dokowanie na lądowiskach i wznoszenie wież w 8 bazach kolonii).
 - **Przepustnica i sterowanie:** 4-stopniowy ciąg (`E/Q/Z/C`), zawis (`X`), osobny dopalacz (`Spacja / LAlt`), wskaźnik `THR` na HUD oraz widoczny kursor strzałki sci-fi w menu.
 - **Nawigacja open-world 360°:** górny kompas `N/W/S/E`, licznik pozycji `S:XXX/YYY`, obrotowy radar 360° ze strzałką celu profesji oraz Dziennik Pokładowy z mapą terenu pod `J`.
