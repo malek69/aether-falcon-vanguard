@@ -19,7 +19,8 @@ exo_save_game:
 .sv_end:movem.l (sp)+,d0-d7/a0-a6
         rts
 exo_load_game:
-        movem.l d0-d7/a0-a6,-(sp)
+        movem.l d1-d7/a0-a6,-(sp)
+        clr.b   load_ok_flag
         bsr.w   exo_open_dos
         beq.s   .ld_end
         move.l  #sav_path,d1
@@ -31,12 +32,18 @@ exo_load_game:
         move.l  #sav_buf,d2
         move.l  #172,d3
         jsr     -42(a6)
+        move.l  d0,d5
         move.l  d4,d1
         jsr     -36(a6)
+        cmp.l   #172,d5
+        bne.s   .ld_cls
         bsr.w   exo_unpack_buf
 .ld_cls:bsr.w   exo_close_dos
-.ld_end:movem.l (sp)+,d0-d7/a0-a6
+.ld_end:moveq   #0,d0
+        move.b  load_ok_flag(pc),d0
+        movem.l (sp)+,d1-d7/a0-a6
         rts
+load_ok_flag: dc.b 0,0
 exo_open_dos:
         move.l  4.w,a6
         jsr     -138(a6)                ; Permit() na czas operacji dyskowej dos.library
@@ -85,6 +92,7 @@ exo_unpack_buf:
         lea     sav_buf,a0
         cmp.l   #"EXOS",(a0)+
         bne.s   .up_no
+        move.b  #1,load_ok_flag
         move.b  (a0)+,player_role
         addq.l  #1,a0
         move.w  (a0)+,terraform_pct
@@ -175,8 +183,8 @@ exo_load_role_assets:
 exo_apply_story_step:
         lea     story_buf,a0
         move.w  story_step_off(pc),d1
-        and.w   #$003c,d1
-        cmp.w   #48,d1
+        and.w   #$007c,d1
+        cmp.w   #96,d1
         blt.s   .st_ok
         moveq   #0,d1
         move.w  d1,story_step_off
@@ -185,18 +193,20 @@ exo_apply_story_step:
         add.l   #story_buf,d0
         move.l  d0,cine_line1_ptr
         move.l  4(a0,d1.w),d0
+        beq.s   .st_z2
         add.l   #story_buf,d0
-        move.l  d0,cine_line2_ptr
+.st_z2: move.l  d0,cine_line2_ptr
         move.l  8(a0,d1.w),d0
+        beq.s   .st_z3
         add.l   #story_buf,d0
-        move.l  d0,cine_line3_ptr
+.st_z3: move.l  d0,cine_line3_ptr
         move.b  #1,cine_active
         move.w  #1,cine_type_chars
 .st_end:rts
 
 exo_advance_role_story:
         add.w   #12,story_step_off
-        cmp.w   #48,story_step_off
+        cmp.w   #96,story_step_off
         blt.s   .ad_go
         clr.w   story_step_off
 .ad_go: bsr.s   exo_apply_story_step

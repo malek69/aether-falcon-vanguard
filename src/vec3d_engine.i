@@ -287,18 +287,174 @@ vec3d_draw_drone_3d:
         rts
 
 vec3d_draw_laser_3d:
-        movem.l d0/a0-a1,-(sp)
-        lea     chunky_buf+185*320+118,a0
-        lea     chunky_buf+185*320+202,a1
-        moveq   #58,d0
-.lz_lp: move.b  d6,(a0)
-        move.b  d6,1(a0)
-        move.b  d6,(a1)
-        move.b  d6,-1(a1)
-        suba.w  #319,a0
-        suba.w  #321,a1
-        dbf     d0,.lz_lp
-        movem.l (sp)+,d0/a0-a1
+        movem.l d0-d7/a0-a1,-(sp)
+        move.l  vbl_tick(pc),d2
+        cmp.b   #2,player_role
+        bne.w   .lz_scn
+
+        ; === STRAZNIK (role=2): Podwojne smugi dzialek plazmowych do (target_aim_x, target_aim_y) ===
+        move.w  d2,d3
+        and.w   #3,d3
+        bne.s   .no_snd
+        jsr     exo_play_sfx_beam
+.no_snd:
+        ; Blysk wylotowy przy obu dzialkach (X=126 i X=194, Y=174)
+        lea     chunky_buf+174*320,a0
+        move.b  #255,126(a0)
+        move.b  #255,127(a0)
+        move.b  #188,125(a0)
+        move.b  #188,128(a0)
+        move.b  #255,194(a0)
+        move.b  #255,193(a0)
+        move.b  #188,195(a0)
+        move.b  #188,192(a0)
+
+        move.w  target_aim_x(pc),d6
+        move.w  target_aim_y(pc),d7
+        move.w  d2,d5
+        and.w   #3,d5                   ; faza animacji smug 0..3
+        moveq   #15,d4                  ; 16 krokow od Y=174 do target_aim_y
+.pl_lp:
+        move.w  #16,d0
+        sub.w   d4,d0                   ; t = 1..16
+        move.w  d0,d1
+        and.w   #3,d1
+        cmp.w   d5,d1
+        beq.s   .pl_nx                  ; przerwa animacji dla efektu serii pociskow
+
+        ; Y = 174 + ((target_aim_y - 174) * t) >> 4
+        move.w  d7,d1
+        sub.w   #174,d1
+        muls.w  d0,d1
+        asr.l   #4,d1
+        add.w   #174,d1
+        mulu.w  #320,d1
+        lea     chunky_buf,a0
+        add.l   d1,a0
+
+        ; Lewa smuga: X = 126 + ((target_aim_x - 126) * t) >> 4
+        move.w  d6,d1
+        sub.w   #126,d1
+        muls.w  d0,d1
+        asr.l   #4,d1
+        add.w   #126,d1
+        move.b  #188,-1(a0,d1.w)
+        move.b  #255,(a0,d1.w)
+        move.b  #255,1(a0,d1.w)
+        move.b  #188,320(a0,d1.w)
+
+        ; Prawa smuga: X = 194 + ((target_aim_x - 194) * t) >> 4
+        move.w  d6,d1
+        sub.w   #194,d1
+        muls.w  d0,d1
+        asr.l   #4,d1
+        add.w   #194,d1
+        move.b  #188,1(a0,d1.w)
+        move.b  #255,(a0,d1.w)
+        move.b  #255,-1(a0,d1.w)
+        move.b  #188,320(a0,d1.w)
+.pl_nx: dbf     d4,.pl_lp
+
+        tst.b   target_locked
+        beq.w   .lz_end
+        ; Rozblysk trafienia na celu
+        move.w  d7,d1
+        mulu.w  #320,d1
+        add.w   d6,d1
+        lea     chunky_buf,a0
+        add.l   d1,a0
+        move.b  #255,(a0)
+        move.b  #255,-1(a0)
+        move.b  #255,1(a0)
+        move.b  #255,-320(a0)
+        move.b  #255,320(a0)
+        move.b  #188,-2(a0)
+        move.b  #188,2(a0)
+        move.b  #188,-640(a0)
+        move.b  #188,640(a0)
+        bra.w   .lz_end
+
+.lz_scn:cmp.b   #1,player_role
+        bne.w   .lz_eng
+        ; === PIONIER (role=1): Wiazka i fala skanera geologicznego ===
+        move.w  d2,d3
+        and.w   #7,d3
+        bne.s   .sc_ns
+        jsr     exo_play_sfx_beam
+.sc_ns: move.w  target_aim_x(pc),d6
+        move.w  target_aim_y(pc),d7
+        moveq   #15,d4
+.sc_lp2:move.w  #16,d0
+        sub.w   d4,d0
+        move.w  d7,d1
+        sub.w   #168,d1
+        muls.w  d0,d1
+        asr.l   #4,d1
+        add.w   #168,d1
+        mulu.w  #320,d1
+        lea     chunky_buf,a0
+        add.l   d1,a0
+        move.w  d6,d1
+        sub.w   #160,d1
+        muls.w  d0,d1
+        asr.l   #4,d1
+        add.w   #160,d1
+        move.b  #159,-1(a0,d1.w)
+        move.b  #255,(a0,d1.w)
+        move.b  #159,1(a0,d1.w)
+        dbf     d4,.sc_lp2
+        ; Rozchodzaca sie fala skanera
+        move.w  d2,d3
+        lsl.w   #2,d3
+        and.w   #31,d3
+        move.w  #164,d1
+        sub.w   d3,d1
+        mulu.w  #320,d1
+        lea     chunky_buf+160,a0
+        add.l   d1,a0
+        move.w  d3,d4
+        addq.w  #6,d4
+        move.w  d4,d0
+        neg.w   d0
+.wv_lp: move.b  #159,(a0,d0.w)
+        move.b  #255,-320(a0,d0.w)
+        addq.w  #1,d0
+        cmp.w   d4,d0
+        ble.s   .wv_lp
+        bra.s   .lz_end
+
+.lz_eng:; === INZYNIER (role=3): Pulsujaca wiazka konstrukcyjna do celu ===
+        move.w  d2,d3
+        and.w   #7,d3
+        bne.s   .eg_ns
+        jsr     exo_play_sfx_beam
+.eg_ns: move.w  target_aim_x(pc),d6
+        move.w  target_aim_y(pc),d7
+        move.b  #190,d5
+        btst    #0,d2
+        beq.s   .eg_c
+        move.b  #255,d5
+.eg_c:  moveq   #15,d4
+.eg_lp: move.w  #16,d0
+        sub.w   d4,d0
+        move.w  d7,d1
+        sub.w   #168,d1
+        muls.w  d0,d1
+        asr.l   #4,d1
+        add.w   #168,d1
+        mulu.w  #320,d1
+        lea     chunky_buf,a0
+        add.l   d1,a0
+        move.w  d6,d1
+        sub.w   #160,d1
+        muls.w  d0,d1
+        asr.l   #4,d1
+        add.w   #160,d1
+        move.b  #190,-1(a0,d1.w)
+        move.b  d5,(a0,d1.w)
+        move.b  #190,1(a0,d1.w)
+        dbf     d4,.eg_lp
+.lz_end:movem.l (sp)+,d0-d7/a0-a1
         rts
         section code,code
 vec3d_clear_zbuf_fast:
@@ -525,7 +681,14 @@ vec3d_update_particles:
         bgt.s   .up_nx
         mulu.w  #320,d1
         add.w   d0,d1
-        move.b  7(a0),(a1,d1.l)
+        move.b  7(a0),d2
+        cmp.b   #10,6(a0)
+        ble.s   .up_cl
+        move.b  #255,d2
+.up_cl: move.b  d2,(a1,d1.l)
+        move.b  d2,1(a1,d1.l)
+        move.b  d2,320(a1,d1.l)
+        move.b  d2,321(a1,d1.l)
 .up_nx: addq.l  #8,a0
         dbf     d4,.up_lp
         movem.l (sp)+,d0-d4/a0-a1

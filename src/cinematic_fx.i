@@ -160,6 +160,8 @@ cine_print_n_5x7:
         bra.w   cine_print_n_5x7
 .cp_end:rts
 cine_update_and_draw:
+        clr.b   cine_active
+        rts
         cmp.b   #$14,kbd_held_raw
         bne.s   .ck_act
         move.b  #1,cine_active
@@ -195,7 +197,7 @@ cine_update_and_draw:
 cine_bar_h:        dc.w 0
 cine_talking:      dc.w 0
 cine_type_chars:   dc.w 1
-cine_active:       dc.b 1,0
+cine_active:       dc.b 0,0
 cine_target_x:     dc.l 0
 cine_target_y:     dc.l 0
 cine_target_alt:   dc.w 115

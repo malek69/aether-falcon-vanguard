@@ -7,7 +7,7 @@ PROJECTS = {
     "game": [
         ("AetherFalcon", "Aether Falcon", os.path.join(HOME, "aether-falcon-vanguard", "docs", "logo_vanguard.png"), {
             "020": os.path.join(HOME, "aether-falcon-vanguard", "build", "AetherFalcon_AGA_020_FSUAE.zip"),
-            "THEA1200": os.path.join(HOME, "aether-falcon-vanguard", "build", "AetherFalcon_AGA_THEA1200_FSUAE.zip"),
+            "THEA1200": os.path.join(HOME, "aether-falcon-vanguard", "build", "AetherFalcon_AGA_THEA1200_PL_FSUAE.zip"),
             "060": os.path.join(HOME, "aether-falcon-vanguard", "build", "AetherFalcon_AGA_060_FSUAE.zip"),
         }),
     ],
@@ -46,7 +46,7 @@ def make_entry(file_prefix, label, icon_path, prof, zip_path):
         "#!/bin/sh\n"
         f"rm -rf {tmp_dir} && mkdir -p {tmp_dir}\n"
         f"unzip -q \"{zip_path}\" -d {tmp_dir}\n"
-        f"exec fs-uae --amiga_model=A1200 {CPU_ARGS[prof]} --window_width=1280 --window_height=720 --keep_aspect=0 --hard_drive_0={tmp_dir}\n"
+        f"exec fs-uae --amiga_model=A1200 {CPU_ARGS[prof]} --fullscreen=0 --window_width=768 --window_height=576 --keep_aspect=1 --joystick_port_0=mouse --grab_input=1 --automatic_input_grab=1 --hard_drive_0={tmp_dir}\n"
     )
     with open(sh_path, "w", encoding="utf-8") as f: f.write(sh_txt)
     os.chmod(sh_path, os.stat(sh_path).st_mode | stat.S_IEXEC)

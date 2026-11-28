@@ -1,22 +1,21 @@
-#!/usr/bin/env python3
 import os, struct
 
 PAL_EON_SUNSET = [
-    0x00080C1C, # 240: gleboki granat nocy
-    0x00162244, # 241: indygo
-    0x002B3A68, # 242: stalowy blekit
-    0x00525E8A, # 243: chlodny polcien
-    0x008C6A78, # 244: cieply zmierzch
-    0x00C87448, # 245: miedziany horyzont
-    0x00E89A54, # 246: bursztynowe swiatlo
-    0x00FAD07A, # 247: zlote podswietlenie krawedzi (Rim Light)
-    0x00101420, # 248: ciemna sylwetka (Cien 1)
-    0x001E2638, # 249: pancerz ciemny (Cien 2)
-    0x0034425E, # 250: pancerz sredni (Ton 3)
-    0x005A7096, # 251: pancerz jasny (Ton 4)
-    0x00FF3848, # 252: alarm / czerwony reflektor
-    0x0028E8FF, # 253: wizjer HUD / energia Eteru
-    0x00FFD430, # 254: zloto / dopalacz
+    0x00060A18, # 240: gleboki granat kosmosu
+    0x00121E3E, # 241: indygo
+    0x00243664, # 242: stalowy blekit
+    0x00485C8C, # 243: chlodny polcien
+    0x008A6478, # 244: cieply zmierzch
+    0x00C87044, # 245: miedziany horyzont
+    0x00EC9C50, # 246: bursztynowe swiatlo gwiazdy
+    0x00FCD47C, # 247: zlote podswietlenie krawedzi (Rim Light)
+    0x000E121E, # 248: ciemna sylwetka (Cien 1)
+    0x001C2438, # 249: pancerz ciemny (Cien 2)
+    0x00344462, # 250: pancerz sredni (Ton 3)
+    0x005E769E, # 251: pancerz jasny (Ton 4)
+    0x00FF3646, # 252: alarm / czerwony reflektor
+    0x0026ECFF, # 253: wizjer HUD / energia nadprzestrzenna
+    0x00FFD834, # 254: zloto / dopalacz
     0x00FFFFFF, # 255: biel blysku
 ]
 
@@ -29,414 +28,92 @@ def pack_scene(out_path, palette, acts):
         sub_b = subtitle.encode("ascii", "ignore")
         if len(sub_b) % 2 == 1:
             sub_b += b" "
-        buf += struct.pack(">HBBH", dur, sky_tÜÚÞWØ›Ý[ŠÝX—ØŠJBˆYˆ
-ÏHÝX—Ø‚ˆYˆ
-ÏHÝXÝœXÚÊ’‹[ŠÛ\ÊJBˆ›ÜˆÛÛÚY—ÜÝ\—Ù[™[ˆÛ\Î‚ˆ\ÜÙ\[Š—ÜÝ\
-HOH[Š—Ù[™
-H[™ÈH[Š—ÜÝ\
-HHM‚ˆYˆ
-ÏHÝXÝœXÚÊˆ‹ÛÛÚY[Š—ÜÝ\
-JBˆ›ÜˆH[ˆ—ÜÝ\‚ˆYˆ
-ÏHÝXÝœXÚÊš‹JBˆ›ÜˆH[ˆ—Ù[™‚ˆYˆ
-ÏHÝXÝœXÚÊš‹JBˆÜË›XZÙY\œÊÜËœ]™\›˜[YJÝ]Ü]
-K^\ÝÛÚÏUYJBˆÚ]Ü[ŠÝ]Ü]ØˆŠH\ÈŽ‚ˆ‹Üš]JYŠBˆš[
-ˆ–ÐQ”Ð×H˜YÝØ[›ÈÛÝ]Ü]H
-Û[ŠYŠ_H‹Û[ŠXÝÊ_HZÝÝÊHŠB‚™YˆZ[Ú[›×ÜØÙ[™J
-N‚ˆXÝHH
-ML‹”ÓÓTÈRTTÑHHTÒÈÐÔSP“H‹Âˆ
-‹ÊMMJK
-NLJK
-LÌMJK
-ŒN
-K
-ŽM
-K
-ÌNKLLŠK
-ÌNKMÍJK
-MÍJWKˆÊMŒŠK
-N
-K
-LŒ‹M
-K
-NL‹L
-K
-ŒLÍŠK
-ÌNKLJK
-ÌNKN
-K
-N
-WJKˆ
-ÊMŽ
-K
-ÌNKMŽ
-K
-ÌNKMJK
-MJWKˆÊMÍ
-K
-ÌNKMÍ
-K
-ÌNKMJK
-MJWJKˆ
-KÊLÌ‹MŠK
-ŒMM
-K
-ŽNM
-K
-ŒÍNŠK
-MN
-WKˆÊLM
-K
-Œ‹MŠK
-Ì‹MŒŠK
-ŒŽN
-K
-LNŠWJKˆ
-ËÊLÌ‹MŠK
-ŒMM
-K
-ŽNM
-K
-ŽKMÊK
-ŒLËMLÊWKˆÊLM
-K
-Œ‹MŠK
-Ì‹MŒŠK
-ŽL‹MŠK
-ŒKM
-WJKˆ
-ÊÎMJK
-‹N
-K
-Œ‹MMŠK
-MMŠK
-MN
-K
-L‹MJWKˆÊL‹MJK
-ŒMÍŠK
-Í‹M
-K
-MM
-K
-LNŠK
-LNMJWJKˆ
-ËÊÍMMŠK
-‹MMÊK
-MKN
-K
-KNL
-K
-ÍËMŒJWKˆÊM
-K
-M‹MJK
-LKNŠK
-LËN
-K
-LKMM
-WJKˆJBˆXÝˆH
-MLË–‹LMSU“ÔÈHÐS“ÔHÐÒÑQ‹Âˆ
-Ê
-K
-ÌNK
-K
-ŽŽ
-K
-Ž
-WKˆÊ
-K
-ÌNK
-K
-KŽ
-K
-MKŽ
-WJKˆ
-KÊMJK
-ÍKNMJK
-ŽKNMJK
-ÌNKMJWKˆÊMJK
-KMÌŠK
-ÍKMÌŠK
-ÌNKMJWJKˆ
-LËÊLMKLLŠK
-ŒKLLŠK
-ŒL‹MN
-K
-LMN
-WKˆÊMKMŠK
-ŒKMŠK
-ŒÍKMŠK
-KMŠWJKˆ
-MÊMLŽ
-K
-MÌ‹LŽ
-K
-MŒM
-WKˆÊLÎLN
-K
-N‹LN
-K
-MŒM
-WJKˆJBˆXÝÈH
-MLKKQ•T•T“‘T”ÈQÓ’UQH•S•TÕ‹Âˆ
-ÊML
-K
-ÌNKML
-K
-ÌNKMJK
-MJWKˆÊNJK
-ÌNKNJK
-ÌNKMJK
-MJWJKˆ
-LÊKM
-K
-MŒLŒŠK
-ŒÍKM
-K
-NMKMÌŠK
-LKMÌŠWKˆÊKMJK
-MŒLÌŠK
-MKMJK
-ŒKNLŠK
-LMKNLŠWJKˆ
-L‹ÊLÍMŒŠK
-ML‹MŒŠK
-M‹NLŠK
-MNLŠWKˆÊLMÎ
-K
-ML‹MÎ
-K
-MKŒÎ
-K
-LÌKŒÎ
-WJKˆ
-L‹ÊMŽMŒŠK
-N‹MŒŠK
-NNLŠK
-MÍNLŠWKˆÊMŽMÎ
-K
-NM‹MÎ
-K
-NKŒÎ
-K
-MÍKŒÎ
-WJKˆ
-MÊLÎM
-K
-MM
-K
-MËNŠWKˆÊLÌN
-K
-MN
-K
-LÎKŒN
-WJKˆ
-MÊMÌ‹M
-K
-N‹M
-K
-MÍËNŠWKˆÊMÌ‹N
-K
-NLN
-K
-NKŒN
-WJKˆJBˆXÝH
-MLË•S‘ÕPT‘ÒS‘ÈH‘PÕÔˆÈ”“Ó•‹Âˆ
-ËÊNMJK
-MKMÎ
-K
-ŒMKN
-K
-ÌNKMÌ
-K
-ÌNKMJK
-MJWKˆÊŒJK
-MKŒLŠK
-ŒMKŒN
-K
-ÌNKŒ
-K
-ÌNKMJK
-MJWJKˆ
-LKÊLKMMJK
-MŒLJK
-ŒMKMMJK
-MŒMJWKˆÊLKLJK
-MŒŠK
-NMKLJK
-MŒLM
-WJKˆ
-ËÊLKMMJK
-MŒLJK
-ŒMKMMJK
-Œ‹MMÊK
-MŒLÌJWKˆÊLKLJK
-MŒŠK
-NMKLJK
-NKLÊK
-MŒÊWJKˆJBˆXÚ×ÜØÙ[™J™]KÜØÙ[™WÚ[›Ë˜š[ˆ‹SÑSÓ—ÔÕS”ÑUØXÝKXÝ‹XÝËXÝJB‚™YˆZ[ØÜš\Ú\×ÜØÙ[™J
-N‚ˆXÝHH
-ML‹”‘QST•H‘TÔTH“QU”‘PPÒ‹Âˆ
-ÊMÌ
-K
-ÌNKMÌ
-K
-ÌNKMJK
-MJWKˆÊMÌ
-K
-ÌNKMÌ
-K
-ÌNKMJK
-MJWJKˆ
-L‹ÊLKLŠK
-NMKLŠK
-ŒMKMŠK
-MŒL
-K
-LKMŠWKˆÊLK
-K
-ŒMK
-K
-‹LŠK
-MŒMŠK
-ÎLŠWJKˆ
-ÊLÍK
-K
-NK
-K
-NNM
-K
-MŒLLŠK
-LŒ‹M
-WKˆÊLŒMŠK
-ŒMŠK
-ŒNN
-K
-MŒLŠK
-L‹N
-WJKˆJBˆXÝˆH
-MK’S•TÑTSSQQPUSHHQ‘S‘ÓÓTÈ‹Âˆ
-KÊLŒ
-K
-MKMJK
-LÌLŒ
-K
-MKLÍJWKˆÊMKL
-K
-KŒŠK
-LÍKL
-K
-KLLŠWJKˆ
-KÊNLLMJK
-KL
-K
-ŽLMJK
-KLÌ
-WKˆÊNKJK
-MKMŠK
-ÌKJK
-MKL
-WJKˆ
-L‹ÊLLŠK
-L‹LLŠK
-MKLŒŠWKˆÊÍ‹ŠK
-M‹ŠK
-‹MŠWJKˆ
-L‹ÊŒÎLÊK
-L‹LÊK
-KLMÊWKˆÊÍŠK
-ÍŠK
-ML
-WJKˆJBˆXÚ×ÜØÙ[™J™]KÜØÙ[™WØÜš\Ú\Ë˜š[ˆ‹SÑSÓ—ÔÕS”ÑUØXÝKXÝ—JB‚™YˆZ[ÝšXÝÜžWÜØÙ[™J
-N‚ˆXÝHH
-ML‹Ë•T‘ÑU‘UUSV‘QHÓÓSˆÔ’V“Óˆ‹Âˆ
-ËÊN
-K
-LLMŒŠK
-ŒŒMÌŠK
-ÌNKMMŠK
-ÌNKMJK
-MJWKˆÊNLŠK
-LLMÍŠK
-ŒŒN
-K
-ÌNKMÌ
-K
-ÌNKMJK
-MJWJKˆ
-LKÊLŒLN
-K
-MŒMŠK
-ŒLN
-K
-MŒLÌ
-WKˆÊMKLÌŠK
-MŒL
-K
-ŒKLÌŠK
-MŒM
-WJKˆ
-ËÊLŒLN
-K
-MŒMŠK
-ŒLN
-K
-NLŒ
-K
-MŒLŠWKˆÊMKLÌŠK
-MŒL
-K
-ŒKLÌŠK
-ŒLLÍJK
-MŒLLJWJKˆJBˆXÝˆH
-MLK‹”ÓÓTÈÓÓ‘‘QTUSÓˆÐSUTÈS‘ÕPT‘‹Âˆ
-ÊMÌŠK
-ÌNKMÌŠK
-ÌNKMJK
-MJWKˆÊMÌŠK
-ÌNKMÌŠK
-ÌNKMJK
-MJWJKˆ
-KÊLKMJK
-LÍMŽ
-K
-MM‹LÍŠK
-MÎLÍŠK
-NM‹MÌŠK
-Œ‹MJWKˆÊLKMJK
-LÍM
-K
-MM‹LÌŠK
-MÎLÌŠK
-NM‹MŽ
-K
-Œ‹MJWJKˆ
-ËÊMÌ‹LÍŠK
-N‹LÎ
-K
-NNMÌŠK
-NLMÍ
-K
-MÍKMŠWKˆÊMÌ‹LÌŠK
-N‹LÍ
-K
-NNMŽ
-K
-NLMÌ
-K
-MÍKLÎ
-WJKˆ
-MÊNLŠK
-ŒMN
-K
-ŒŒ‹L
-K
-NM‹LÍ
-WKˆÊNLN
-K
-ŒN
-K
-Œ‹M
-K
-NM‹LŠWJKˆJBˆXÚ×ÜØÙ[™J™]KÜØÙ[™WÝšXÝÜžK˜š[ˆ‹SÑSÓ—ÔÕS”ÑUØXÝKXÝ—JB‚šYˆ×Û˜[YW×ÈOH—×ÛXZ[—×ÈŽ‚ˆZ[Ú[›×ÜØÙ[™J
-BˆZ[ØÜš\Ú\×ÜØÙ[™J
-BˆZ[ÝšXÝÜžWÜØÙ[™J
-B
+        buf += struct.pack(">HBBH", dur, sky_top, sky_bot, len(sub_b))
+        buf += sub_b
+        buf += struct.pack(">H", len(polys))
+        for col_idx, v_start, v_end in polys:
+            assert len(v_start) == len(v_end) and 3 <= len(v_start) <= 16
+            buf += struct.pack(">BB", col_idx, len(v_start))
+            for x, y in v_start:
+                buf += struct.pack(">hh", x, y)
+            for x, y in v_end:
+                buf += struct.pack(">hh", x, y)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, "wb") as f:
+        f.write(buf)
+    print(f"Zbudowano modul sceny: {out_path} ({len(buf)} B, {len(acts)} aktow)")
+
+def build_intro_scene():
+    # Akt 1: Orbita Solis Prime - wielka tarcza gwiazdy i Stacja Coriolis z hangarem
+    act1_polys = [
+        # Tarcza gwiazdy Solis na horyzoncie
+        (246, [(115,155),(135,112),(185,112),(205,155)],
+              [(105,150),(130,98),(190,98),(215,150)]),
+        (247, [(125,155),(142,120),(178,120),(195,155)],
+              [(118,150),(138,108),(182,108),(202,150)]),
+        # Pas asteroid / horyzont planety na dole
+        (248, [(0,168),(80,152),(175,164),(255,148),(319,165),(319,255),(0,255)],
+              [(0,178),(75,162),(170,174),(250,158),(319,175),(319,255),(0,255)]),
+        # Wielka Stacja Orbitalna Coriolis (osmiokat + zlota sluza hangaru)
+        (250, [(185,82),(228,68),(272,82),(286,118),(272,154),(228,168),(185,154),(171,118)],
+              [(165,72),(218,54),(272,72),(290,118),(272,164),(218,182),(165,164),(147,118)]),
+        (249, [(195,88),(228,76),(262,88),(274,118),(262,148),(228,160),(195,148),(183,118)],
+              [(178,80),(218,66),(258,80),(274,118),(258,156),(218,170),(178,156),(162,118)]),
+        (254, [(216,110),(240,110),(240,126),(216,126)],
+              [(204,108),(234,108),(234,128),(204,128)]),
+        # Sylwetka mysliwca podchodzacego do stacji
+        (251, [(38,154),(96,142),(132,152),(88,164)],
+              [(58,144),(124,130),(164,142),(114,156)]),
+        (253, [(74,145),(98,142),(106,147),(78,149)],
+              [(98,134),(126,130),(136,136),(104,139)]),
+    ]
+    # Akt 2: Wylot z hangaru na dopalaczu w gleboki kosmos
+    act2_polys = [
+        (248, [(0,0),(319,0),(275,45),(45,45)],
+              [(0,0),(319,0),(310,12),(10,12)]),
+        (248, [(0,255),(319,255),(275,210),(45,210)],
+              [(0,255),(319,255),(310,244),(10,244)]),
+        # Smuga ognia dopalacza
+        (254, [(25,152),(125,134),(120,148)],
+              [(75,126),(215,92),(206,110)]),
+        (255, [(55,148),(122,137),(119,145)],
+              [(120,116),(212,95),(206,106)]),
+        # Mysliwiec Vanguarda przyspieszajacy ku bramie
+        (251, [(112,128),(198,112),(248,128),(182,148)],
+              [(195,86),(282,64),(316,82),(254,108)]),
+        (247, [(112,128),(198,112),(248,128),(238,131),(197,117)],
+              [(195,86),(282,64),(316,82),(306,86),(280,70)]),
+        (253, [(162,118),(196,113),(208,120),(168,124)],
+              [(246,72),(280,65),(292,73),(252,79)]),
+    ]
+    acts = [
+        (110, 240, 244, "SOLIS PRIME - CORIOLIS ORBITAL", act1_polys),
+        (110, 240, 242, "LAUNCHING INTO FRONTIER SECTOR", act2_polys),
+    ]
+    pack_scene("data/scene_intro.bin", PAL_EON_SUNSET, acts)
+
+def build_reactive_cutscenes():
+    vic_polys = [
+        (254, [(40,150),(155,115),(150,126)],
+              [(110,110),(255,68),(248,82)]),
+        (251, [(145,112),(225,94),(268,108),(205,126)],
+              [(225,66),(298,48),(318,62),(268,80)]),
+        (247, [(145,112),(225,94),(268,108),(258,111),(224,99)],
+              [(225,66),(298,48),(318,62),(310,65),(296,53)]),
+    ]
+    pack_scene("data/scene_victory.bin", PAL_EON_SUNSET, [
+        (140, 240, 246, "VICTORY - PIRATE FLEET DEFEATED", vic_polys),
+    ])
+    cri_polys = [
+        (252, [(85,175),(125,115),(165,175)],
+              [(70,175),(130,92),(185,175)]),
+        (254, [(105,175),(128,132),(148,175)],
+              [(95,175),(130,114),(165,175)]),
+    ]
+    pack_scene("data/scene_crisis.bin", PAL_EON_SUNSET, [
+        (140, 240, 252, "RED ALERT - HEAVY HULL DAMAGE!", cri_polys),
+    ])
+
+if __name__ == "__main__":
+    build_intro_scene()
+    build_reactive_cutscenes()

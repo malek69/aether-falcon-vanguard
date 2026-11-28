@@ -9,10 +9,10 @@ AURA_DEMO = os.path.join(ROOT, "refs", "aura3d", "demo_v1")
 
 PROFILES = {
     "standard": ("-m68020", list(), ["-kick1hunks"], "_020"),
-    "thea1200": ("-m68040", ["-DFULL_RES", "-DWIDESCREEN_16_9"], list(), "_THEA1200"),
+    "thea1200": ("-m68040", ["-DFULL_RES", "-DWIDESCREEN_16_9", "-DLANG_PL"], list(), "_THEA1200"),
     "thea1200_pl": ("-m68040", ["-DFULL_RES", "-DWIDESCREEN_16_9", "-DLANG_PL"], list(), "_THEA1200_PL"),
     "thea1200_en": ("-m68040", ["-DFULL_RES", "-DWIDESCREEN_16_9"], list(), "_THEA1200_EN"),
-    "060": ("-m68060", ["-DFULL_RES", "-DWIDESCREEN_16_9", "-DM68060"], list(), "_060"),
+    "060": ("-m68060", ["-DFULL_RES", "-DWIDESCREEN_16_9", "-DM68060", "-DLANG_PL"], list(), "_060"),
 }
 
 def write_whdload_info(path, slave_name):
@@ -65,7 +65,7 @@ def build_profile(profile):
 
     with open(os.path.join(pkg_dir, "README.txt"), "w", newline=chr(10)) as rf:
         rf.write(
-            f"AETHER FALCON: VANGUARD v0.2.0.6 [{profile}] (2026)" + chr(10) +
+            f"AETHER FALCON: VANGUARD v0.3.0.0 [{profile}] (2026)" + chr(10) +
             "Bare-Metal Amiga 1200 AGA / THEA1200 3D Combat Sim" + chr(10) +
             "Controls: Joy2 / THEA1200 Pad / Arrows + Space | Exit: LMB or ESC" + chr(10)
         )

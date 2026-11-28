@@ -10,11 +10,11 @@ input_update_controls:
         eor.w   d0,d1
         btst    #8,d1
         beq.s   .jn_no_up
-        subq.w  #2,user_pitch
+        addq.w  #2,user_pitch
 .jn_no_up:
         btst    #0,d1
         beq.s   .joy_lr
-        addq.w  #2,user_pitch
+        subq.w  #2,user_pitch
 .joy_lr:
         btst    #9,d0
         beq.s   .j_no_left
@@ -41,17 +41,35 @@ input_update_controls:
         and.b   #$bf,$bfee01
 
         not.b   d0
-        lsr.b   #1,d0
         lea     kbd_matrix,a0
+        lsr.b   #1,d0
+        bcs.s   .do_kup
         and.w   #$007f,d0
-        bcs.s   .key_up
+        bra.s   .do_kdn
+.do_kup:and.w   #$007f,d0
+        bra.w   .key_up
+.do_kdn:
 
         move.b  #1,(a0,d0.w)
         move.b  d0,kbd_held_raw
         move.b  d0,kbd_last_press
 
-        tst.b   cine_active
-        bne.s   .rk_nx
+        cmp.b   #$42,d0                 ; Tab = Dziennik Pokladowy
+        beq.s   .do_log
+        cmp.b   #$26,d0                 ; J = Dziennik Pokladowy
+        beq.s   .do_log
+        cmp.b   #$28,d0                 ; L = Dziennik Pokladowy
+        beq.s   .do_log
+        cmp.b   #$25,d0                 ; H = Dziennik Pokladowy
+        beq.s   .do_log
+        cmp.b   #$50,d0                 ; F1 = Dziennik Pokladowy
+        bne.s   .chk_ca
+.do_log:eor.b   #1,logbook_open
+        clr.b   cine_active
+        move.b  #$ff,kbd_last_press
+        bra.w   .rk_nx
+.chk_ca:tst.b   cine_active
+        bne.w   .rk_nx
         cmp.b   #$12,d0                 ; E = zwieksz ciag
         beq.s   .thr_up
         cmp.b   #$10,d0                 ; Q = zmniejsz ciag
@@ -61,8 +79,12 @@ input_update_controls:
         cmp.b   #$33,d0                 ; C = zmniejsz ciag
         beq.s   .thr_dn
         cmp.b   #$32,d0                 ; X = zawis (0)
-        bne.s   .rk_nx
-        clr.b   ship_throttle
+        beq.s   .do_hov
+        cmp.b   #$19,d0                 ; P = przelacz Orbita / Planeta
+        bne.w   .rk_nx
+        eor.b   #1,in_space_mode
+        bra.s   .rk_nx
+.do_hov:clr.b   ship_throttle
         bra.s   .rk_nx
 
 .thr_up:
@@ -89,36 +111,26 @@ input_update_controls:
         bne.s   .turn_l
         tst.b   $20(a0)                 ; A
         beq.s   .chk_r
-.turn_l:moveq   #3,d2
-        cmp.b   #1,player_role
-        bne.s   .tl_3
-        moveq   #4,d2
-.tl_3:  cmp.b   #3,player_role
-        bne.s   .tl_ok
-        moveq   #2,d2
-.tl_ok: add.w   d2,user_yaw
+.turn_l:moveq   #4,d2
+        add.b   ship_upg_lvl(pc),d2
+        add.w   d2,user_yaw
 .chk_r: tst.b   $4e(a0)                 ; Strzalka Prawo
         bne.s   .turn_r
         tst.b   $22(a0)                 ; D
         beq.s   .chk_u
-.turn_r:moveq   #3,d2
-        cmp.b   #1,player_role
-        bne.s   .tr_3
-        moveq   #4,d2
-.tr_3:  cmp.b   #3,player_role
-        bne.s   .tr_ok
-        moveq   #2,d2
-.tr_ok: sub.w   d2,user_yaw
+.turn_r:moveq   #4,d2
+        add.b   ship_upg_lvl(pc),d2
+        sub.w   d2,user_yaw
 .chk_u: tst.b   $4c(a0)                 ; Strzalka Gora
         bne.s   .pitch_u
         tst.b   $11(a0)                 ; W
         beq.s   .chk_d
-.pitch_u:subq.w #2,user_pitch
+.pitch_u:addq.w #2,user_pitch
 .chk_d: tst.b   $4d(a0)                 ; Strzalka Dol
         bne.s   .pitch_d
         tst.b   $21(a0)                 ; S
         beq.s   .chk_fh
-.pitch_d:addq.w #2,user_pitch
+.pitch_d:subq.w #2,user_pitch
 
 .chk_fh:
         clr.b   boost_held
@@ -140,9 +152,19 @@ input_update_controls:
         bne.s   .do_fh
         btst    #7,$bfe001              ; Fire Port 2
         bne.s   .done
-.do_fh: move.b  #1,fire_held
+.do_fh: tst.w   weapon_energy
+        ble.s   .done
+        move.b  #1,fire_held
+        subq.w  #2,weapon_energy
+        bge.s   .done
+        clr.w   weapon_energy
 
-.done:  movem.l (sp)+,d0-d3/a0
+.done:  tst.b   fire_held
+        bne.s   .wp_ok
+        cmp.w   #100,weapon_energy
+        bge.s   .wp_ok
+        addq.w  #1,weapon_energy
+.wp_ok: movem.l (sp)+,d0-d3/a0
         rts
 
         even
@@ -154,7 +176,7 @@ kbd_last_press: dc.b $ff
 kbd_last_sdr:   dc.b $ff
 fire_held:      dc.b 0
 boost_held:     dc.b 0
-ship_throttle:  dc.b 1,0
+ship_throttle:  dc.b 2,0
         section fastram_bss,bss
         even
 kbd_matrix:     ds.b 128

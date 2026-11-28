@@ -5,16 +5,20 @@ thea1200_init_hw:
         move.w  #128,mouse_y
         move.w  $dff00a,mouse_prev_xy
         move.w  #256,aga_fade_lvl
+        clr.w   screen_shake_cnt
+        clr.w   hit_marker_timer
         rts
+
 thea1200_read_peripherals:
-        movem.l d0-d3,-(sp)
+        movem.l d0-d5/a0,-(sp)
+
+        ; 1. Ruch myszy (Port 1 / Port 2)
         move.w  $dff00a,d0
         move.w  mouse_prev_xy(pc),d1
         move.w  d0,mouse_prev_xy
         move.b  d0,d2
         sub.b   d1,d2
         ext.w   d2
-        asr.w   #1,d2
         move.w  d2,mouse_dx
         beq.s   .nmx
         move.b  #120,mouse_active
@@ -23,7 +27,6 @@ thea1200_read_peripherals:
         lsr.w   #8,d1
         sub.b   d1,d0
         ext.w   d0
-        asr.w   #1,d0
         move.w  d0,mouse_dy
         beq.s   .nmy
         move.b  #120,mouse_active
@@ -41,11 +44,10 @@ thea1200_read_peripherals:
 .my1:   cmp.w   #251,mouse_y
         ble.s   .my2
         move.w  #251,mouse_y
-.my2:   clr.b   pad_btn2_held
-        btst    #6,$dff016
-        bne.s   .nb2
-        move.b  #1,pad_btn2_held
-.nb2:   clr.b   rmb_held
+.my2:
+
+        ; 2. Przycisk RMB oraz LMB myszy
+        clr.b   rmb_held
         btst    #2,$dff016
         bne.s   .nrm
         move.b  #1,rmb_held
@@ -53,14 +55,52 @@ thea1200_read_peripherals:
         btst    #6,$bfe001
         bne.s   .lmb_up
         tst.b   mouse_lmb_prev
-        bne.s   .rd_end
+        bne.s   .rd_pad
         move.b  #1,mouse_lmb_prev
         move.b  #1,mouse_lmb_click
         move.b  #120,mouse_active
-        bra.s   .rd_end
+        bra.s   .rd_pad
 .lmb_up:clr.b   mouse_lmb_prev
-.rd_end:movem.l (sp)+,d0-d3
+
+        ; 3. Odczyt Pada CD32 / THEA1200 (Port 2 - POTGO/POTINP)
+.rd_pad:
+        clr.l   cd32_pad_buttons
+        clr.b   pad_btn2_held
+
+        ; Odczyt standardowego przycisku Red (Fire Port 2)
+        btst    #7,$bfe001
+        bne.s   .no_red
+        bset    #CD32B_RED,cd32_pad_buttons
+.no_red:
+        ; Odczyt drugiego przycisku Blue z $DFF016 bit 6
+        btst    #6,$dff016
+        bne.s   .no_blue
+        move.b  #1,pad_btn2_held
+        bset    #CD32B_BLUE,cd32_pad_buttons
+.no_blue:
+
+        ; Odczyt rejestru POTINP ($DFF016) dla dodatkowych linii
+        move.w  $dff016,d0
+        btst    #14,d0                  ; Pin 5 (Middle / Green)
+        bne.s   .no_green
+        bset    #CD32B_GREEN,cd32_pad_buttons
+.no_green:
+        btst    #10,d0                  ; Pin 9 (Yellow)
+        bne.s   .no_yellow
+        bset    #CD32B_YELLOW,cd32_pad_buttons
+.no_yellow:
+
+.rd_end:movem.l (sp)+,d0-d5/a0
         rts
+
+thea1200_trigger_shake:
+        move.w  #8,screen_shake_cnt
+        rts
+
+thea1200_trigger_hit:
+        move.w  #12,hit_marker_timer
+        rts
+
 thea1200_draw_mouse_cursor:
         tst.b   mouse_active
         beq.w   .mc_end
@@ -103,9 +143,21 @@ thea1200_draw_mouse_cursor:
         dc.b 0,0,0,0,128,255,128,128,128
         dc.b 0,0,0,0,0,128,128,0,0
         even
-mouse_active:    dc.b 0
-mouse_lmb_prev:  dc.b 0
-mouse_lmb_click: dc.b 0,0
+
+CD32B_RED       equ 0
+CD32B_BLUE      equ 1
+CD32B_GREEN     equ 2
+CD32B_YELLOW    equ 3
+CD32B_FORWARD   equ 4
+CD32B_REVERSE   equ 5
+CD32B_PLAY      equ 6
+
+mouse_active:       dc.b 0
+mouse_lmb_prev:     dc.b 0
+mouse_lmb_click:    dc.b 0,0
+cd32_pad_buttons:   dc.l 0
+screen_shake_cnt:   dc.w 0
+hit_marker_timer:   dc.w 0
 
 aga_apply_24bit_fade:
         movem.l d0-d7/a0-a2,-(sp)

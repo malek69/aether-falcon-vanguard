@@ -1,24 +1,44 @@
         section code,code
 exo_update_and_draw_world:
         movem.l d0-d7/a0-a5,-(sp)
+        jsr     vec3d_clear_zbuf_fast
+        clr.w   cam_ox
+        clr.w   cam_oy
+        move.w  #-150,cam_oz
+        clr.w   cam_sin
+        move.w  #256,cam_cos
+        clr.b   cam_3d_active
         clr.b   dock_in_zone
+        clr.b   target_locked
+        move.w  #160,target_aim_x
+        move.w  #124,target_aim_y
+        tst.b   exo_drone_hit_cd
+        beq.s   .no_hcd
+        subq.b  #1,exo_drone_hit_cd
+.no_hcd:tst.b   exo_drone_fire_cd
+        beq.s   .no_fcd
+        subq.b  #1,exo_drone_fire_cd
+.no_fcd:tst.b   in_space_mode
+        beq.s   .do_pln_b
+        jsr     space_draw_orbital_objects
+        bsr.w   exo_update_drones
+        bsr.w   exo_draw_hud_and_radar
+        movem.l (sp)+,d0-d7/a0-a5
+        rts
+.do_pln_b:
         lea     exo_bases(pc),a4
         moveq   #7,d7
 .b_lp:  move.w  (a4),d0
+        moveq   #0,d1
         move.b  cam_x+2(pc),d1
-        ext.w   d1
         sub.w   d1,d0
         ext.w   d0
         move.w  2(a4),d1
+        moveq   #0,d2
         move.b  cam_y+2(pc),d2
-        ext.w   d2
         sub.w   d2,d1
         ext.w   d1
-        ; Tylko INZYNIER (role=3) dokuje i odbudowuje bazy kolonii!
-        cmp.b   #3,player_role
-        bne.w   .nd_chk
-        tst.b   4(a4)
-        bne.w   .nd_chk
+        ; Regeneracja tarcz nad dowolna baza przy niskim ciagu (<=1) oraz dokowanie Inzyniera
         move.w  d0,d2
         bpl.s   .dx_p
         neg.w   d2
@@ -31,23 +51,52 @@ exo_update_and_draw_world:
         bgt.w   .nd_chk
         cmp.b   #1,ship_throttle
         bgt.w   .nd_chk
+        cmp.w   #100,player_shield
+        bge.s   .sh_mx
+        addq.w  #2,player_shield
+        cmp.w   #100,player_shield
+        ble.s   .sh_mx
+        move.w  #100,player_shield
+.sh_mx: cmp.b   #3,player_role
+        bne.s   .dk_srv
+        btst    #0,4(a4)
+        bne.s   .dk_srv
         move.b  #1,dock_in_zone
         addq.w  #1,dock_progress
         cmp.w   #48,dock_progress
-        blt.s   .nd_chk
+        blt.w   .nd_chk
         clr.w   dock_progress
-        move.b  #1,4(a4)
+        or.b    #3,4(a4)
         addq.w  #1,role_contracts_done
         add.w   #25,terraform_pct
         add.l   #180,colony_credits
         cmp.w   #100,terraform_pct
         ble.s   .dk_ok
         move.w  #100,terraform_pct
-.dk_ok: movem.l d0-d1/a4,-(sp)
+.dk_ok: movem.l d0-d4/a0/a4,-(sp)
+        bsr.w   exo_build_base_tower
+        jsr     exo_play_sfx_dock
+        jsr     thea1200_trigger_shake
+        jsr     thea1200_trigger_hit
+        jsr     exo_advance_role_story
+        jsr     exo_save_game
+        movem.l (sp)+,d0-d4/a0/a4
+        bra.s   .nd_chk
+.dk_srv:btst    #1,4(a4)
+        bne.s   .nd_chk
+        move.b  #1,dock_in_zone
+        addq.w  #1,dock_progress
+        cmp.w   #48,dock_progress
+        blt.s   .nd_chk
+        clr.w   dock_progress
+        bset    #1,4(a4)
+        move.w  #100,player_shield
+        add.l   #75,colony_credits
+        movem.l d0-d4/a0/a4,-(sp)
         jsr     exo_play_sfx_dock
         jsr     exo_advance_role_story
         jsr     exo_save_game
-        movem.l (sp)+,d0-d1/a4
+        movem.l (sp)+,d0-d4/a0/a4
 .nd_chk:lea     sin_tab,a0
         move.w  cam_yaw(pc),d2
         and.w   #255,d2
@@ -81,16 +130,24 @@ exo_update_and_draw_world:
         blt.w   .b_nx
         cmp.w   #304,d1
         bgt.w   .b_nx
-        tst.b   fire_held
-        beq.w   .no_act
         cmp.b   #3,player_role
         bne.w   .no_act
-        moveq   #42,d2                  ; Wiazka konstrukcyjna Inzyniera odbudowuje kopuly i wieze!
-        cmp.w   d2,d5
-        bgt.w   .no_act
-        tst.b   4(a4)
+        btst    #0,4(a4)
         bne.w   .no_act
-        move.b  #1,4(a4)
+        move.b  #190,d6
+        bsr.w   exo_draw_target_box
+        cmp.w   #62,d5
+        bgt.w   .no_act
+        cmp.w   #95,d1
+        blt.w   .no_act
+        cmp.w   #225,d1
+        bgt.w   .no_act
+        move.b  #1,target_locked
+        move.w  d1,target_aim_x
+        move.w  #148,target_aim_y
+        tst.b   fire_held
+        beq.w   .no_act
+        or.b    #3,4(a4)
         addq.w  #1,role_contracts_done
         add.w   #25,terraform_pct
         add.l   #180,colony_credits
@@ -98,17 +155,7 @@ exo_update_and_draw_world:
         ble.s   .tf_b1
         move.w  #100,terraform_pct
 .tf_b1: move.b  #190,d6
-.r_ok:  ; Wznies zlota wieze przekaznikowa w wokselach odbudowanej bazy
-        move.w  2(a4),d2
-        and.w   #255,d2
-        lsl.w   #8,d2
-        move.w  (a4),d0
-        and.w   #255,d0
-        or.w    d0,d2
-        and.l   #$ffff,d2
-        lea     exo_voxel_data,a0
-        move.b  #54,(a0,d2.l)
-        move.b  #190,65536(a0,d2.l)
+.r_ok:  bsr.w   exo_build_base_tower
         move.w  d1,d0
         moveq   #124,d1
         jsr     vec3d_spawn_particles
@@ -122,9 +169,32 @@ exo_update_and_draw_world:
         bne.s   .dk_kp
         clr.w   dock_progress
 .dk_kp: bsr.w   exo_update_crystals
+        bsr.w   exo_update_anomalies
         bsr.w   exo_update_drones
         bsr.w   exo_draw_hud_and_radar
         movem.l (sp)+,d0-d7/a0-a5
+        rts
+exo_build_base_tower:
+        lea     exo_voxel_data,a0
+        moveq   #-2,d4
+.tw_y:  moveq   #-2,d3
+.tw_x:  move.w  2(a4),d2
+        add.w   d4,d2
+        and.w   #255,d2
+        lsl.w   #8,d2
+        move.w  (a4),d0
+        add.w   d3,d0
+        and.w   #255,d0
+        or.w    d0,d2
+        and.l   #$ffff,d2
+        move.b  #38,(a0,d2.l)
+        move.b  #190,65536(a0,d2.l)
+        addq.w  #1,d3
+        cmp.w   #2,d3
+        ble.s   .tw_x
+        addq.w  #1,d4
+        cmp.w   #2,d4
+        ble.s   .tw_y
         rts
 exo_update_crystals:
         lea     exo_crystals(pc),a4
@@ -132,13 +202,15 @@ exo_update_crystals:
 .cr_lp: tst.b   4(a4)
         bne.w   .cr_nx
         move.w  (a4),d0
+        moveq   #0,d1
         move.b  cam_x+2(pc),d1
-        ext.w   d1
         sub.w   d1,d0
+        ext.w   d0
         move.w  2(a4),d1
+        moveq   #0,d2
         move.b  cam_y+2(pc),d2
-        ext.w   d2
         sub.w   d2,d1
+        ext.w   d1
         lea     sin_tab,a0
         move.w  cam_yaw(pc),d2
         and.w   #255,d2
@@ -172,17 +244,22 @@ exo_update_crystals:
         blt.w   .cr_nx
         cmp.w   #300,d1
         bgt.w   .cr_nx
-        ; Pionier (role=1) skanuje 8 krysztalow Aetheru wiazka F / LMB (jego glowne zadanie 1..8!)
+        ; Pionier (role=1) namierza i skanuje 8 krysztalow Aetheru wiazka F / LMB!
         cmp.b   #1,player_role
         bne.w   .cr_nx
+        move.b  #159,d6
+        bsr.w   exo_draw_target_box
+        cmp.w   #62,d5
+        bgt.w   .cr_nx
+        cmp.w   #95,d1
+        blt.w   .cr_nx
+        cmp.w   #225,d1
+        bgt.w   .cr_nx
+        move.b  #1,target_locked
+        move.w  d1,target_aim_x
+        move.w  #148,target_aim_y
         tst.b   fire_held
         beq.w   .cr_nx
-        cmp.w   #54,d5
-        bgt.w   .cr_nx
-        cmp.w   #120,d1
-        blt.w   .cr_nx
-        cmp.w   #200,d1
-        bgt.w   .cr_nx
         move.b  #1,4(a4)
         addq.w  #1,role_contracts_done
         add.w   #13,terraform_pct
@@ -202,57 +279,31 @@ exo_update_crystals:
         rts
 
 exo_update_drones:
-        tst.b   fire_held
-        beq.w   .no_lz
-        move.b  #159,d6                 ; Pionier: turkusowy skaner geologiczny
-        cmp.b   #2,player_role
-        bne.s   .lz_3
-        move.b  #188,d6                 ; Straznik: czerwono-zloty impuls dzialka
-        bra.s   .lz_c
-.lz_3:  cmp.b   #3,player_role
-        bne.s   .lz_c
-        move.b  #190,d6                 ; Inzynier: bursztynowa wiazka naprawcza
-.lz_c:  jsr     vec3d_draw_laser_3d
-        lea     chunky_buf+126*320+160,a2
-        cmp.b   #1,player_role
-        bne.s   .fx_g
-        moveq   #-10,d0
-.sc_lp: move.b  #159,(a2,d0.w)
-        addq.w  #1,d0
-        cmp.w   #10,d0
-        ble.s   .sc_lp
-        bra.s   .no_lz
-.fx_g:  cmp.b   #2,player_role
-        bne.s   .fx_e
-        move.b  #255,-2(a2)
-        move.b  #255,2(a2)
-        move.b  #188,-322(a2)
-        move.b  #188,-318(a2)
-        bra.s   .no_lz
-.fx_e:  move.b  #190,-321(a2)
-        move.b  #190,-319(a2)
-        move.b  #190,319(a2)
-        move.b  #190,321(a2)
-        move.b  #255,(a2)
-.no_lz: lea     exo_drones(pc),a4
+.do_drn:lea     exo_drones(pc),a4
         moveq   #7,d7
 .dl_lp: tst.b   4(a4)
         bne.w   .dl_nx
         addq.b  #1,5(a4)
-        cmp.b   #6,5(a4)
-        blt.s   .dr_mv
-        clr.b   5(a4)
+        move.b  5(a4),d0
+        and.b   #3,d0
+        bne.s   .dr_mv
         addq.w  #1,(a4)
         and.w   #255,(a4)
+        btst    #6,5(a4)
+        beq.s   .dr_y1
+        addq.w  #1,2(a4)
+        bra.s   .dr_y2
+.dr_y1: subq.w  #1,2(a4)
+.dr_y2: and.w   #255,2(a4)
 .dr_mv:
         move.w  (a4),d0
+        moveq   #0,d1
         move.b  cam_x+2(pc),d1
-        ext.w   d1
         sub.w   d1,d0
         ext.w   d0
         move.w  2(a4),d1
+        moveq   #0,d2
         move.b  cam_y+2(pc),d2
-        ext.w   d2
         sub.w   d2,d1
         ext.w   d1
         lea     sin_tab,a0
@@ -288,29 +339,99 @@ exo_update_drones:
         blt.w   .dl_nx
         cmp.w   #300,d1
         bgt.w   .dl_nx
+        nop
+        move.b  #188,d6
+        cmp.w   #78,d5
+        bgt.s   .dr_bx
+        cmp.w   #110,d1
+        blt.s   .dr_bx
+        cmp.w   #210,d1
+        bgt.s   .dr_bx
+        move.b  #1,target_locked
+        move.w  d1,target_aim_x
+        move.w  #122,target_aim_y
+        move.b  #255,d6
+.dr_bx: bsr.w   exo_draw_target_box
+        ; Rysuj 3-segmentowy pasek HP nad dronem (Y=114)
+        lea     exo_drone_hp(pc),a0
+        moveq   #0,d2
+        move.b  (a0,d7.w),d2
+        lea     chunky_buf+114*320,a0
+        add.w   d1,a0
+        move.b  #128,-5(a0)
+        move.b  #128,-4(a0)
+        move.b  #128,-3(a0)
+        move.b  #128,-2(a0)
+        move.b  #128,-1(a0)
+        move.b  #128,(a0)
+        move.b  #128,1(a0)
+        move.b  #128,2(a0)
+        move.b  #128,3(a0)
+        move.b  #128,4(a0)
+        tst.b   d2
+        ble.s   .dr_no_bx
+        move.b  #188,-4(a0)
+        move.b  #188,-3(a0)
+        move.b  #188,316(a0)
+        move.b  #188,317(a0)
+        cmp.b   #2,d2
+        blt.s   .dr_no_bx
+        move.b  #190,-1(a0)
+        move.b  #190,(a0)
+        move.b  #190,319(a0)
+        move.b  #190,320(a0)
+        cmp.b   #3,d2
+        blt.s   .dr_no_bx
+        move.b  #156,2(a0)
+        move.b  #156,3(a0)
+        move.b  #156,322(a0)
+        move.b  #156,323(a0)
+.dr_no_bx:
         tst.b   fire_held
-        beq.s   .dl_dr
-        cmp.b   #2,player_role
-        bne.s   .dl_dr
-        cmp.w   #142,d1
-        blt.s   .dl_dr
-        cmp.w   #178,d1
-        bgt.s   .dl_dr
+        beq.w   .dl_dr
+        nop
+        cmp.w   #78,d5
+        bgt.w   .dl_dr
+        cmp.w   #110,d1
+        blt.w   .dl_dr
+        cmp.w   #210,d1
+        bgt.w   .dl_dr
+        tst.b   exo_drone_hit_cd
+        bne.w   .dl_dr
+        move.b  #4,exo_drone_hit_cd
+        lea     exo_drone_hp(pc),a0
+        subq.b  #1,(a0,d7.w)
+        bgt.s   .dr_hit
         move.b  #1,4(a4)
         addq.w  #1,role_contracts_done
-        add.w   #13,terraform_pct
-        cmp.w   #100,terraform_pct
-        ble.s   .tf_d1
-        move.w  #100,terraform_pct
+        addq.b  #1,contract_kills
+        move.b  cargo_used(pc),d0
+        cmp.b   cargo_cap(pc),d0
+        bge.s   .tf_d1
+        addq.b  #1,cargo_used
 .tf_d1: add.l   #250,colony_credits
+        movem.l d0-d1/d6,-(sp)
         move.w  d1,d0
         moveq   #122,d1
         move.b  #188,d6
         jsr     vec3d_spawn_particles
-        jsr     exo_play_sfx_ping
+        moveq   #118,d1
+        move.b  #190,d6
+        jsr     vec3d_spawn_particles
+        jsr     exo_play_sfx_dock
         jsr     exo_advance_role_story
         jsr     exo_save_game
+        movem.l (sp)+,d0-d1/d6
         bra.w   .dl_nx
+.dr_hit:
+        movem.l d0-d1/d6,-(sp)
+        move.w  d1,d0
+        moveq   #122,d1
+        move.b  #255,d6
+        jsr     vec3d_spawn_particles
+        jsr     exo_play_sfx_ping
+        jsr     thea1200_trigger_hit
+        movem.l (sp)+,d0-d1/d6
 .dl_dr: move.w  #140,d4
         divs.w  d5,d4
         cmp.w   #3,d4
@@ -319,21 +440,26 @@ exo_update_drones:
 .ds_ok: cmp.w   #14,d4
         ble.s   .ds_m
         moveq   #14,d4
-.ds_m:  lea     vx_ybuf,a1
+.ds_m:  cmp.w   #48,d5
+        ble.s   .ds_vis
+        lea     vx_ybuf,a1
         move.w  d1,d2
         add.w   d2,d2
         move.w  (a1,d2.w),d0
-        cmp.w   #96,d0
+        cmp.w   #110,d0
         blt.w   .dl_nx
+.ds_vis:movem.w d1/d5,-(sp)
         move.w  d1,d4
         sub.w   #160,d4
         move.w  d5,d6
         asl.w   #2,d6
         muls.w  d6,d4
         asr.l   #8,d4
-        moveq   #-22,d5
+        move.w  user_pitch(pc),d5
+        add.w   d5,d5
+        subq.w  #4,d5
         muls.w  d6,d5
-        asr.l   #8,d5
+        asr.l   #7,d5
         move.w  d6,d0
         sub.w   #150,d6
         lsl.w   #2,d0
@@ -344,11 +470,24 @@ exo_update_drones:
         lea     exo_drone_mesh_t(pc),a3
         jsr     vec3d_draw_ground_shadow
         move.w  d7,-(sp)
-        moveq   #6,d7
+        moveq   #7,d7
         jsr     vec3d_draw_mesh_3d
         move.w  (sp)+,d7
+        movem.w (sp)+,d1/d5
+        ; Drony patrolowe ostrzeliwuja gracza, gdy jest w zasiegu (d5 <= 68, X=80..240)
+        cmp.w   #68,d5
+        bgt.s   .dl_nx
+        cmp.w   #80,d1
+        blt.s   .dl_nx
+        cmp.w   #240,d1
+        bgt.s   .dl_nx
+        tst.b   exo_drone_fire_cd
+        bne.s   .dl_nx
+        move.b  #45,exo_drone_fire_cd
+        bsr.w   exo_drone_shoot_player
 .dl_nx: addq.l  #6,a4
         dbf     d7,.dl_lp
+.dr_end:
         rts
 exo_crystals:
         dc.w 246, 46,0,  214, 54,0,   82, 48,0,  168, 92,0
@@ -358,38 +497,7 @@ exo_drones:
         dc.w 115, 42,0, 215,120,0,  90,145,0, 175,220,0
 exo_draw_hud_and_radar:
         lea     chunky_buf,a0
-        move.w  terraform_pct(pc),d4
-        lea     10*320+12(a0),a1
-        moveq   #119,d5
-.pb_lp: move.b  #128,d2
-        cmp.w   d4,d5
-        bgt.s   .pb_c
-        move.b  #156,d2
-.pb_c:  move.b  d2,(a1,d5.w)
-        move.b  d2,320(a1,d5.w)
-        move.b  d2,640(a1,d5.w)
-        move.b  d2,960(a1,d5.w)
-        dbf     d5,.pb_lp
-        move.b  #158,d0
-        move.b  d0,124*320+160(a0)
-        move.b  d0,128*320+160(a0)
-        move.b  d0,126*320+156(a0)
-        move.b  d0,126*320+164(a0)
-        ; Pasek postepu dokowania na srodku HUD gdy pojazd zawisa nad plyta ladowiska
-        move.w  dock_progress(pc),d4
-        beq.s   .no_dkb
-        lea     196*320+136(a0),a1
-        moveq   #47,d5
-.dk_bl: move.b  #128,d2
-        cmp.w   d4,d5
-        bgt.s   .dk_bc
-        move.b  #190,d2
-.dk_bc: move.b  d2,(a1,d5.w)
-        move.b  d2,320(a1,d5.w)
-        move.b  d2,640(a1,d5.w)
-        dbf     d5,.dk_bl
-.no_dkb:
-        ; Gorny kompas 360 st. (Y=4, X=112..208) - N / E / S / W
+        ; Gorny kompas 360 st. (Y=4, X=112..208) - N / W / S / E
         lea     chunky_buf+3*320+112,a1
         moveq   #95,d6
 .cp_bg: move.b  #128,(a1,d6.w)
@@ -424,122 +532,8 @@ exo_draw_hud_and_radar:
 .cp_nx: addq.l  #1,a2
 .cp_n2: dbf     d7,.cp_lp
 
-        ; Obrotowy radar 360 st. w prawym dolnym rogu (centrum 292, 228, promien 17)
-        lea     210*320+274(a0),a1
-        moveq   #35,d7
-.rd_y:  moveq   #35,d6
-.rd_x:  move.b  #128,(a1,d6.w)
-        dbf     d6,.rd_x
-        adda.w  #320,a1
-        dbf     d7,.rd_y
-        ; Krzyz siatki radarowej i ramka dalekiego zasiegu
-        moveq   #33,d6
-        lea     228*320+275(a0),a1
-.rg_h:  move.b  #134,(a1,d6.w)
-        dbf     d6,.rg_h
-        moveq   #33,d6
-        lea     211*320+292(a0),a1
-.rg_v:  move.b  #134,(a1)
-        adda.w  #320,a1
-        dbf     d6,.rg_v
-        ; Ramka i znacznik dziobu (gora radaru = kierunek lotu)
-        move.b  #156,210*320+292(a0)
-        move.b  #255,211*320+292(a0)
-        move.b  #255,228*320+292(a0)
-        ; Oblicz sin/cos(-cam_yaw) dla obrotu punktow na radarze
-        lea     sin_tab,a1
-        move.w  cam_yaw(pc),d2
-        and.w   #255,d2
-        add.w   d2,d2
-        move.w  (a1,d2.w),d3            ; fwd_x
-        sub.w   #128,d2
-        and.w   #510,d2
-        move.w  (a1,d2.w),d4            ; fwd_y
-        ; Rysuj 8 baz, 8 krysztalow i 8 dronow na radarze 360 oraz kieruj strzalke na cel PROFESJI!
-        move.w  #32000,nearest_base_dist
-        clr.w   nearest_base_rx
-        clr.w   nearest_base_ry
-        lea     exo_bases(pc),a2
-        moveq   #7,d7
-.rb_lp: move.b  #158,d6
-        tst.b   4(a2)
-        beq.s   .rb_c
-        move.b  #190,d6
-.rb_c:  bsr.w   exo_plot_radar_pt
-        cmp.b   #3,player_role
-        bne.s   .rb_nx
-        tst.b   4(a2)
-        bne.s   .rb_nx
-        bsr.w   exo_upd_nearest
-.rb_nx: addq.l  #6,a2
-        dbf     d7,.rb_lp
-        lea     exo_crystals(pc),a2
-        moveq   #7,d7
-.rc_lp: tst.b   4(a2)
-        bne.s   .rc_nx
-        move.b  #159,d6
-        bsr.w   exo_plot_radar_pt
-        cmp.b   #1,player_role
-        bne.s   .rc_nx
-        bsr.w   exo_upd_nearest
-.rc_nx: addq.l  #6,a2
-        dbf     d7,.rc_lp
-        lea     exo_drones(pc),a2
-        moveq   #7,d7
-.rdr_l: tst.b   4(a2)
-        bne.s   .rdr_n
-        move.b  #188,d6
-        bsr.w   exo_plot_radar_pt
-        cmp.b   #2,player_role
-        bne.s   .rdr_n
-        bsr.w   exo_upd_nearest
-.rdr_n: addq.l  #6,a2
-        dbf     d7,.rdr_l
-        ; Strzalka kompasu na krawedzi radaru wskazujaca najblizsza nieaktywna baze
-        cmp.w   #32000,nearest_base_dist
-        beq.s   .no_arr
-        move.w  nearest_base_rx(pc),d0
-        move.w  nearest_base_ry(pc),d5
-        add.w   #292,d0
-        add.w   #228,d5
-        cmp.w   #275,d0
-        bge.s   .ar_x1
-        move.w  #275,d0
-.ar_x1: cmp.w   #308,d0
-        ble.s   .ar_x2
-        move.w  #308,d0
-.ar_x2: cmp.w   #211,d5
-        bge.s   .ar_y1
-        move.w  #211,d5
-.ar_y1: cmp.w   #244,d5
-        ble.s   .ar_y2
-        move.w  #244,d5
-.ar_y2: mulu.w  #320,d5
-        add.w   d0,d5
-        move.b  #255,(a0,d5.l)
-        move.b  #190,1(a0,d5.l)
-.no_arr:
-        ; Pasek statusu kolonisty pod paskiem terraformacji: [KLASA] X/8 CR:XXXX
-        lea     chunky_buf+17*320+12,a3
-        lea     exo_lbl_pio(pc),a2
-        cmp.b   #2,player_role
-        bne.s   .hr3
-        lea     exo_lbl_grd(pc),a2
-        bra.s   .hr_pr
-.hr3:   cmp.b   #3,player_role
-        bne.s   .hr_pr
-        lea     exo_lbl_eng(pc),a2
-.hr_pr: bsr.w   exo_hud_str
-        addq.l  #4,a3
-        move.w  role_contracts_done(pc),d0
-        and.w   #$000f,d0
-        add.b   #"0",d0
-        bsr.w   exo_hud_chr
-        move.b  #"/",d0
-        bsr.w   exo_hud_chr
-        move.b  #"8",d0
-        bsr.w   exo_hud_chr
-        addq.l  #6,a3
+        ; Gorny lewy pasek: Kredyty CR:XXXX oraz Sektor S:XXX/YYY
+        lea     chunky_buf+10*320+12,a3
         lea     exo_lbl_cr(pc),a2
         bsr.w   exo_hud_str
         move.l  colony_credits(pc),d2
@@ -566,7 +560,6 @@ exo_draw_hud_and_radar:
         move.b  d2,d0
         add.b   #"0",d0
         bsr.w   exo_hud_chr
-        ; Wspolrzedne sektora X:000 Y:000 na HUD (skala otwartego swiata 256x256)
         addq.l  #6,a3
         lea     .lbl_xy(pc),a2
         bsr.w   exo_hud_str
@@ -612,10 +605,16 @@ exo_hud_str:
 .hs_end:rts
 exo_hud_chr:
         and.l   #$000000ff,d0
-        sub.w   #32,d0
+        cmp.w   #10,d0
+        bge.s   .hc_as
+        subq.w  #1,d0
+        lsl.w   #3,d0
+        lea     exo_pl_glyphs,a4
+        bra.s   .hc_ad
+.hc_as: sub.w   #32,d0
         lsl.w   #3,d0
         lea     hud_ascii_5x7,a4
-        add.l   d0,a4
+.hc_ad: add.l   d0,a4
         move.l  a3,a5
         moveq   #6,d3
 .hc_y:  move.b  (a4)+,d4
@@ -638,73 +637,10 @@ exo_hud_chr:
         dbf     d3,.hc_y
         addq.l  #6,a3
         rts
-exo_plot_radar_pt:
-        move.w  (a2),d0
-        move.b  cam_x+2(pc),d1
-        ext.w   d1
-        sub.w   d1,d0
-        ext.w   d0
-        move.w  2(a2),d1
-        move.b  cam_y+2(pc),d2
-        ext.w   d2
-        sub.w   d2,d1
-        ext.w   d1
-        ; forward = (dx*fwd_x + dy*fwd_y) >> 8, right = (dy*fwd_x - dx*fwd_y) >> 8
-        move.w  d0,d5
-        muls.w  d3,d5
-        move.w  d1,d2
-        muls.w  d4,d2
-        add.l   d2,d5
-        asr.l   #8,d5
-        muls.w  d3,d1
-        muls.w  d4,d0
-        sub.l   d0,d1
-        asr.l   #8,d1
-        move.w  d1,d0
-        asr.w   #3,d0
-        asr.w   #3,d5
-        neg.w   d5
-        cmp.w   #-16,d0
-        bge.s   .pr_x1
-        moveq   #-16,d0
-.pr_x1: cmp.w   #16,d0
-        ble.s   .pr_x2
-        moveq   #16,d0
-.pr_x2: cmp.w   #-16,d5
-        bge.s   .pr_y1
-        moveq   #-16,d5
-.pr_y1: cmp.w   #16,d5
-        ble.s   .pr_y2
-        moveq   #16,d5
-.pr_y2: move.w  d5,d2
-        add.w   #228,d2
-        mulu.w  #320,d2
-        add.w   d0,d2
-        add.w   #292,d2
-        move.b  d6,(a0,d2.l)
-        rts
-exo_upd_nearest:
-        move.w  d0,d1
-        muls.w  d1,d1
-        move.w  d5,d2
-        muls.w  d2,d2
-        add.l   d2,d1
-        cmp.l   #32000,d1
-        bge.s   .un_dn
-        cmp.w   nearest_base_dist(pc),d1
-        bge.s   .un_dn
-        move.w  d1,nearest_base_dist
-        move.w  d0,nearest_base_rx
-        move.w  d5,nearest_base_ry
-.un_dn: rts
 
-; Dziennik Pokladowy z mapa taktyczna sektora pod klawiszem J ($26)
+; Dziennik Pokladowy z mapa taktyczna sektora (M / J / F1 / Tab)
 exo_draw_logbook_overlay:
         movem.l d0-d7/a0-a5,-(sp)
-        cmp.b   #$26,kbd_last_press
-        bne.s   .lb_chk
-        move.b  #$ff,kbd_last_press
-        eor.b   #1,logbook_open
 .lb_chk:tst.b   logbook_open
         beq.w   .lb_end
         ; Panel Dziennika (X=36..284, Y=34..172)
@@ -783,17 +719,41 @@ exo_draw_logbook_overlay:
         lea     .lb_ctl(pc),a2
         lea     chunky_buf+82*320+122,a3
         bsr.w   exo_hud_str
+        lea     .lb_ctl2(pc),a2
+        lea     chunky_buf+94*320+122,a3
+        bsr.w   exo_hud_str
         lea     .lb_cls(pc),a2
         lea     chunky_buf+154*320+48,a3
         bsr.w   exo_hud_str
 .lb_end:movem.l (sp)+,d0-d7/a0-a5
         rts
+        IFD LANG_PL
+.lb_hdr:  dc.b "DZIENNIK SEKTORA AETHER-IV",0
+.lb_obj1: dc.b "PIO: SKANUJ 8 KRYSZTA",4,6,"W",0
+.lb_obj2: dc.b "GRD: ZNISZCZ 8 DRON",6,"W",0
+.lb_obj3: dc.b "ENG: ODBUDUJ 8 BAZ KOLONII",0
+.lb_ctl:  dc.b "E/Q:CI",1,"G  X:ZAWIS",0
+.lb_ctl2: dc.b "F/LMB:WI",1,"ZKA  N:PORA DNIA",0
+.lb_cls:  dc.b "[M/J/F1] ZAMKNIJ  [F5] ZAPIS",0
+        ELSE
 .lb_hdr:  dc.b "AETHER-IV SECTOR LOGBOOK",0
-.lb_obj1: dc.b "PIO: SCAN CRYSTALS / BASES",0
-.lb_obj2: dc.b "GRD: CLEAR DRONES / DEFEND",0
-.lb_obj3: dc.b "ENG: REPAIR & BUILD DOMES",0
-.lb_ctl:  dc.b "E/Q:THR X:HOVER F/LMB:BEAM",0
-.lb_cls:  dc.b "[J] CLOSE LOGBOOK   [F5] SAVE",0
+.lb_obj1: dc.b "PIO: SCAN 8 AETHER CRYSTALS",0
+.lb_obj2: dc.b "GRD: CLEAR 8 PATROL DRONES",0
+.lb_obj3: dc.b "ENG: REBUILD 8 COLONY BASES",0
+.lb_ctl:  dc.b "E/Q:THRUST  X:HOVER",0
+.lb_ctl2: dc.b "F/LMB:BEAM  N:DAYTIME",0
+.lb_cls:  dc.b "[M/J/F1] CLOSE    [F5] SAVE",0
+        ENDC
+exo_pl_glyphs:
+        dc.b $0E,$11,$11,$1F,$11,$11,$02,$00 ; 1: A ogonek
+        dc.b $02,$0E,$11,$10,$10,$11,$0E,$00 ; 2: C kreska
+        dc.b $1F,$10,$10,$1E,$10,$10,$1F,$02 ; 3: E ogonek
+        dc.b $10,$10,$14,$18,$10,$10,$1F,$00 ; 4: L kreska
+        dc.b $02,$11,$19,$15,$13,$11,$11,$00 ; 5: N kreska
+        dc.b $02,$0E,$11,$11,$11,$11,$0E,$00 ; 6: O kreska
+        dc.b $02,$0F,$10,$0E,$01,$01,$1E,$00 ; 7: S kreska
+        dc.b $02,$1F,$01,$02,$04,$08,$1F,$00 ; 8: Z kreska
+        dc.b $04,$1F,$01,$02,$04,$08,$1F,$00 ; 9: Z kropka
 exo_lbl_pio: dc.b "PIO",0
 exo_lbl_grd: dc.b "GRD",0
 exo_lbl_eng: dc.b "ENG",0
@@ -808,6 +768,248 @@ nearest_base_rx:   dc.w 0
 nearest_base_ry:   dc.w 0
 dock_in_zone:      dc.b 0
 logbook_open:      dc.b 0
+target_locked:     dc.b 0
+exo_drone_hit_cd:  dc.b 0
+exo_drone_fire_cd: dc.b 0
+shield_flash:      dc.b 0
+player_shield:     dc.w 100
+target_aim_x:      dc.w 160
+target_aim_y:      dc.w 124
+exo_drone_hp:      dc.b 3,3,3,3,3,3,3,3
+        even
+exo_anomalies:
+        ; x, y, (type<<8 | anim_timer): type 0=Wir Eteru (159), 1=Burza EMP (190), 2=Gejzer Plazmy (188)
+        dc.w  88, 96,$0000, 198, 82,$0100, 164,168,$0200,  64,210,$0100
+        even
+
+; Dron strzela czerwona wiazka plazmy w gracza (d1 = X ekranowe drona)
+exo_drone_shoot_player:
+        movem.l d0-d5/a0,-(sp)
+        move.w  d1,d4
+        moveq   #11,d3
+.ds_lp: move.w  #12,d0
+        sub.w   d3,d0
+        move.w  #172-122,d2
+        muls.w  d0,d2
+        divs.w  #12,d2
+        add.w   #122,d2
+        mulu.w  #320,d2
+        lea     chunky_buf,a0
+        add.l   d2,a0
+        move.w  #160,d2
+        sub.w   d4,d2
+        muls.w  d0,d2
+        divs.w  #12,d2
+        add.w   d4,d2
+        move.b  #188,-1(a0,d2.w)
+        move.b  #255,(a0,d2.w)
+        move.b  #188,1(a0,d2.w)
+        dbf     d3,.ds_lp
+        moveq   #12,d0
+        tst.b   boost_held
+        beq.s   .ds_dm
+        moveq   #4,d0
+.ds_dm: sub.w   d0,player_shield
+        move.b  #6,shield_flash
+        jsr     exo_play_sfx_beam
+        tst.w   player_shield
+        bgt.s   .ds_ok
+        ; Awaryjny powrot do bazy przy rozbiciu tarczy
+        move.w  #100,player_shield
+        move.b  #12,shield_flash
+        cmp.l   #50,colony_credits
+        blt.s   .ds_zcr
+        sub.l   #50,colony_credits
+        bra.s   .ds_tp
+.ds_zcr:clr.l   colony_credits
+.ds_tp: move.l  #$00002800,cam_x
+        move.l  #$00002800,cam_y
+        jsr     exo_play_sfx_dock
+.ds_ok: movem.l (sp)+,d0-d5/a0
+        rts
+
+; 4 Anomalie Eterowe na planecie (wirujace czasteczki; przelot z dopalaczem/skanerem daje +100 CR i +25 SHD)
+exo_update_anomalies:
+        movem.l d0-d7/a0/a4,-(sp)
+        lea     exo_anomalies(pc),a4
+        moveq   #3,d7
+.an_lp: addq.b  #1,5(a4)
+        ; Burza EMP (typ 1) dryfuje powoli po sektorze
+        cmp.b   #1,4(a4)
+        bne.s   .an_ndf
+        move.b  5(a4),d0
+        and.b   #7,d0
+        bne.s   .an_ndf
+        addq.w  #1,(a4)
+        and.w   #255,(a4)
+.an_ndf:move.w  (a4),d0
+        moveq   #0,d1
+        move.b  cam_x+2(pc),d1
+        sub.w   d1,d0
+        ext.w   d0
+        move.w  2(a4),d1
+        moveq   #0,d2
+        move.b  cam_y+2(pc),d2
+        sub.w   d2,d1
+        ext.w   d1
+        move.w  d0,d2
+        bpl.s   .ax_p
+        neg.w   d2
+.ax_p:  cmp.w   #7,d2
+        bgt.w   .an_3d
+        move.w  d1,d3
+        bpl.s   .ay_p
+        neg.w   d3
+.ay_p:  cmp.w   #7,d3
+        bgt.w   .an_3d
+        ; Interakcja z anomalia wg jej typu (0=Wir Eteru, 1=Burza EMP, 2=Gejzer Plazmy)
+        move.b  4(a4),d4
+        beq.s   .an_t0
+        cmp.b   #1,d4
+        beq.s   .an_t1
+        ; Typ 2: Gejzer Plazmy - Inzynier stabilizuje wiazka (+200 CR, +5% TF), inni otrzymuja -18 SHD
+        cmp.b   #3,player_role
+        bne.s   .an_dm2
+        tst.b   fire_held
+        beq.s   .an_dm2
+        add.l   #200,colony_credits
+        add.w   #5,terraform_pct
+        cmp.w   #100,terraform_pct
+        ble.s   .an_rel
+        move.w  #100,terraform_pct
+        bra.s   .an_rel
+.an_dm2:moveq   #18,d4
+        bra.w   .an_dmg
+.an_t1: ; Typ 1: Burza EMP - Straznik rozprasza dzialkiem (+150 CR, +15 SHD), inni traca ciag i -12 SHD
+        cmp.b   #2,player_role
+        bne.s   .an_dm1
+        tst.b   fire_held
+        beq.s   .an_dm1
+        add.l   #150,colony_credits
+        add.w   #15,player_shield
+        bra.s   .an_shc
+.an_dm1:clr.b   ship_throttle
+        moveq   #12,d4
+        bra.s   .an_dmg
+.an_t0: ; Typ 0: Wir Eteru - dopalacz lub skaner Pioniera laduje tarcze (+120 CR, +30 SHD)
+        tst.b   boost_held
+        bne.s   .an_ok0
+        cmp.b   #1,player_role
+        bne.s   .an_dm0
+        tst.b   fire_held
+        beq.s   .an_dm0
+.an_ok0:add.l   #120,colony_credits
+        add.w   #30,player_shield
+.an_shc:cmp.w   #100,player_shield
+        ble.s   .an_rel
+        move.w  #100,player_shield
+.an_rel:add.w   #64,(a4)
+        and.w   #255,(a4)
+        add.w   #48,2(a4)
+        and.w   #255,2(a4)
+        jsr     exo_play_sfx_ping
+        bra.w   .an_nx
+.an_dm0:moveq   #8,d4
+.an_dmg:tst.b   exo_drone_fire_cd
+        bne.s   .an_3d
+        move.b  #30,exo_drone_fire_cd
+        sub.w   d4,player_shield
+        move.b  #6,shield_flash
+        jsr     exo_play_sfx_beam
+        tst.w   player_shield
+        bgt.s   .an_3d
+        move.w  #100,player_shield
+.an_3d: lea     sin_tab,a0
+        move.w  cam_yaw(pc),d2
+        and.w   #255,d2
+        add.w   d2,d2
+        move.w  (a0,d2.w),d3
+        sub.w   #128,d2
+        and.w   #510,d2
+        move.w  (a0,d2.w),d4
+        move.w  d0,d5
+        muls.w  d3,d5
+        move.w  d1,d6
+        muls.w  d4,d6
+        add.l   d6,d5
+        asr.l   #8,d5
+        cmp.w   #12,d5
+        blt.s   .an_nx
+        cmp.w   #95,d5
+        bgt.s   .an_nx
+        muls.w  d3,d1
+        muls.w  d4,d0
+        sub.l   d0,d1
+        asr.l   #8,d1
+        cmp.w   #-110,d1
+        blt.s   .an_nx
+        cmp.w   #110,d1
+        bgt.s   .an_nx
+        asl.l   #7,d1
+        divs.w  d5,d1
+        add.w   #160,d1
+        cmp.w   #20,d1
+        blt.s   .an_nx
+        cmp.w   #300,d1
+        bgt.s   .an_nx
+        move.b  5(a4),d0
+        and.b   #7,d0
+        bne.s   .an_nx
+        move.b  #159,d6
+        cmp.b   #1,4(a4)
+        bne.s   .an_c2
+        move.b  #190,d6
+        bra.s   .an_spw
+.an_c2: cmp.b   #2,4(a4)
+        bne.s   .an_spw
+        move.b  #188,d6
+.an_spw:move.w  d1,d0
+        move.w  #132,d1
+        jsr     vec3d_spawn_particles
+        cmp.b   #2,4(a4)
+        bne.s   .an_nx
+        move.w  #118,d1
+        jsr     vec3d_spawn_particles
+.an_nx: addq.l  #6,a4
+        dbf     d7,.an_lp
+        movem.l (sp)+,d0-d7/a0/a4
+        rts
+
+; Rysuje ramke namierzania na ekranie w kolumnie d1 (X=20..300), kolor d6
+exo_draw_target_box:
+        movem.l d0-d3/a0,-(sp)
+        cmp.w   #20,d1
+        blt.s   .tb_dn
+        cmp.w   #300,d1
+        bgt.s   .tb_dn
+        lea     chunky_buf+148*320,a0
+        cmp.b   #2,player_role
+        bne.s   .tb_yok
+        lea     chunky_buf+118*320,a0
+.tb_yok:
+        add.w   d1,a0
+        move.b  d6,-8(a0)
+        move.b  d6,-7(a0)
+        move.b  d6,-6(a0)
+        move.b  d6,312(a0)
+        move.b  d6,632(a0)
+        move.b  d6,6(a0)
+        move.b  d6,7(a0)
+        move.b  d6,8(a0)
+        move.b  d6,328(a0)
+        move.b  d6,648(a0)
+        move.b  d6,12*320-8(a0)
+        move.b  d6,13*320-8(a0)
+        move.b  d6,14*320-8(a0)
+        move.b  d6,14*320-7(a0)
+        move.b  d6,14*320-6(a0)
+        move.b  d6,12*320+8(a0)
+        move.b  d6,13*320+8(a0)
+        move.b  d6,14*320+8(a0)
+        move.b  d6,14*320+7(a0)
+        move.b  d6,14*320+6(a0)
+.tb_dn: movem.l (sp)+,d0-d3/a0
+        rts
 exo_bases:
         dc.w  40, 40,0,  110, 65,0,  190, 50,0,  220,130,0
         dc.w 175,205,0,   95,215,0,   35,170,0,  130,130,0
@@ -815,13 +1017,16 @@ exo_bases:
         even
 exo_drone_mesh_v:
         dc.w 6
-        dc.w  0,-6,0,   0,6,0,  -14,0,0,  14,0,0,  0,0,14,  0,0,-14
+        dc.w   0,  0, 22,   0, -8, -8,   0,  8, -8
+        dc.w -26,  2,-10,  26,  2,-10,   0,  0,-16
 exo_drone_mesh_n:
         dc.w 6
-        dc.w  0,-250,0, 0,250,0, -250,0,0, 250,0,0, 0,0,250, 0,0,-250
+        dc.w   0,  0,250,   0,-240,-60,   0,240,-60
+        dc.w -240, 0,-40, 240,  0,-40,   0,  0,-250
 exo_drone_mesh_t:
-        dc.w 8
-        dc.w 0,4,2,0, 0,3,4,0, 0,2,5,0, 0,5,3,0
-        dc.w 1,2,4,0, 1,4,3,0, 1,5,2,0, 1,3,5,0
+        dc.w 12
+        dc.w 0,1,3,0, 0,3,1,0, 0,4,1,0, 0,1,4,0
+        dc.w 0,3,2,2, 0,2,3,2, 0,2,4,2, 0,4,2,2
+        dc.w 1,5,3,3, 1,3,5,3, 4,5,1,3, 4,1,5,3
 
         even
