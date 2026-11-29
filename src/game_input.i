@@ -82,7 +82,7 @@ input_update_controls:
         beq.s   .do_hov
         cmp.b   #$19,d0                 ; P = przelacz Orbita / Planeta
         bne.w   .rk_nx
-        eor.b   #1,in_space_mode
+        move.b  #1,strato_req
         bra.s   .rk_nx
 .do_hov:clr.b   ship_throttle
         bra.s   .rk_nx

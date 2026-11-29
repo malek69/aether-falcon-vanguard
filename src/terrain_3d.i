@@ -404,3 +404,163 @@ vx_row_lut:     ds.l 256
 
         even
 vx_prev_h: dc.w 0
+
+; ============================================================================
+; Filmowe przejscie przez stratosfere pod klawiszem [P] (Orbita <-> Planeta)
+; ============================================================================
+exo_play_stratosphere_transition:
+        movem.l d0-d7/a0-a5,-(sp)
+        jsr     exo_play_sfx_dock
+        tst.b   in_space_mode
+        beq.w   .to_orbit
+
+        ; --- ZEJSCE Z ORBITY W ATMOSFERE (56 klatek) ---
+        moveq   #0,d7                   ; klatka 0..55
+.dn_lp: jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        cmp.w   #26,d7
+        bge.s   .dn_vox
+
+        ; Faza 1 (0..25): Wejscie w stratosfere — gradient nieba + plazma ablacyjna na owiewce
+        lea     chunky_buf,a0
+        move.w  d7,d0
+        lsr.w   #1,d0
+        add.w   #128,d0                 ; 128..140 (granat -> blekit)
+        move.b  d0,d1
+        lsl.w   #8,d1
+        move.b  d0,d1
+        move.w  d1,d2
+        swap    d1
+        move.w  d2,d1
+        move.w  #(320*200/4)-1,d3
+.dn_bg: move.l  d1,(a0)+
+        dbf     d3,.dn_bg
+
+        ; Pędzace w gore smugi ognistej plazmy tarcia atmosferycznego (kolory 176, 184, 188, 255)
+        lea     chunky_buf,a0
+        moveq   #27,d6
+.pl_s:  move.w  d6,d0
+        mulu.w  #11,d0
+        addq.w  #8,d0
+        and.w   #319,d0                 ; X smugi
+        move.w  d6,d1
+        mulu.w  #19,d1
+        move.w  d7,d2
+        mulu.w  #13,d2
+        sub.w   d2,d1
+        and.w   #127,d1
+        add.w   #22,d1                  ; Y = 22..149
+        mulu.w  #320,d1
+        add.w   d0,d1
+        move.b  #188,(a0,d1.l)
+        move.b  #255,320(a0,d1.l)
+        move.b  #184,640(a0,d1.l)
+        move.b  #176,960(a0,d1.l)
+        dbf     d6,.pl_s
+        bra.s   .dn_hud
+
+.dn_vox:
+        ; Faza 2 (26..55): Przebicie chmur i opadanie z pulapu 245 -> 145 nad teren wokselski
+        clr.b   in_space_mode
+        move.w  #55,d0
+        sub.w   d7,d0
+        mulu.w  #3,d0
+        add.w   #145,d0
+        move.w  d0,cam_alt
+        addq.l  #1,cam_x
+        jsr     render_voxel_3d
+
+.dn_hud:
+        jsr     exo_draw_ship_and_hud
+        clr.w   bbox_x1
+        move.w  #319,bbox_x2
+        clr.w   bbox_y1
+        move.w  #255,bbox_y2
+        jsr     c2p_160x128_to_aga
+        addq.w  #1,d7
+        cmp.w   #56,d7
+        blt.w   .dn_lp
+        clr.b   in_space_mode
+        move.w  #145,cam_alt
+        bra.w   .st_done
+
+        ; --- WZLOT Z PLANETY NA ORBITE (56 klatek) ---
+.to_orbit:
+        moveq   #0,d7
+.up_lp: jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        cmp.w   #28,d7
+        bge.s   .up_spc
+
+        ; Faza 1 (0..27): Gwałtowne wznoszenie nad terenem (cam_alt 145 -> 255)
+        move.w  d7,d0
+        lsl.w   #2,d0
+        add.w   #145,d0
+        move.w  d0,cam_alt
+        addq.l  #1,cam_x
+        jsr     render_voxel_3d
+        bra.w   .up_hud
+
+.up_spc:
+        ; Faza 2 (28..55): Wyjscie ze stratosfery w czern kosmosu + smugi pedzace w dol
+        move.b  #1,in_space_mode
+        lea     chunky_buf,a0
+        move.w  #55,d0
+        sub.w   d7,d0
+        lsr.w   #1,d0
+        add.w   #128,d0                 ; blekit -> granat -> czern
+        cmp.w   #30,d7
+        blt.s   .up_c
+        cmp.w   #50,d7
+        ble.s   .up_c
+        moveq   #0,d0
+.up_c:  move.b  d0,d1
+        lsl.w   #8,d1
+        move.b  d0,d1
+        move.w  d1,d2
+        swap    d1
+        move.w  d2,d1
+        move.w  #(320*200/4)-1,d3
+.up_bg: move.l  d1,(a0)+
+        dbf     d3,.up_bg
+
+        lea     chunky_buf,a0
+        moveq   #27,d6
+.up_s:  move.w  d6,d0
+        mulu.w  #11,d0
+        addq.w  #8,d0
+        and.w   #319,d0
+        move.w  d6,d1
+        mulu.w  #19,d1
+        move.w  d7,d2
+        mulu.w  #13,d2
+        add.w   d2,d1
+        and.w   #127,d1
+        add.w   #22,d1
+        mulu.w  #320,d1
+        add.w   d0,d1
+        move.b  #156,(a0,d1.l)
+        move.b  #255,320(a0,d1.l)
+        move.b  #158,640(a0,d1.l)
+        dbf     d6,.up_s
+
+.up_hud:
+        jsr     exo_draw_ship_and_hud
+        clr.w   bbox_x1
+        move.w  #319,bbox_x2
+        clr.w   bbox_y1
+        move.w  #255,bbox_y2
+        jsr     c2p_160x128_to_aga
+        addq.w  #1,d7
+        cmp.w   #56,d7
+        blt.w   .up_lp
+        move.b  #1,in_space_mode
+
+.st_done:
+        movem.l (sp)+,d0-d7/a0-a5
+        rts
+
+        even
+strato_req: dc.b 0,0

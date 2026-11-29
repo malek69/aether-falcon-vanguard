@@ -54,6 +54,11 @@ mainloop:
     jsr     exo_save_game
 .no_sv:
     jsr     flight_update_360
+    tst.b   strato_req
+    beq.s   .no_strato
+    clr.b   strato_req
+    jsr     exo_play_stratosphere_transition
+.no_strato:
     jsr     render_voxel_3d
     jsr     exo_update_and_draw_world
     jsr     vec3d_update_particles
