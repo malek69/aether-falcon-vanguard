@@ -88,8 +88,7 @@ def image_to_aga_bitplanes(img_or_path, out_inc_path, preview_png=""):
     for off in range(0, len(bpls), 16):
         chunk = bpls[off:off+16]
         lines.append("    dc.b " + ",".join(f"${b:02x}" for b in chunk))
-    open(out_inc_path, "w", encoding="utf-8").write("
-".join(lines) + "
+    open(out_inc_path, "w", encoding="utf-8").write("\n".join(lines) + "
 ")
     return out_inc_path
 
