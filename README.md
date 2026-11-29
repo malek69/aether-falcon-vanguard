@@ -43,6 +43,10 @@ Obecna generacja projektu (`v0.2.x`) jest rozwijana **wyłącznie pod architektu
   <tr>
     <td align="center"><img src="docs/screenshots/v0320_03.png" width="420" alt="3. Kokpit FPP, Brama Skokowa i Radar 3D"><br><b>3. Kokpit FPP, Brama Skokowa i Radar 3D</b></td>
     <td align="center"><img src="docs/screenshots/v0320_04.png" width="420" alt="4. Walka z piratami i dokowanie"><br><b>4. Walka z piratami i dokowanie</b></td>
+
+![5. Lot nad powierzchnia planety Solis Prime](docs/screenshots/v0320_05.png)
+
+**5. Lot nad powierzchnia planety Solis Prime ([P])**
   </tr>
 </table>
 
