@@ -37,7 +37,9 @@ start:
     move.w  #135,cam_alt
     jsr     init_terrain_lut_68040
     jsr     thea1200_init_hw
-    jsr     exo_run_title_menu
+    lea     intro_disk_path(pc),a0
+    jsr     af_play_disk_cutscene
+    jsr     recruit_run_interview
     jsr     hud_fps_init
     clr.b   info_visible
     clr.w   cine_bar_h
@@ -116,6 +118,12 @@ exit_program:
     rts
     include "flight_ctrl.i"
 af_fill_lut_ptr: dc.l 0
+    IFD LANG_PL
+intro_disk_path: dc.b "data/cine_intro_pl.bin",0
+    ELSE
+intro_disk_path: dc.b "data/cine_intro_en.bin",0
+    ENDC
+    even
     include "vec3d_engine.i"
     include "terrain_3d.i"
     include "cinematic_fx.i"
@@ -177,6 +185,7 @@ scene_timeline_table: dc.l 0,0,0,0
     include "highpoly_meshes.i"
     include "galaxy_map.i"
     include "campaign_engine.i"
+    include "recruit_dialogue.i"
     include "exo_menu.i"
     include "exo_save_load.i"
     include "exo_sound.i"

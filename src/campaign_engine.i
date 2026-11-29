@@ -191,25 +191,27 @@ camp_update_progress:
 ; Wielokadrowa scenka wektorowa IPC miedzy misjami (z muzyka .MOD w tle)
 camp_play_act_cutscene:
         movem.l d0-d3/a0,-(sp)
-        clr.b   kbd_held_raw
-        lea     camp_ipc_texts,a0
-        move.l  cine_line1_ptr(pc),(a0)
-        move.l  cine_line2_ptr(pc),4(a0)
-        move.l  cine_line3_ptr(pc),8(a0)
-
-        lea     camp_ipc_block,a0
-        move.l  #IPC_MAGIC_ID,IPC_MAGIC(a0)
-        move.w  #IPC_MODE_COLOR,IPC_MODE(a0)
-        move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),IPC_FLAGS(a0)
-        move.l  #jump_eon_frames,IPC_SCENE_PTR(a0)
-        move.w  #180,IPC_FRAME_CNT(a0)
-        move.l  #camp_ipc_texts,IPC_TEXTS_PTR(a0)
-        jsr     vec_play_ipc_cutscene
+        move.b  player_role(pc),d0
+        add.b   #"0",d0
+        move.b  d0,cine_disk_path+11
+        move.b  camp_act_num(pc),d0
+        add.b   #"0",d0
+        move.b  d0,cine_disk_path+14
+        lea     cine_disk_path(pc),a0
+        jsr     af_play_disk_cutscene
+        bsr.w   camp_load_mission_from_disk
         clr.w   cine_bar_h
         move.b  #1,cine_active
         move.w  #1,cine_type_chars
         movem.l (sp)+,d0-d3/a0
         rts
+
+        IFD LANG_PL
+cine_disk_path: dc.b "data/cine_p1_a1_pl.bin",0
+        ELSE
+cine_disk_path: dc.b "data/cine_p1_a1_en.bin",0
+        ENDC
+        even
 
         IFD LANG_PL
 miss_disk_path: dc.b "data/m_p1_a1_pl.bin",0
