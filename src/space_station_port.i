@@ -75,9 +75,9 @@ space_draw_orbital_objects:
         bgt.s   .st_draw
         move.b  #1,station_in_range
 .st_draw:
-        cmp.w   #38,d5
+        cmp.w   #48,d5
         bge.s   .st_d5
-        moveq   #38,d5
+        moveq   #48,d5
 .st_d5: move.w  d5,d6
         asl.w   #2,d6
         move.w  d7,d4
@@ -127,9 +127,9 @@ space_draw_orbital_objects:
         bgt.s   .gt_draw
         move.b  #1,gate_in_range
 .gt_draw:
-        cmp.w   #38,d5
+        cmp.w   #48,d5
         bge.s   .gt_d5
-        moveq   #38,d5
+        moveq   #48,d5
 .gt_d5: move.w  d5,d6
         asl.w   #2,d6
         move.w  d7,d4

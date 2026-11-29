@@ -343,10 +343,22 @@ cockpit_draw_3d_radar:
         and.w   #510,d2
         move.w  (a1,d2.w),d4            ; fwd_y
 
+        tst.b   in_space_mode
+        beq.s   .r3_pln
+        lea     space_radar_targets(pc),a2
+        move.b  #190,d6                 ; Zlota Stacja Coriolis (128,128)
+        moveq   #5,d5
+        bsr.s   .plot_3d_blip
+        addq.l  #6,a2
+        move.b  #159,d6                 ; Cyjanowa Brama Skokowa (164,96)
+        moveq   #5,d5
+        bsr.s   .plot_3d_blip
+        bra.s   .r3_drn
+.r3_pln:
         lea     exo_bases(pc),a2
         moveq   #7,d7
-.r3_b:  move.b  #190,d6                 ; Zlote stacje / porty
-        moveq   #4,d5                   ; slupek wysokosci +4
+.r3_b:  move.b  #190,d6                 ; Zlote bazy na planecie
+        moveq   #4,d5
         bsr.s   .plot_3d_blip
         addq.l  #6,a2
         dbf     d7,.r3_b
@@ -355,11 +367,12 @@ cockpit_draw_3d_radar:
         moveq   #7,d7
 .r3_c:  tst.b   4(a2)
         bne.s   .r3_cn
-        move.b  #159,d6                 ; Cyjanowe bramy / zasoby
+        move.b  #159,d6                 ; Cyjanowe krysztaly Aetheru
         moveq   #2,d5
         bsr.s   .plot_3d_blip
 .r3_cn: addq.l  #6,a2
         dbf     d7,.r3_c
+.r3_drn:
 
         lea     exo_drones(pc),a2
         moveq   #7,d7
@@ -498,6 +511,7 @@ sys_n2: dc.b "VESPERS BELT",0
 sys_n3: dc.b "GLACIES-9",0
 sys_n4: dc.b "AETHER-OCEAN",0
 sys_n5: dc.b "TARTARUS",0
+space_radar_targets: dc.w 128,128,0, 164,96,0
 lbl_shd:  dc.b "SHD",0
 lbl_wpn:  dc.b "WPN",0
 lbl_thr:  dc.b "THR",0

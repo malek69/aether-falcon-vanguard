@@ -462,9 +462,9 @@ exo_update_drones:
         cmp.w   #110,d0
         blt.w   .dl_nx
 .ds_vis:movem.w d1/d5,-(sp)
-        cmp.w   #42,d5
+        cmp.w   #48,d5
         bge.s   .ds_d5ok
-        moveq   #42,d5
+        moveq   #48,d5
 .ds_d5ok:
         move.w  d1,d4
         sub.w   #160,d4
@@ -999,11 +999,17 @@ exo_draw_target_box:
         blt.s   .tb_dn
         cmp.w   #300,d1
         bgt.s   .tb_dn
-        lea     chunky_buf+148*320,a0
-        cmp.b   #2,player_role
-        bne.s   .tb_yok
-        lea     chunky_buf+118*320,a0
-.tb_yok:
+        move.w  target_aim_y(pc),d0
+        subq.w  #7,d0
+        cmp.w   #18,d0
+        bge.s   .tby1
+        moveq   #18,d0
+.tby1:  cmp.w   #176,d0
+        ble.s   .tby2
+        move.w  #176,d0
+.tby2:  mulu.w  #320,d0
+        lea     chunky_buf,a0
+        add.l   d0,a0
         add.w   d1,a0
         move.b  d6,-8(a0)
         move.b  d6,-7(a0)
@@ -1033,17 +1039,34 @@ exo_bases:
 
         even
 exo_drone_mesh_v:
-        dc.w 6
-        dc.w   0,  0, 22,   0, -8, -8,   0,  8, -8
-        dc.w -26,  2,-10,  26,  2,-10,   0,  0,-16
+        dc.w 14
+        dc.w   0,  0, 26                        ; 0: dziob mysliwca
+        dc.w  -4, -4,  8,   4, -4,  8           ; 1,2: gora kabiny
+        dc.w  -5,  3,  6,   5,  3,  6           ; 3,4: dol kadluba
+        dc.w  -6, -5,-12,   6, -5,-12           ; 5,6: tyl kadluba gora
+        dc.w  -6,  4,-14,   6,  4,-14           ; 7,8: tyl kadluba dol
+        dc.w -26,  2,-12,  26,  2,-12           ; 9,10: koncowki skrzydel delta
+        dc.w -11,-12,-14,  11,-12,-14           ; 11,12: podwojne stateczniki pionowe
+        dc.w   0,  0,-18                        ; 13: dysze silnikow plazmowych
 exo_drone_mesh_n:
-        dc.w 6
-        dc.w   0,  0,250,   0,-240,-60,   0,240,-60
-        dc.w -240, 0,-40, 240,  0,-40,   0,  0,-250
+        dc.w 14
+        dc.w   0,  0,250
+        dc.w -90,-220, 80,  90,-220, 80
+        dc.w -120,210, 60, 120, 210, 60
+        dc.w -100,-200,-90, 100,-200,-90
+        dc.w -110,200,-90, 110, 200,-90
+        dc.w -240, 20,-40, 240,  20,-40
+        dc.w -140,-210,-50, 140,-210,-50
+        dc.w   0,  0,-250
 exo_drone_mesh_t:
-        dc.w 12
-        dc.w 0,1,3,0, 0,3,1,0, 0,4,1,0, 0,1,4,0
-        dc.w 0,3,2,2, 0,2,3,2, 0,2,4,2, 0,4,2,2
-        dc.w 1,5,3,3, 1,3,5,3, 4,5,1,3, 4,1,5,3
+        dc.w 22
+        dc.w 0,1,2,3, 0,2,1,3                   ; przeszklona kabina (turkus)
+        dc.w 0,3,1,0, 0,1,3,0, 0,2,4,0, 0,4,2,0 ; boczne oslony dziobu (tytan)
+        dc.w 0,4,3,2, 0,3,4,2                   ; spod kadluba
+        dc.w 1,5,6,0, 1,6,2,0                   ; grzbiet kadluba
+        dc.w 3,7,8,2, 3,8,4,2                   ; brzuch kadluba
+        dc.w 1,9,5,1, 1,5,9,1, 2,6,10,1, 2,10,6,1 ; zlote skrzydla delta
+        dc.w 5,11,7,2, 5,7,11,2, 6,8,12,2, 6,12,8,2 ; stateczniki pionowe
+        dc.w 5,13,6,3, 7,8,13,3                 ; swiecace dysze plazmowe
 
         even
