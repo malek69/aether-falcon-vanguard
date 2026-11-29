@@ -89,7 +89,7 @@ space_draw_orbital_objects:
         asr.l   #7,d5
         sub.w   #135,d6
         move.w  vbl_tick+2(pc),d0
-        asr.w   #2,d0
+        asr.w   #4,d0
         and.w   #255,d0
         move.w  #204,d1
         move.w  #192,d2
@@ -142,8 +142,7 @@ space_draw_orbital_objects:
         sub.w   #135,d6
         move.w  #192,d0
         move.w  #192,d1
-        move.w  vbl_tick+2(pc),d2
-        and.w   #255,d2
+        move.w  #24,d2
         lea     gate_mesh_v,a0
         lea     gate_mesh_n,a2
         lea     gate_mesh_t,a3

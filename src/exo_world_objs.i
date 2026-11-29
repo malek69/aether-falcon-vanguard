@@ -477,11 +477,16 @@ exo_update_drones:
         subq.w  #4,d5
         muls.w  d6,d5
         asr.l   #7,d5
-        move.w  d6,d0
         sub.w   #150,d6
-        lsl.w   #2,d0
-        move.w  d0,d1
-        moveq   #18,d2
+        move.w  #128,d0
+        sub.w   cam_yaw(pc),d0
+        and.w   #255,d0
+        move.w  #196,d1
+        moveq   #0,d2
+        move.b  5(a4),d2
+        asr.b   #3,d2
+        and.w   #31,d2
+        sub.w   #16,d2
         lea     exo_drone_mesh_v,a0
         lea     exo_drone_mesh_n,a2
         lea     exo_drone_mesh_t,a3
