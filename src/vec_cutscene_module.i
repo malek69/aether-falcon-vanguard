@@ -98,7 +98,8 @@ vec_play_ipc_cutscene:
 .no_vec:
 
     jsr     input_update_controls
-    jsr     cine_update_and_draw
+    move.w  #64,cine_type_chars
+    jsr     cine_draw_dialogue_panel
     jsr     c2p_160x128_to_aga
     jsr     wait_vbl
 
