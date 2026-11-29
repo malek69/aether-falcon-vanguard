@@ -319,13 +319,17 @@ cockpit_draw_3d_radar:
         adda.w  #320,a0
         dbf     d7,.rd_bg
 
-        ; Ramka i osie celownicze radaru 3D (centrum 160, 226)
+        ; Perspektywiczna siatka radaru 3D (horyzont, krzyz 3D i pierscien zasiegu)
         lea     chunky_buf,a0
         moveq   #95,d6
 .rd_h:  move.b  #158,201*320+112(a0,d6.w)
         move.b  #158,251*320+112(a0,d6.w)
-        move.b  #134,226*320+112(a0,d6.w)
+        move.b  #136,226*320+112(a0,d6.w)
         dbf     d6,.rd_h
+        moveq   #63,d6
+.rd_h2: move.b  #132,214*320+128(a0,d6.w)
+        move.b  #132,238*320+128(a0,d6.w)
+        dbf     d6,.rd_h2
         moveq   #49,d6
         lea     201*320+160(a0),a1
 .rd_v:  move.b  #134,(a1)
@@ -378,8 +382,17 @@ cockpit_draw_3d_radar:
         moveq   #7,d7
 .r3_d:  tst.b   4(a2)
         bne.s   .r3_dn
-        move.b  #188,d6                 ; Czerwoni piraci
-        moveq   #-4,d5                  ; slupek wysokosci -4
+        move.b  #188,d6                 ; Czerwoni piraci ze zmiennym slupkiem wysokosci 3D (-9..+9 px)
+        moveq   #0,d5
+        move.b  5(a2),d5
+        move.w  d7,d0
+        lsl.w   #5,d0
+        add.w   d0,d5
+        and.w   #255,d5
+        add.w   d5,d5
+        move.w  (a1,d5.w),d5
+        asr.w   #5,d5
+        neg.w   d5
         bsr.s   .plot_3d_blip
 .r3_dn: addq.l  #6,a2
         dbf     d7,.r3_d

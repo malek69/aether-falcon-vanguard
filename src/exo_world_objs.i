@@ -349,8 +349,20 @@ exo_update_drones:
         bgt.s   .dr_bx
         move.b  #1,target_locked
         move.w  d1,target_aim_x
-        move.w  user_pitch(pc),d0
+        ; Oblicz dynamiczny pulap 3D danego mysliwca (-28..+28 px) z fazy 5(a4) + d7*32
+        lea     sin_tab,a0
+        moveq   #0,d0
+        move.b  5(a4),d0
+        move.w  d7,d2
+        lsl.w   #5,d2
+        add.w   d2,d0
+        and.w   #255,d0
         add.w   d0,d0
+        move.w  (a0,d0.w),d0
+        asr.w   #3,d0                   ; -32..+31 px roznicy wysokosci 3D
+        move.w  d0,drone_rel_alt
+        add.w   user_pitch(pc),d0
+        add.w   user_pitch(pc),d0
         add.w   #104,d0
         cmp.w   #28,d0
         bge.s   .ay_1
@@ -474,6 +486,7 @@ exo_update_drones:
         asr.l   #8,d4
         move.w  user_pitch(pc),d5
         add.w   d5,d5
+        add.w   drone_rel_alt(pc),d5
         subq.w  #4,d5
         muls.w  d6,d5
         asr.l   #7,d5
@@ -481,7 +494,11 @@ exo_update_drones:
         move.w  #128,d0
         sub.w   cam_yaw(pc),d0
         and.w   #255,d0
-        move.w  #196,d1
+        move.w  drone_rel_alt(pc),d1
+        neg.w   d1
+        asr.w   #1,d1
+        add.w   #196,d1
+        and.w   #255,d1
         moveq   #0,d2
         move.b  5(a4),d2
         asr.b   #3,d2
@@ -1043,3 +1060,6 @@ exo_bases:
         dc.w 175,205,0,   95,215,0,   35,170,0,  130,130,0
 
         even
+
+        even
+drone_rel_alt: dc.w 0
