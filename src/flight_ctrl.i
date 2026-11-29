@@ -8,17 +8,17 @@ flight_update_360:
         move.w  mouse_dx(pc),d0
         add.w   mouse_acc_x(pc),d0
         move.w  d0,d1
-        asr.w   #1,d0
-        and.w   #1,d1
+        asr.w   #3,d0
+        and.w   #7,d1
         move.w  d1,mouse_acc_x
         tst.w   d0
         beq.s   .chk_my
-        cmp.w   #-3,d0
+        cmp.w   #-2,d0
         bge.s   .mx_lo
-        moveq   #-3,d0
-.mx_lo: cmp.w   #3,d0
+        moveq   #-2,d0
+.mx_lo: cmp.w   #2,d0
         ble.s   .mx_ok
-        moveq   #3,d0
+        moveq   #2,d0
 .mx_ok: sub.w   d0,user_yaw
         move.w  #160,d1
         add.w   d0,d1
@@ -28,8 +28,8 @@ flight_update_360:
 .chk_my:move.w  mouse_dy(pc),d0
         add.w   mouse_acc_y(pc),d0
         move.w  d0,d1
-        asr.w   #1,d0
-        and.w   #1,d1
+        asr.w   #3,d0
+        and.w   #7,d1
         move.w  d1,mouse_acc_y
         tst.w   d0
         beq.s   .ret_c
