@@ -1,3 +1,13 @@
+## [v0.3.2.0] — 2026-11-29 (Wielokolorowe Tekstury 3D AGA, Stacja Coriolis, Brama Skokowa & Przerywnik IPC)
+### Dodano
+- **32-stopniowe kolorowe cieniowanie `shade_lut_v2` i bank 4 tekstur 64×64 (`src/aether_falcon.s`, `data/exo_textures.bin`):** tytanowy pancerz z iluminatorami, złote ogniwa solarne, czerwone osłony termiczne oraz turkusowe pierścienie plazmowe.
+- **Wieloczłonowa Stacja Coriolis 3D (14 wierzchołków) i 8-kątna Brama Skokowa 3D (16 wierzchołków) (`src/space_station_port.i`):** bezpieczne rzutowanie bez ucinania trójkątów przy krawędziach oraz aktywny przerywnik wektorowy **IPC (`vec_play_ipc_cutscene`)** przy skoku nadprzestrzennym (`[G]`) z wyborem trasy `` / ``.
+
+### Naprawiono
+- **Precyzyjne sterowanie myszą i automatyczne poziomowanie pochylenia (`src/flight_ctrl.i`):** 4-krotnie płynniejszy obrót myszą z 3-bitowym akumulatorem ułamkowym oraz wyzerowaniem rejestru delty po klatce.
+
+---
+
 ## [v0.3.1.0] — 2026-11-29 (Synchronizacja Silników AURA-3D v1.16.0 & Vector Engine v1.2.0 + Most IPC)
 ### Dodano
 - **Dwukierunkowy protokół IPC między silnikami (`src/engine_ipc.i`, `src/vec_cutscene_module.i`):** 64-bajtowy kontrakt `VECT` w Fast RAM umożliwiający odtwarzanie wielotonowych scen wektorowych Eon (`af_play_eon_scene`) wewnątrz potoku 3D AGA bez przerywania dźwięku `.MOD`.

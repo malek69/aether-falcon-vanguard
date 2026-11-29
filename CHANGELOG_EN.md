@@ -1,3 +1,13 @@
+## [v0.3.2.0] — 2026-11-29 (Multi-Ramp Color AGA 3D Textures, Coriolis Station, Jump Gate & IPC Cutscene)
+### Added
+- **32-Level Multi-Ramp Color `shade_lut_v2` & 4×(64×64) Texture Bank (`src/aether_falcon.s`, `data/exo_textures.bin`):** titanium hull plating with illuminated windows, gold solar arrays, red thermal shielding, and cyan plasma rings.
+- **14-Vertex 3D Coriolis Station & 16-Vertex Octagonal Jump Gate (`src/space_station_port.i`):** near-plane guarded projection with zero edge clipping plus live **IPC vector cutscene (`vec_play_ipc_cutscene`)** at the Jump Gate (`[G]`) with `` / `` route selection.
+
+### Fixed
+- **Smooth Mouse Aim & Pitch Auto-Leveling (`src/flight_ctrl.i`):** 4x smoother sub-pixel mouse steering with delta clearing and automatic horizon stabilization.
+
+---
+
 ## [v0.3.1.0] — 2026-11-29 (AURA-3D v1.16.0 & Vector Engine v1.2.0 Sync + IPC Cutscene Bridge)
 ### Added
 - **Bidirectional Inter-Engine IPC Protocol (`src/engine_ipc.i`, `src/vec_cutscene_module.i`):** 64-byte `VECT` Fast RAM contract enabling multi-tone Eon vector cutscenes (`af_play_eon_scene`) inside the 3D AGA pipeline without interrupting `.MOD` audio.
