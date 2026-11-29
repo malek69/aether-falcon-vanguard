@@ -1,3 +1,14 @@
+## [v0.3.1.0] — 2026-11-29 (Synchronizacja Silników AURA-3D v1.16.0 & Vector Engine v1.2.0 + Most IPC)
+### Dodano
+- **Dwukierunkowy protokół IPC między silnikami (`src/engine_ipc.i`, `src/vec_cutscene_module.i`):** 64-bajtowy kontrakt `VECT` w Fast RAM umożliwiający odtwarzanie wielotonowych scen wektorowych Eon (`af_play_eon_scene`) wewnątrz potoku 3D AGA bez przerywania dźwięku `.MOD`.
+- **Zsynchronizowane rdzenie silników (`refs/aura3d` v1.16.0, `refs/vector` v1.2.0, `tools/title_screen_gen.py`):** pełna zgodność z najnowszymi bibliotekami renderowania C2P i wektorowego.
+
+### Naprawiono
+- **32-bitowe adresowanie skoków (`src/aether_falcon.s`):** zastąpiono dalekie skoki `bsr.w` pełnym 32-bitowym `jsr` oraz przeniesiono struktury sterujące przerywników do sekcji `fastram_data` / `fastram_bss` (`-DFULL_RES`).
+- **Czystość HUD-u kokpitu FPP (`src/aether_falcon.s`, `src/exo_ship_hud.i`):** wyłączono nakładkę opisową dema silnika (`info_visible`), wyzerowano resztkowy pasek letterboxu po prologu oraz podniesiono górną ramę owiewki kokpitu (`Y=11`), odsłaniając w całości pasek `CR:` i kompas `E : N`.
+
+---
+
 ## [v0.3.0.0] — 2026-11-28 (Przebudowa Elite / Frontier / Privateer — Kokpit 3D FPP, 6 Układów i Port Kosmiczny)
 ### Dodano
 - **Kosmiczno-planetarny symulator handlu, przemytu i najemnika (`src/space_station_port.i`, `src/terrain_3d.i`):**

@@ -130,7 +130,7 @@ exo_draw_ship_and_hud:
 ; ============================================================================
 cockpit_draw_canopy_struts:
         ; Gorna rama owiewki kokpitu (Y=14..17) z metalicznym refleksem
-        lea     chunky_buf+14*320+16,a0
+        lea     chunky_buf+11*320+16,a0
         move.w  #287,d6
 .tp_rm: move.b  #130,(a0,d6.w)
         move.b  #152,320(a0,d6.w)
@@ -138,7 +138,7 @@ cockpit_draw_canopy_struts:
         dbf     d6,.tp_rm
 
         ; Boczne wielowarstwowe slupki owiewki z nitami konstrukcyjnymi
-        lea     chunky_buf+16*320,a0
+        lea     chunky_buf+13*320,a0
         moveq   #0,d7
 .st_lp: move.w  d7,d0
         lsr.w   #3,d0

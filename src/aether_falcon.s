@@ -3,11 +3,11 @@ BPL_SIZE equ 40*256
     section code,code
 start:
     movem.l d0-a6,-(sp)
-    bsr.w   sys_takeover
+    jsr     sys_takeover
     tst.l   d0
     beq.w   exit_program
     lea     aga_pal256,a0
-    bsr.w   load_aga_256_palette
+    jsr     load_aga_256_palette
     lea     shade_lut_v2,a0
     moveq   #0,d0
 .sl_o:
@@ -28,8 +28,10 @@ start:
     jsr     exo_run_prologue
     jsr     exo_run_title_menu
     jsr     hud_fps_init
+    clr.b   info_visible
+    clr.w   cine_bar_h
 mainloop:
-    bsr.w   wait_vbl
+    jsr     wait_vbl
     jsr     input_update_controls
     jsr     thea1200_read_peripherals
     cmp.b   #$54,kbd_held_raw
@@ -39,7 +41,7 @@ mainloop:
     jsr     exo_save_game
 .no_sv:
     jsr     flight_update_360
-    bsr.w   render_voxel_3d
+    jsr     render_voxel_3d
     jsr     exo_update_and_draw_world
     jsr     vec3d_update_particles
     jsr     exo_draw_ship_and_hud
@@ -86,7 +88,7 @@ mainloop:
     tst.b   kbd_matrix+$45
     beq.w   mainloop
 shutdown:
-    bsr.w   sys_restore
+    jsr     sys_restore
 exit_program:
     movem.l (sp)+,d0-a6
     moveq   #0,d0
@@ -156,6 +158,7 @@ scene_timeline_table: dc.l 0,0,0,0
     include "exo_sound.i"
     include "exo_victory.i"
     include "af_cutscene_player.i"
+    include "vec_cutscene_module.i"
     even
 sin_tab:
     dc.w 256,256,256,255,255,254,253,252,251,250,248,247,245,243,241,239

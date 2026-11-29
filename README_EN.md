@@ -2,15 +2,15 @@
 
 ![AETHER FALCON: VANGUARD](docs/logo_vanguard_v3.png)
 
-# AETHER FALCON: VANGUARD / EXOPLANET FRONTIER — v0.3.0.0
+# AETHER FALCON: VANGUARD / EXOPLANET FRONTIER — v0.3.1.0
 
 **Dedicated MC68040 Assembly 3D Engine for THEA1200 (320×256 AGA / 256 Colors)**
 
 > **Project Reboot Note (`v0.1.x` → `v0.2.0.5`):** The previous `v0.1.x` build (based on a rigid 68020 demo setup) hit an architectural ceiling. We started fresh from the ground up targeting **THEA1200 (MC68040 + Fast RAM + AGA)** with a clean, modular engine. Legacy files and screenshots were moved to `docs/archive/`.
 
-## Downloads (`v0.3.0.0` — THEA1200)
+## Downloads (`v0.3.1.0` — THEA1200)
 
-### Current Release: v0.3.0.0 (THEA1200 / Amiga 1200 AGA)
+### Current Release: v0.3.1.0 (THEA1200 / Amiga 1200 AGA)
 - **3 distinct classes & gameplay loops:** Pioneer (8 Aether crystal geological surveys), Guardian (8 patrol drone combat interceptions), Engineer (physical landing pad docking & voxel relay tower construction across 8 colony bases).
 - **Flight & HUD upgrades:** 4-step throttle (`E/Q/Z/C`), zero-thrust hover (`X`), separate afterburner (`Space / LAlt`), `THR` HUD gauge, and sci-fi arrow mouse cursor in the title menu.
 - **360° Open-World Navigation:** top `N/W/S/E` compass bar, live `S:XXX/YYY` sector coordinates, 360° rotating radar with class-target pointer, and full terrain Logbook overlay (`J`).
@@ -31,7 +31,7 @@ The current `v0.2.x` generation is developed **exclusively for the THEA1200 arch
   - **Amiberry**, **FS-UAE**, and **WinUAE** configured as `A1200 + 68040 + Fast RAM + AGA` (ready-to-boot `_FSUAE.zip` package).
 - **Unsupported platforms:** stock Amiga 1200 (`68EC020` without Fast RAM), Amiga 500/600 (`OCS/ECS`), and the cut-down `320×128` mode from `v0.1.x` are discontinued (archived builds remain in `docs/archive/`).
 
-## Gallery `v0.3.0.0` (3D FPP Cockpit, 6 Star Systems & Spaceport)
+## Gallery `v0.3.1.0` (3D FPP Cockpit, 6 Star Systems & Spaceport)
 
 <table>
   <tr>
@@ -44,12 +44,12 @@ The current `v0.2.x` generation is developed **exclusively for the THEA1200 arch
   </tr>
 </table>
 
-## What is New in `v0.3.0.0` (*Elite / Frontier / Privateer*)
+## What is New in `v0.3.1.0` (*Elite / Frontier / Privateer*)
 - **3D FPP Cockpit & HUD (`src/exo_ship_hud.i`):** angled canopy struts with rivets, milled MFD borders, combat crosshair with lock-on & **Hit-Marker**, twin laser beams, `SHD / WPN / THR / CRG / FUEL` gauges, and a **central 3D elliptical radar with altitude stems**.
 - **6 Star Systems & Hyperspace Jumps (`src/space_station_port.i`, `src/terrain_3d.i`):** *Solis Prime*, *Kharak-IV*, *Vespers Belt*, *Glacies-9*, *Aether-Ocean*, and *Tartarus* with custom 24-bit AGA tinting, rotating **3D Coriolis Station**, open-ring **3D Jump Gate** (`[G]`), and seamless planetary descent (`[P]`).
 - **Spaceport Market, Smuggling & Mission Board (`[T]` near station):** **8 commodities** with dynamic system pricing, **Courier / Bounty Hunter / Smuggling*** contracts (with customs scans evaded via `Space` afterburner), **Shipyard** (`Mk-1` → `Mk-4`), and **Service**.
 
-## Engine Capabilities (`v0.3.0.0`)
+## Engine Capabilities (`v0.3.1.0`)
 
 - **360° Voxel Space 3D Terrain (`src/terrain_3d.i`):** incremental `MC68040` raymarching (zero `muls.w` in the inner ray loop), `vx_row_lut` row LUT, dynamic horizon pitch (`cam_pitch`), 320-column depth buffer (`vx_ybuf`), animated water reflections, distance fog (`Z-Fog`), and biosphere palette shift.
 - **Gouraud 3D Meshes, Shadows & Particles (`src/vec3d_engine.i`, `refs/aura3d/engine/aura3d_v2.i`):** 3D polygon rendering with `movem.l` Z-buffer clear, terrain-projected shadows underneath 3D objects, 360° sun with atmospheric corona, 360° clouds, 32-slot 3D particle system, and Bresenham 2D lines.

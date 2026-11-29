@@ -1,3 +1,14 @@
+## [v0.3.1.0] — 2026-11-29 (AURA-3D v1.16.0 & Vector Engine v1.2.0 Sync + IPC Cutscene Bridge)
+### Added
+- **Bidirectional Inter-Engine IPC Protocol (`src/engine_ipc.i`, `src/vec_cutscene_module.i`):** 64-byte `VECT` Fast RAM contract enabling multi-tone Eon vector cutscenes (`af_play_eon_scene`) inside the 3D AGA pipeline without interrupting `.MOD` audio.
+- **Synchronized Engine Cores (`refs/aura3d` v1.16.0, `refs/vector` v1.2.0, `tools/title_screen_gen.py`):** aligned with the latest C2P and vector rendering modules.
+
+### Fixed
+- **32-Bit Long Jump Addressing (`src/aether_falcon.s`):** replaced far `bsr.w` calls with full 32-bit `jsr` instructions and placed cutscene state buffers in `fastram_data` / `fastram_bss` for `-DFULL_RES` builds.
+- **Clean FPP Cockpit HUD (`src/aether_falcon.s`, `src/exo_ship_hud.i`):** disabled the engine demo scene banner (`info_visible`), cleared residual post-prologue letterbox height, and raised the upper canopy frame (`Y=11`) so the `CR:` and `E : N` telemetry bar is completely unobstructed.
+
+---
+
 ## [v0.3.0.0] — 2026-11-28 (Elite / Frontier / Privateer Reboot — 3D FPP Cockpit, 6 Star Systems & Spaceport)
 ### Added
 - **Space-Planetary Trade, Smuggling & Mercenary Simulator (`src/space_station_port.i`, `src/terrain_3d.i`):**

@@ -96,5 +96,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--profile", choices=["standard", "thea1200", "thea1200_pl", "thea1200_en", "060", "all"], default="all")
     args = p.parse_args()
-    for t in (list(PROFILES.keys()) if args.profile == "all" else [args.profile]):
+    for t in (["thea1200", "thea1200_pl", "thea1200_en"] if args.profile == "all" else [args.profile]):
         build_profile(t)
