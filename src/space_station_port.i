@@ -93,9 +93,9 @@ space_draw_orbital_objects:
         and.w   #255,d0
         move.w  #204,d1
         move.w  #192,d2
-        lea     station_mesh_v(pc),a0
-        lea     station_mesh_n(pc),a2
-        lea     station_mesh_t(pc),a3
+        lea     station_mesh_v,a0
+        lea     station_mesh_n,a2
+        lea     station_mesh_t,a3
         jsr     vec3d_draw_mesh_3d
         ; Pulsujacy zloty beacon dokujacy Stacji Coriolis
         move.b  vbl_tick+3(pc),d0
@@ -144,9 +144,9 @@ space_draw_orbital_objects:
         move.w  #192,d1
         move.w  vbl_tick+2(pc),d2
         and.w   #255,d2
-        lea     gate_mesh_v(pc),a0
-        lea     gate_mesh_n(pc),a2
-        lea     gate_mesh_t(pc),a3
+        lea     gate_mesh_v,a0
+        lea     gate_mesh_n,a2
+        lea     gate_mesh_t,a3
         jsr     vec3d_draw_mesh_3d
         ; Cyjanowy wir energii nadprzestrzennej wewnatrz Bramy Skokowej
         move.b  vbl_tick+3(pc),d0
@@ -782,46 +782,6 @@ txt_port_upg:    dc.b "VESSEL CLASS MK-",0
 txt_port_exit:   dc.b "[SPACE / ESC] LAUNCH TO ORBIT",0
         ENDC
         even
-
-station_mesh_v:
-        dc.w 14
-        dc.w   0,-22,  0,   0, 22,  0
-        dc.w -18, -8,-18,  18, -8,-18,  18, -8, 18, -18, -8, 18
-        dc.w -18,  8,-18,  18,  8,-18,  18,  8, 18, -18,  8, 18
-        dc.w -30,  0,  0,  30,  0,  0,   0,  0,-30,   0,  0, 30
-station_mesh_n:
-        dc.w 14
-        dc.w   0,-250,  0,   0, 250,  0
-        dc.w -160,-80,-160, 160,-80,-160, 160,-80, 160, -160,-80, 160
-        dc.w -160, 80,-160, 160, 80,-160, 160, 80, 160, -160, 80, 160
-        dc.w -250,  0,  0, 250,  0,  0,   0,  0,-250,   0,  0, 250
-station_mesh_t:
-        dc.w 24
-        dc.w 0,2,3,1, 0,3,4,2, 0,4,5,1, 0,5,2,2
-        dc.w 2,6,7,2, 2,7,3,2, 3,7,8,0, 3,8,4,0
-        dc.w 4,8,9,2, 4,9,5,2, 5,9,6,0, 5,6,2,0
-        dc.w 1,7,6,1, 1,8,7,2, 1,9,8,1, 1,6,9,2
-        dc.w 10,2,6,3, 10,6,2,3, 11,3,7,3, 11,7,3,3
-        dc.w 12,2,3,1, 12,3,2,1, 13,4,5,1, 13,5,4,1
-
-gate_mesh_v:
-        dc.w 16
-        dc.w -11,-26, 0,  11,-26, 0,  26,-11, 0,  26, 11, 0
-        dc.w  11, 26, 0, -11, 26, 0, -26, 11, 0, -26,-11, 0
-        dc.w  -7,-17, 5,   7,-17, 5,  17, -7, 5,  17,  7, 5
-        dc.w   7, 17, 5,  -7, 17, 5, -17,  7, 5, -17, -7, 5
-gate_mesh_n:
-        dc.w 16
-        dc.w -100,-220,-80, 100,-220,-80, 220,-100,-80, 220,100,-80
-        dc.w  100, 220,-80,-100, 220,-80,-220, 100,-80,-220,-100,-80
-        dc.w  -80,-160,180,  80,-160,180, 160, -80,180, 160, 80,180
-        dc.w   80, 160,180, -80, 160,180,-160,  80,180,-160,-80,180
-gate_mesh_t:
-        dc.w 16
-        dc.w 0,1,9,3, 0,9,8,3, 1,2,10,1, 1,10,9,1
-        dc.w 2,3,11,3, 2,11,10,3, 3,4,12,1, 3,12,11,1
-        dc.w 4,5,13,3, 4,13,12,3, 5,6,14,1, 5,14,13,1
-        dc.w 6,7,15,3, 6,15,14,3, 7,0,8,1, 7,8,15,1
 
 ; ============================================================================
 ; Przerywnik Wektorowy IPC (EngineIPCBlock VECT) przed Skokiem Nadprzestrzennym

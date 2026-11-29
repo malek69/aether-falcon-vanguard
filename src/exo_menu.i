@@ -34,9 +34,9 @@ exo_run_prologue:
         move.w  #-55,d4
         move.w  #-10,d5
         move.w  #60,d6
-        lea     station_mesh_v(pc),a0
-        lea     station_mesh_n(pc),a2
-        lea     station_mesh_t(pc),a3
+        lea     station_mesh_v,a0
+        lea     station_mesh_n,a2
+        lea     station_mesh_t,a3
         jsr     vec3d_draw_mesh_3d
 
         ; Mysliwiec gracza 3D na pierwszym planie (po prawej)
@@ -48,9 +48,9 @@ exo_run_prologue:
         move.w  #36,d4
         move.w  #8,d5
         move.w  #-45,d6
-        lea     exo_drone_mesh_v(pc),a0
-        lea     exo_drone_mesh_n(pc),a2
-        lea     exo_drone_mesh_t(pc),a3
+        lea     exo_drone_mesh_v,a0
+        lea     exo_drone_mesh_n,a2
+        lea     exo_drone_mesh_t,a3
         jsr     vec3d_draw_mesh_3d
 
         jsr     cine_draw_letterbox

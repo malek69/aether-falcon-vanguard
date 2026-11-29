@@ -171,6 +171,7 @@ scene_timeline_table: dc.l 0,0,0,0
     include "exo_ship_hud.i"
     include "exo_world_objs.i"
     include "space_station_port.i"
+    include "highpoly_meshes.i"
     include "exo_menu.i"
     include "exo_save_load.i"
     include "exo_sound.i"

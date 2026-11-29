@@ -482,9 +482,9 @@ exo_update_drones:
         lsl.w   #2,d0
         move.w  d0,d1
         moveq   #18,d2
-        lea     exo_drone_mesh_v(pc),a0
-        lea     exo_drone_mesh_n(pc),a2
-        lea     exo_drone_mesh_t(pc),a3
+        lea     exo_drone_mesh_v,a0
+        lea     exo_drone_mesh_n,a2
+        lea     exo_drone_mesh_t,a3
         jsr     vec3d_draw_ground_shadow
         move.w  d7,-(sp)
         moveq   #7,d7
@@ -1036,37 +1036,5 @@ exo_draw_target_box:
 exo_bases:
         dc.w  40, 40,0,  110, 65,0,  190, 50,0,  220,130,0
         dc.w 175,205,0,   95,215,0,   35,170,0,  130,130,0
-
-        even
-exo_drone_mesh_v:
-        dc.w 14
-        dc.w   0,  0, 26                        ; 0: dziob mysliwca
-        dc.w  -4, -4,  8,   4, -4,  8           ; 1,2: gora kabiny
-        dc.w  -5,  3,  6,   5,  3,  6           ; 3,4: dol kadluba
-        dc.w  -6, -5,-12,   6, -5,-12           ; 5,6: tyl kadluba gora
-        dc.w  -6,  4,-14,   6,  4,-14           ; 7,8: tyl kadluba dol
-        dc.w -26,  2,-12,  26,  2,-12           ; 9,10: koncowki skrzydel delta
-        dc.w -11,-12,-14,  11,-12,-14           ; 11,12: podwojne stateczniki pionowe
-        dc.w   0,  0,-18                        ; 13: dysze silnikow plazmowych
-exo_drone_mesh_n:
-        dc.w 14
-        dc.w   0,  0,250
-        dc.w -90,-220, 80,  90,-220, 80
-        dc.w -120,210, 60, 120, 210, 60
-        dc.w -100,-200,-90, 100,-200,-90
-        dc.w -110,200,-90, 110, 200,-90
-        dc.w -240, 20,-40, 240,  20,-40
-        dc.w -140,-210,-50, 140,-210,-50
-        dc.w   0,  0,-250
-exo_drone_mesh_t:
-        dc.w 22
-        dc.w 0,1,2,3, 0,2,1,3                   ; przeszklona kabina (turkus)
-        dc.w 0,3,1,0, 0,1,3,0, 0,2,4,0, 0,4,2,0 ; boczne oslony dziobu (tytan)
-        dc.w 0,4,3,2, 0,3,4,2                   ; spod kadluba
-        dc.w 1,6,5,0, 1,2,6,0                   ; grzbiet kadluba
-        dc.w 3,8,7,2, 3,4,8,2                   ; brzuch kadluba
-        dc.w 1,9,5,1, 1,5,9,1, 2,6,10,1, 2,10,6,1 ; zlote skrzydla delta
-        dc.w 5,11,7,2, 5,7,11,2, 6,8,12,2, 6,12,8,2 ; stateczniki pionowe
-        dc.w 5,13,6,3, 7,8,13,3                 ; swiecace dysze plazmowe
 
         even
