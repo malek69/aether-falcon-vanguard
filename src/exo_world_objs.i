@@ -118,6 +118,7 @@ exo_update_and_draw_world:
         muls.w  d3,d1
         muls.w  d4,d0
         sub.l   d0,d1
+        neg.l   d1
         asr.l   #8,d1
         cmp.w   #-120,d1
         blt.w   .b_nx
@@ -232,6 +233,7 @@ exo_update_crystals:
         muls.w  d3,d1
         muls.w  d4,d0
         sub.l   d0,d1
+        neg.l   d1
         asr.l   #8,d1
         cmp.w   #-110,d1
         blt.w   .cr_nx
@@ -327,6 +329,7 @@ exo_update_drones:
         muls.w  d3,d1
         muls.w  d4,d0
         sub.l   d0,d1
+        neg.l   d1
         asr.l   #8,d1
         cmp.w   #-210,d1
         blt.w   .dl_nx
@@ -979,6 +982,7 @@ exo_update_anomalies:
         muls.w  d3,d1
         muls.w  d4,d0
         sub.l   d0,d1
+        neg.l   d1
         asr.l   #8,d1
         cmp.w   #-110,d1
         blt.s   .an_nx

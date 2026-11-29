@@ -238,6 +238,7 @@ space_draw_orbital_objects:
         muls.w  d3,d1
         muls.w  d4,d0
         sub.l   d0,d1
+        neg.l   d1
         asr.l   #8,d1
         cmp.w   #-220,d1
         blt.s   .pr_fail
