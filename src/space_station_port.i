@@ -273,6 +273,7 @@ space_hyperspace_jump:
         movem.l d0-d7/a0-a4,-(sp)
         cmp.w   #15,ship_fuel
         blt.w   .hj_end
+        bsr.w   space_run_jump_gate_ipc
         sub.w   #15,ship_fuel
         jsr     exo_play_sfx_dock
         move.w  #45,d7
@@ -803,3 +804,100 @@ gate_mesh_t:
         dc.w 8
         dc.w 0,1,5,0, 0,5,4,0, 1,2,6,0, 1,6,5,0
         dc.w 2,3,7,0, 2,7,6,0, 3,0,4,0, 3,4,7,0
+
+; ============================================================================
+; Przerywnik Wektorowy IPC (EngineIPCBlock VECT) przed Skokiem Nadprzestrzennym
+; ============================================================================
+space_run_jump_gate_ipc:
+        movem.l d0-d3/a0,-(sp)
+        clr.b   kbd_held_raw
+        moveq   #8,d2
+.jipc_db:
+        jsr     wait_vbl
+        dbf     d2,.jipc_db
+        lea     jump_ipc_block,a0
+        move.l  #IPC_MAGIC_ID,IPC_MAGIC(a0)
+        move.w  #IPC_MODE_COLOR,IPC_MODE(a0)
+        move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),IPC_FLAGS(a0)
+        move.l  #jump_eon_frames,IPC_SCENE_PTR(a0)
+        move.w  #120,IPC_FRAME_CNT(a0)
+        move.l  #jump_ipc_texts,IPC_TEXTS_PTR(a0)
+        jsr     vec_play_ipc_cutscene
+        clr.w   cine_bar_h
+        lea     jump_ipc_block,a0
+        cmp.w   #IPC_ST_CHOICE,IPC_STATUS_OUT(a0)
+        bne.s   .jipc_ok
+        cmp.w   #2,IPC_CHOICE_OUT(a0)
+        bne.s   .jipc_ok
+        add.l   #150,colony_credits
+        addq.b  #1,current_system
+        move.b  #10,shield_flash
+        jsr     exo_play_sfx_beam
+.jipc_ok:
+        movem.l (sp)+,d0-d3/a0
+        rts
+
+        section fastram_data,data
+        even
+jump_ipc_block:
+        dc.l    IPC_MAGIC_ID
+        dc.w    IPC_MODE_COLOR
+        dc.w    (IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP)
+        dc.l    jump_eon_frames
+        dc.w    120
+        dc.l    0,0
+        dc.w    0
+        dc.l    0
+        dc.l    jump_ipc_texts
+        dc.l    0,0
+        dcb.b   24,0
+
+jump_ipc_texts:
+        dc.l    jipc_l1,jipc_l2,jipc_l3
+
+        IFD LANG_PL
+jipc_l1: dc.b   "BRAMA SKOKOWA: ANALIZA TUNELU",0
+jipc_l2: dc.b   "[1] BEZPIECZNY KORYTARZ (15 FUEL)",0
+jipc_l3: dc.b   "[2] RYZYKOWNY SKROT (+150 CR)",0
+        ELSE
+jipc_l1: dc.b   "JUMP GATE: TUNNEL ANALYSIS",0
+jipc_l2: dc.b   "[1] SAFE CORRIDOR (15 FUEL)",0
+jipc_l3: dc.b   "[2] RISKY SHORTCUT (+150 CR)",0
+        ENDC
+        even
+
+jump_eon_frames:
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+        dc.l j_f0,j_f1,j_f2,j_f3,j_f4,j_f5,j_f6,j_f7
+
+j_f0:   dc.w 130,4, 140,70, 180,70, 180,110, 140,110
+        dc.w 158,4, 152,82, 168,82, 168,98, 152,98, -1
+j_f1:   dc.w 132,4, 132,62, 188,62, 188,118, 132,118
+        dc.w 159,4, 148,78, 172,78, 172,102, 148,102, -1
+j_f2:   dc.w 134,4, 122,54, 198,54, 198,126, 122,126
+        dc.w 158,4, 144,74, 176,74, 176,106, 144,106, -1
+j_f3:   dc.w 152,4, 110,46, 210,46, 210,134, 110,134
+        dc.w 190,4, 140,70, 180,70, 180,110, 140,110, -1
+j_f4:   dc.w 154,4, 96,38, 224,38, 224,142, 96,142
+        dc.w 255,4, 136,66, 184,66, 184,114, 136,114, -1
+j_f5:   dc.w 158,4, 80,30, 240,30, 240,150, 80,150
+        dc.w 190,4, 132,62, 188,62, 188,118, 132,118, -1
+j_f6:   dc.w 159,4, 62,22, 258,22, 258,158, 62,158
+        dc.w 158,4, 142,72, 178,72, 178,108, 142,108, -1
+j_f7:   dc.w 132,4, 42,16, 278,16, 278,164, 42,164
+        dc.w 159,4, 150,80, 170,80, 170,100, 150,100, -1
+
+        section code,code
