@@ -4,12 +4,8 @@
 
 <div align="center">
   <h1>AETHER FALCON: VANGUARD / EXOPLANET FRONTIER — v0.3.2.0</h1>
-  <p><strong>Dedykowany silnik 3D w asemblerze MC68040 dla konsoli THEA1200 (320×256 AGA / 256 kolorów)</strong></p>
+  <p><strong>Kosmiczno-planetarny symulator 3D w asemblerze MC68040 dla THEA1200 / Amiga 1200 AGA (320×256, 256 kolorów)</strong></p>
 </div>
-
----
-
-> **Uwaga o restarcie projektu (`v0.1.x` → `v0.2.0.5`):** Poprzednia wersja `v0.1.x` (oparta na sztywnym trybie `68020` i połatanych modułach z dema) osiągnęła ścianę — nie dało się z niej wycisnąć oczekiwanej jakości ani stabilności, dlatego wyczyściliśmy kod i **zaczęliśmy od zera** pod jedną, docelową architekturę **THEA1200 (MC68040 + Fast RAM + AGA)**. Starsze pliki i zrzuty zostały przeniesione do [docs/archive/](docs/archive/).
 
 ---
 
@@ -25,7 +21,7 @@
 
 ## Platforma docelowa i inne konfiguracje sprzętowe
 
-Obecna generacja projektu (`v0.2.x`) jest rozwijana **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast RAM + AGA`, pełny PAL `320×256`, 256 kolorów)**.
+Obecna generacja projektu (`v0.3.x`) jest rozwijana **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast RAM + AGA`, pełny PAL `320×256`, 256 kolorów)**.
 
 - **Dlaczego tylko ta architektura:** silnik łączy pełnoekranowy teren **Voxel Space 3D 360°**, bryły **3D Gouraud**, 16-bitowy **Z-Buffer**, moduł filmowy (`letterbox`, portrety, 24-bitowy fader AGA) oraz 32-bitowy **C2P 68040**. Rezygnacja z bazowego procesora `68EC020` pozwala rozwijać pełnoprawną grę bez kompromisów w grafice i płynności.
 - **Kompatybilne środowiska poza THEA1200:**
