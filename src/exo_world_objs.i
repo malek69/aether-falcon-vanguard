@@ -268,7 +268,7 @@ exo_update_crystals:
         move.w  #100,terraform_pct
 .tf_c1: add.l   #200,colony_credits
         move.w  d1,d0
-        moveq   #122,d1
+        move.w  target_aim_y(pc),d1
         move.b  #159,d6
         jsr     vec3d_spawn_particles
         jsr     exo_play_sfx_ping
@@ -349,14 +349,27 @@ exo_update_drones:
         bgt.s   .dr_bx
         move.b  #1,target_locked
         move.w  d1,target_aim_x
-        move.w  #122,target_aim_y
-        move.b  #255,d6
+        move.w  user_pitch(pc),d0
+        add.w   d0,d0
+        add.w   #104,d0
+        cmp.w   #28,d0
+        bge.s   .ay_1
+        moveq   #28,d0
+.ay_1:  cmp.w   #178,d0
+        ble.s   .ay_2
+        move.w  #178,d0
+.ay_2:  move.w  d0,target_aim_y
+        move.b  #188,d6
 .dr_bx: bsr.w   exo_draw_target_box
-        ; Rysuj 3-segmentowy pasek HP nad dronem (Y=114)
+        ; Rysuj 3-segmentowy pasek HP dokladnie nad dronem (target_aim_y - 14)
         lea     exo_drone_hp(pc),a0
         moveq   #0,d2
         move.b  (a0,d7.w),d2
-        lea     chunky_buf+114*320,a0
+        move.w  target_aim_y(pc),d0
+        sub.w   #14,d0
+        mulu.w  #320,d0
+        lea     chunky_buf,a0
+        add.l   d0,a0
         add.w   d1,a0
         move.b  #128,-5(a0)
         move.b  #128,-4(a0)
@@ -390,11 +403,11 @@ exo_update_drones:
         tst.b   fire_held
         beq.w   .dl_dr
         nop
-        cmp.w   #78,d5
+        cmp.w   #96,d5
         bgt.w   .dl_dr
-        cmp.w   #110,d1
+        cmp.w   #72,d1
         blt.w   .dl_dr
-        cmp.w   #210,d1
+        cmp.w   #248,d1
         bgt.w   .dl_dr
         tst.b   exo_drone_hit_cd
         bne.w   .dl_dr
@@ -412,7 +425,7 @@ exo_update_drones:
 .tf_d1: add.l   #250,colony_credits
         movem.l d0-d1/d6,-(sp)
         move.w  d1,d0
-        moveq   #122,d1
+        move.w  target_aim_y(pc),d1
         move.b  #188,d6
         jsr     vec3d_spawn_particles
         moveq   #118,d1
@@ -426,7 +439,7 @@ exo_update_drones:
 .dr_hit:
         movem.l d0-d1/d6,-(sp)
         move.w  d1,d0
-        moveq   #122,d1
+        move.w  target_aim_y(pc),d1
         move.b  #255,d6
         jsr     vec3d_spawn_particles
         jsr     exo_play_sfx_ping

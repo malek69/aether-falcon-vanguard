@@ -416,7 +416,8 @@ exo_play_stratosphere_transition:
 
         ; --- ZEJSCE Z ORBITY W ATMOSFERE (56 klatek) ---
         moveq   #0,d7                   ; klatka 0..55
-.dn_lp: jsr     wait_vbl
+.dn_lp: move.w  d7,-(sp)
+        jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         cmp.w   #26,d7
@@ -485,6 +486,7 @@ exo_play_stratosphere_transition:
         clr.w   bbox_y1
         move.w  #255,bbox_y2
         jsr     c2p_160x128_to_aga
+        move.w  (sp)+,d7
         addq.w  #1,d7
         cmp.w   #56,d7
         blt.w   .dn_lp
@@ -496,7 +498,8 @@ exo_play_stratosphere_transition:
         ; --- WZLOT Z PLANETY NA ORBITE (56 klatek) ---
 .to_orbit:
         moveq   #0,d7
-.up_lp: jsr     wait_vbl
+.up_lp: move.w  d7,-(sp)
+        jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         cmp.w   #28,d7
@@ -562,6 +565,7 @@ exo_play_stratosphere_transition:
         clr.w   bbox_y1
         move.w  #255,bbox_y2
         jsr     c2p_160x128_to_aga
+        move.w  (sp)+,d7
         addq.w  #1,d7
         cmp.w   #56,d7
         blt.w   .up_lp

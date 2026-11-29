@@ -187,6 +187,10 @@ cockpit_draw_canopy_struts:
 ; Podwojne wiazki laserowe z dolnych dzialek kokpitu do punktu celowania
 ; ============================================================================
 cockpit_draw_twin_lasers:
+        cmp.w   #20,weapon_energy
+        ble.s   .wp_lo
+        subq.w  #2,weapon_energy
+.wp_lo:
         lea     chunky_buf+194*320,a0
         move.b  #255,46(a0)
         move.b  #190,45(a0)

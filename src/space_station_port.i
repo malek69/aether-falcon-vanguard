@@ -234,22 +234,22 @@ space_draw_orbital_objects:
         asr.l   #8,d5
         cmp.w   #12,d5
         blt.s   .pr_fail
-        cmp.w   #125,d5
+        cmp.w   #220,d5
         bgt.s   .pr_fail
         muls.w  d3,d1
         muls.w  d4,d0
         sub.l   d0,d1
         asr.l   #8,d1
-        cmp.w   #-120,d1
+        cmp.w   #-220,d1
         blt.s   .pr_fail
-        cmp.w   #120,d1
+        cmp.w   #220,d1
         bgt.s   .pr_fail
         asl.l   #7,d1
         divs.w  d5,d1
         add.w   #160,d1
-        cmp.w   #16,d1
+        cmp.w   #-32,d1
         blt.s   .pr_fail
-        cmp.w   #304,d1
+        cmp.w   #352,d1
         bgt.s   .pr_fail
         move.w  d1,d7
 
