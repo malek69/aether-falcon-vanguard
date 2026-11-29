@@ -61,8 +61,12 @@ Obecna generacja projektu (`v0.3.x`) jest rozwijana **wyłącznie pod architektu
 ## Architektura Silników i Moduły (`MC68040` / AGA)
 
 Projekt łączy dwa rozwijane silniki w czystym asemblerze **MC68040** (`refs/aura3d/engine/` i `refs/vector/src/`) spięte mostem **IPC (`src/engine_ipc.i`, `src/vec_cutscene_module.i`)**:
-- **AURA-3D AGA Engine (`malek69/aura3d-aga-engine` v1.16.0):** teren Voxel Space 3D 360°, bryły Gouraud/EnvMap, Z-Buffer i C2P.
-- **Amiga 1200 Vector Engine (`malek69/amiga1200-vector-engine` v1.2.0):** wielokąty N-gon Eon oraz narrator typewriter.
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/logo_aura3d.png" width="320" alt="AURA-3D AGA Engine"><br><b>AURA-3D AGA Engine</b> (<code>malek69/aura3d-aga-engine</code> v1.16.0)<br>Teren Voxel Space 3D 360°, bryły Gouraud/EnvMap, Z-Buffer i C2P.</td>
+    <td align="center" width="50%"><img src="docs/logo_vector.png" width="320" alt="Amiga 1200 Vector Engine"><br><b>Amiga 1200 Vector Engine</b> (<code>malek69/amiga1200-vector-engine</code> v1.2.0)<br>Wielokąty N-gon Eon oraz narrator typewriter (most IPC <code>VECT</code>).</td>
+  </tr>
+</table>
 
 | Moduł / Silnik | Pliki źródłowe | Rola w silniku |
 | :--- | :--- | :--- |
