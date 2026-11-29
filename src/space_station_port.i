@@ -75,7 +75,10 @@ space_draw_orbital_objects:
         bgt.s   .st_draw
         move.b  #1,station_in_range
 .st_draw:
-        move.w  d5,d6
+        cmp.w   #26,d5
+        bge.s   .st_d5
+        moveq   #26,d5
+.st_d5: move.w  d5,d6
         asl.w   #2,d6
         move.w  d7,d4
         sub.w   #160,d4
@@ -96,7 +99,7 @@ space_draw_orbital_objects:
         jsr     vec3d_draw_mesh_3d
         ; Pulsujacy zloty beacon dokujacy Stacji Coriolis
         move.b  vbl_tick+3(pc),d0
-        and.b   #15,d0
+        and.b   #3,d0
         bne.s   .chk_gate
         move.w  d7,d0
         move.w  #112,d1
@@ -124,7 +127,10 @@ space_draw_orbital_objects:
         bgt.s   .gt_draw
         move.b  #1,gate_in_range
 .gt_draw:
-        move.w  d5,d6
+        cmp.w   #26,d5
+        bge.s   .gt_d5
+        moveq   #26,d5
+.gt_d5: move.w  d5,d6
         asl.w   #2,d6
         move.w  d7,d4
         sub.w   #160,d4
@@ -144,7 +150,7 @@ space_draw_orbital_objects:
         jsr     vec3d_draw_mesh_3d
         ; Cyjanowy wir energii nadprzestrzennej wewnatrz Bramy Skokowej
         move.b  vbl_tick+3(pc),d0
-        and.b   #7,d0
+        and.b   #1,d0
         bne.s   .sp_keys
         move.w  d7,d0
         move.w  #114,d1
@@ -276,7 +282,7 @@ space_hyperspace_jump:
         bsr.w   space_run_jump_gate_ipc
         sub.w   #15,ship_fuel
         jsr     exo_play_sfx_dock
-        move.w  #45,d7
+        move.w  #16,d7
 .hj_lp: jsr     wait_vbl
         lea     chunky_buf,a0
         move.w  #(320*256/4)-1,d0
@@ -779,23 +785,23 @@ txt_port_exit:   dc.b "[SPACE / ESC] LAUNCH TO ORBIT",0
 
 station_mesh_v:
         dc.w 6
-        dc.w   0,-30,  0,   0, 30,  0
-        dc.w -34,  0,-34,  34,  0,-34,  34,  0, 34, -34,  0, 34
+        dc.w   0,-20,  0,   0, 20,  0
+        dc.w -22,  0,-22,  22,  0,-22,  22,  0, 22, -22,  0, 22
 station_mesh_n:
         dc.w 6
         dc.w   0,-250,  0,   0, 250,  0
         dc.w -180,  0,-180, 180,  0,-180, 180,  0, 180, -180,  0, 180
 station_mesh_t:
         dc.w 16
-        dc.w 0,2,3,0, 0,3,2,0, 0,3,4,2, 0,4,3,2
-        dc.w 0,4,5,0, 0,5,4,0, 0,5,2,2, 0,2,5,2
-        dc.w 1,3,2,2, 1,2,3,2, 1,4,3,0, 1,3,4,0
-        dc.w 1,5,4,2, 1,4,5,2, 1,2,5,0, 1,5,2,0
+        dc.w 0,2,3,1, 0,3,2,1, 0,3,4,3, 0,4,3,3
+        dc.w 0,4,5,1, 0,5,4,1, 0,5,2,3, 0,2,5,3
+        dc.w 1,3,2,3, 1,2,3,3, 1,4,3,1, 1,3,4,1
+        dc.w 1,5,4,3, 1,4,5,3, 1,2,5,1, 1,5,2,1
 
 gate_mesh_v:
         dc.w 8
-        dc.w -34,-34, 0,  34,-34, 0,  34, 34, 0, -34, 34, 0
-        dc.w -20,-20, 6,  20,-20, 6,  20, 20, 6, -20, 20, 6
+        dc.w -22,-22, 0,  22,-22, 0,  22, 22, 0, -22, 22, 0
+        dc.w -12,-12, 5,  12,-12, 5,  12, 12, 5, -12, 12, 5
 gate_mesh_n:
         dc.w 8
         dc.w -180,-180,-120, 180,-180,-120, 180,180,-120, -180,180,-120
