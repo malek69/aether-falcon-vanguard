@@ -9,15 +9,28 @@ start:
     lea     aga_pal256,a0
     jsr     load_aga_256_palette
     lea     shade_lut_v2,a0
-    moveq   #0,d0
+    moveq   #0,d0                   ; poziom jasnosci 0..15 (0=najjasniejszy, 15=cien)
 .sl_o:
-    moveq   #15,d1
-    sub.w   d0,d1
-    add.w   #98,d1
-    move.w  #255,d2
+    moveq   #0,d2                   ; indeks koloru 0..255
 .sl_i:
-    move.b  d1,(a0)+
-    dbf     d2,.sl_i
+    move.w  d2,d3
+    and.w   #$e0,d3                 ; baza 32-kolorowego banku palety (0,32,64,96,128,160,192,224)
+    move.w  d2,d4
+    and.w   #$1f,d4                 ; jasnosc bazowa w banku (0..31)
+    moveq   #15,d1
+    sub.w   d0,d1                   ; 15..0
+    subq.w  #8,d1                   ; -8..+7
+    add.w   d1,d4
+    bpl.s   .sl_p0
+    moveq   #2,d4
+.sl_p0: cmp.w   #31,d4
+    ble.s   .sl_p1
+    moveq   #31,d4
+.sl_p1: or.w    d3,d4
+    move.b  d4,(a0)+
+    addq.w  #1,d2
+    cmp.w   #256,d2
+    blt.s   .sl_i
     addq.w  #1,d0
     cmp.w   #16,d0
     blt.s   .sl_o
