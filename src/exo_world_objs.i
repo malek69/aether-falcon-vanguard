@@ -322,22 +322,22 @@ exo_update_drones:
         asr.l   #8,d5
         cmp.w   #10,d5
         blt.w   .dl_nx
-        cmp.w   #110,d5
+        cmp.w   #210,d5
         bgt.w   .dl_nx
         muls.w  d3,d1
         muls.w  d4,d0
         sub.l   d0,d1
         asr.l   #8,d1
-        cmp.w   #-120,d1
+        cmp.w   #-210,d1
         blt.w   .dl_nx
-        cmp.w   #120,d1
+        cmp.w   #210,d1
         bgt.w   .dl_nx
         asl.l   #7,d1
         divs.w  d5,d1
         add.w   #160,d1
-        cmp.w   #20,d1
+        cmp.w   #-24,d1
         blt.w   .dl_nx
-        cmp.w   #300,d1
+        cmp.w   #344,d1
         bgt.w   .dl_nx
         nop
         move.b  #188,d6
