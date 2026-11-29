@@ -23,11 +23,6 @@
 ---
 
 
-## Architektura Dwusilnikowa i Most IPC
-- **AURA-3D AGA Engine (`malek69/aura3d-aga-engine` v1.16.0):** teren Voxel Space 3D 360°, bryły Gouraud/EnvMap, Z-Buffer i C2P.
-- **Amiga 1200 Vector Engine (`malek69/amiga1200-vector-engine` v1.2.0):** wielokąty N-gon Eon oraz narrator typewriter.
-- **Most IPC (`src/engine_ipc.i`, `src/vec_cutscene_module.i`):** kontrakt `VECT` (64 B w Fast RAM) dla przerywników bez przerywania `.MOD`.
-
 ## Platforma docelowa i inne konfiguracje sprzętowe
 
 Obecna generacja projektu (`v0.2.x`) jest rozwijana **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast RAM + AGA`, pełny PAL `320×256`, 256 kolorów)**.
@@ -42,12 +37,15 @@ Obecna generacja projektu (`v0.2.x`) jest rozwijana **wyłącznie pod architektu
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/v0320_01.png" width="420" alt="1. Intro wektorowe Solis Prime"><br><b>1. Intro wektorowe Solis Prime</b></td>
-    <td align="center"><img src="docs/screenshots/v0320_02.png" width="420" alt="2. Prolog 3D — Stacja Coriolis"><br><b>2. Prolog 3D — Stacja Coriolis</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_01.png" width="420"><br><b>1. Prolog 3D — Stacja Coriolis</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_02.png" width="420"><br><b>2. Kokpit FPP — Brama Skokowa i Stacja</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/v0320_03.png" width="420" alt="3. Kokpit FPP, Brama Skokowa i Radar 3D"><br><b>3. Kokpit FPP, Brama Skokowa i Radar 3D</b></td>
-    <td align="center"><img src="docs/screenshots/v0320_04.png" width="420" alt="4. Walka z piratami i dokowanie"><br><b>4. Walka z piratami i dokowanie</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_03.png" width="420"><br><b>3. Przerywnik wektorowy IPC (`[G]`)</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_04.png" width="420"><br><b>4. Układ Kharak-IV — Skok Nadprzestrzenny</b></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/screenshots/v0320_05.png" width="420"><br><b>5. Lot nad powierzchnią planety Solis Prime (`[P]`)</b></td>
   </tr>
 </table>
 
@@ -66,7 +64,9 @@ Obecna generacja projektu (`v0.2.x`) jest rozwijana **wyłącznie pod architektu
 
 ## Architektura Silników i Moduły (`MC68040` / AGA)
 
-Projekt łączy dwa rozwijane silniki w czystym asemblerze **MC68040** zsynchronizowane w `refs/aura3d/engine/`:
+Projekt łączy dwa rozwijane silniki w czystym asemblerze **MC68040** (`refs/aura3d/engine/` i `refs/vector/src/`) spięte mostem **IPC (`src/engine_ipc.i`, `src/vec_cutscene_module.i`)**:
+- **AURA-3D AGA Engine (`malek69/aura3d-aga-engine` v1.16.0):** teren Voxel Space 3D 360°, bryły Gouraud/EnvMap, Z-Buffer i C2P.
+- **Amiga 1200 Vector Engine (`malek69/amiga1200-vector-engine` v1.2.0):** wielokąty N-gon Eon oraz narrator typewriter.
 
 | Moduł / Silnik | Pliki źródłowe | Rola w silniku |
 | :--- | :--- | :--- |
@@ -98,12 +98,3 @@ Projekt łączy dwa rozwijane silniki w czystym asemblerze **MC68040** zsynchron
 - **Prolog, Menu i Epilog:** `Spacja` / `Enter` / `LMB` (przejście dalej), `1` (**Pionier**), `2` (**Strażnik**), `3` (**Inżynier**), `4` (**Wczytaj zapis kolonii** z `data/colony.sav`).
 - **Sterowanie poduszkowcem 360°:** `W A S D` / `Strzałki` / `Mysz` / `Pad` (skręt 360° i pochylenie), `E` (zwiększenie ciągu), `Q` / `Z` / `C` (zmniejszenie ciągu), `X` (natychmiastowy zawis w miejscu `Throttle = 0`), `Spacja` / `Alt` (dopalacz).
 - **Interakcja, Dziennik i System:** `F` / `R` / `LMB` / `Fire` (wiązka robocza / skaner / łączność z bazą), `J` / `L` / `Tab` (Dziennik Pokładowy i Mapa Topograficzna), `1`–`3` / `Enter` / `LMB` (wybór opcji w dialogach), `M` (oświetlenie atmosfery AGA), `F5` (zapis gry na dysk), `ESC` (wyjście do systemu).
-
-### Aktualne wydanie: v0.3.2.0 (THEA1200 / Amiga 1200 AGA)
-- **3 odrębne profesje i tryby gry:** Pionier (zwiad i skanowanie 8 kryształów Aetheru), Strażnik (patrol bojowy i neutralizacja 8 dronów), Inżynier (fizyczne dokowanie na lądowiskach i wznoszenie wież w 8 bazach kolonii).
-- **Przepustnica i sterowanie:** 4-stopniowy ciąg (`E/Q/Z/C`), zawis (`X`), osobny dopalacz (`Spacja / LAlt`), wskaźnik `THR` na HUD oraz widoczny kursor strzałki sci-fi w menu.
-- **Nawigacja open-world 360°:** górny kompas `N/W/S/E`, licznik pozycji `S:XXX/YYY`, obrotowy radar 360° ze strzałką celu profesji oraz Dziennik Pokładowy z mapą terenu pod `J`.
-
-* Naprawiono 8-bajtowy format trójkątów siatki 3D (`[i0, i1, i2, tex_id]`) dla myśliwca i dronów.
-* Wyrównano kąty macierzy obrotu `sin_tab` (`192`), sterowanie 360° (`game_input.i`) oraz prędkość lotu w menu i podczas misji.
-* Dodano panoramiczne niebo 360° AGA (`exo_sky360.bin`) i portret oficera (`exo_portrait.bin`) w oknie dialogowym.
