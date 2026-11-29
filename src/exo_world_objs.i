@@ -1063,8 +1063,8 @@ exo_drone_mesh_t:
         dc.w 0,1,2,3, 0,2,1,3                   ; przeszklona kabina (turkus)
         dc.w 0,3,1,0, 0,1,3,0, 0,2,4,0, 0,4,2,0 ; boczne oslony dziobu (tytan)
         dc.w 0,4,3,2, 0,3,4,2                   ; spod kadluba
-        dc.w 1,5,6,0, 1,6,2,0                   ; grzbiet kadluba
-        dc.w 3,7,8,2, 3,8,4,2                   ; brzuch kadluba
+        dc.w 1,6,5,0, 1,2,6,0                   ; grzbiet kadluba
+        dc.w 3,8,7,2, 3,4,8,2                   ; brzuch kadluba
         dc.w 1,9,5,1, 1,5,9,1, 2,6,10,1, 2,10,6,1 ; zlote skrzydla delta
         dc.w 5,11,7,2, 5,7,11,2, 6,8,12,2, 6,12,8,2 ; stateczniki pionowe
         dc.w 5,13,6,3, 7,8,13,3                 ; swiecace dysze plazmowe
