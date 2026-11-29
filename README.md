@@ -43,10 +43,12 @@ Obecna generacja projektu (`v0.2.x`) jest rozwijana **wyłącznie pod architektu
   <tr>
     <td align="center"><img src="docs/screenshots/v0320_03.png" width="420" alt="3. Kokpit FPP, Brama Skokowa i Radar 3D"><br><b>3. Kokpit FPP, Brama Skokowa i Radar 3D</b></td>
     <td align="center"><img src="docs/screenshots/v0320_04.png" width="420" alt="4. Walka z piratami i dokowanie"><br><b>4. Walka z piratami i dokowanie</b></td>
-
-![5. Lot nad powierzchnia planety Solis Prime](docs/screenshots/v0320_05.png)
-
-**5. Lot nad powierzchnia planety Solis Prime ([P])**
+    <td align="center"><img src="docs/screenshots/v0320_01.png" width="420" alt="1. Intro wektorowe Solis Prime"><br><b>1. Intro wektorowe Solis Prime</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_02.png" width="420" alt="2. Prolog 3D — Stacja Coriolis"><br><b>2. Prolog 3D — Stacja Coriolis</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/v0320_03.png" width="420" alt="3. Kokpit FPP, Brama Skokowa i Radar 3D"><br><b>3. Kokpit FPP, Brama Skokowa i Radar 3D</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_05.png" width="420" alt="5. Lot nad powierzchnią planety Solis Prime ([P])<br><b>5. Lot nad powierzchnią planety Solis Prime ([P])</b></td>
   </tr>
 </table>
 

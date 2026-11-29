@@ -41,10 +41,12 @@ The current `v0.2.x` generation is developed **exclusively for the THEA1200 arch
   <tr>
     <td align="center"><img src="docs/screenshots/v0320_03.png" width="420" alt="3. FPP Cockpit, Jump Gate & 3D Radar"><br><b>3. FPP Cockpit, Jump Gate & 3D Radar</b></td>
     <td align="center"><img src="docs/screenshots/v0320_04.png" width="420" alt="4. Pirate Combat & Station Docking"><br><b>4. Pirate Combat & Station Docking</b></td>
-
-![5. Planetary Surface Flight - Solis Prime](docs/screenshots/v0320_05.png)
-
-**5. Planetary Surface Flight - Solis Prime ([P])**
+    <td align="center"><img src="docs/screenshots/v0320_01.png" width="420" alt="1. Vector Intro — Solis Prime"><br><b>1. Vector Intro — Solis Prime</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_02.png" width="420" alt="2. 3D Prologue — Coriolis Station"><br><b>2. 3D Prologue — Coriolis Station</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/v0320_03.png" width="420" alt="3. FPP Cockpit, Jump Gate & 3D Radar"><br><b>3. FPP Cockpit, Jump Gate & 3D Radar</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_05.png" width="420" alt="5. Planetary Surface Flight — Solis Prime ([P])<br><b>5. Planetary Surface Flight — Solis Prime ([P])</b></td>
   </tr>
 </table>
 
