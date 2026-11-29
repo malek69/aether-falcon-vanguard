@@ -160,9 +160,9 @@ cine_print_n_5x7:
         bra.w   cine_print_n_5x7
 .cp_end:rts
 cine_update_and_draw:
-        clr.b   cine_active
-        rts
-        cmp.b   #$14,kbd_held_raw
+        cmp.b   #$26,kbd_held_raw
+        bne.s   .ck_act
+        jsr     exo_apply_story_step
         bne.s   .ck_act
         move.b  #1,cine_active
         move.w  #1,cine_type_chars

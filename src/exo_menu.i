@@ -285,8 +285,7 @@ exo_run_title_menu:
         move.l  #$00008000,cam_y
         move.b  #1,in_space_mode
         move.b  #1,ship_throttle
-        clr.b   current_system
-        move.l  #250,colony_credits
+        jsr     camp_init_new_career
 .tm_go: clr.b   in_title_menu
         lea     kbd_matrix,a0
         moveq   #31,d0
@@ -299,7 +298,6 @@ exo_run_title_menu:
         clr.w   mouse_dy
         clr.w   user_pitch
         jsr     exo_load_role_assets
-        clr.b   cine_active
         clr.b   fire_held
         clr.w   ship_bank
         move.b  #1,intro_turn_done

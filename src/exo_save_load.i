@@ -183,8 +183,8 @@ exo_load_role_assets:
 exo_apply_story_step:
         lea     story_buf,a0
         move.w  story_step_off(pc),d1
-        and.w   #$007c,d1
-        cmp.w   #96,d1
+        and.w   #$0070,d1
+        cmp.w   #112,d1
         blt.s   .st_ok
         moveq   #0,d1
         move.w  d1,story_step_off
@@ -205,8 +205,8 @@ exo_apply_story_step:
 .st_end:rts
 
 exo_advance_role_story:
-        add.w   #12,story_step_off
-        cmp.w   #96,story_step_off
+        add.w   #16,story_step_off
+        cmp.w   #112,story_step_off
         blt.s   .ad_go
         clr.w   story_step_off
 .ad_go: bsr.s   exo_apply_story_step

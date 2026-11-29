@@ -62,7 +62,9 @@ mainloop:
     jsr     render_voxel_3d
     jsr     exo_update_and_draw_world
     jsr     vec3d_update_particles
+    jsr     camp_update_progress
     jsr     exo_draw_ship_and_hud
+    jsr     cine_update_and_draw
     jsr     exo_draw_logbook_overlay
     jsr     exo_check_victory
     clr.w   bbox_x1
@@ -172,6 +174,7 @@ scene_timeline_table: dc.l 0,0,0,0
     include "exo_world_objs.i"
     include "space_station_port.i"
     include "highpoly_meshes.i"
+    include "campaign_engine.i"
     include "exo_menu.i"
     include "exo_save_load.i"
     include "exo_sound.i"
