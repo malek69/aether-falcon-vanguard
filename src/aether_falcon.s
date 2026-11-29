@@ -192,6 +192,9 @@ exo_portrait_gfx:
     incbin  "../data/exo_portrait.bin"
 exo_role_portraits:
     incbin  "../data/exo_role_portraits.bin"
+    even
+exo_tex_solid:
+    incbin  "../data/exo_textures.bin"
     section fastram_bss,bss
     even
 chunky_buf:     ds.b 320*256
