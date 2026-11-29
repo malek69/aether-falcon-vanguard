@@ -33,15 +33,16 @@ Obecna generacja projektu (`v0.3.x`) jest rozwijana **wyłącznie pod architektu
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/v0320_01.png" width="420"><br><b>1. Prolog 3D — Stacja Coriolis</b></td>
-    <td align="center"><img src="docs/screenshots/v0320_02.png" width="420"><br><b>2. Kokpit FPP — Brama Skokowa i Stacja</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_01.png" width="420"><br><b>1. Intro wektorowe — Solis Prime</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_02.png" width="420"><br><b>2. Prolog 3D — Stacja Coriolis</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/v0320_03.png" width="420"><br><b>3. Przerywnik wektorowy IPC (`[G]`)</b></td>
-    <td align="center"><img src="docs/screenshots/v0320_04.png" width="420"><br><b>4. Układ Kharak-IV — Skok Nadprzestrzenny</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_03.png" width="420"><br><b>3. Kokpit FPP — Brama Skokowa i Stacja</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_04.png" width="420"><br><b>4. Przerywnik wektorowy IPC (`[G]`)</b></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><img src="docs/screenshots/v0320_05.png" width="420"><br><b>5. Lot nad powierzchnią planety Solis Prime (`[P]`)</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_05.png" width="420"><br><b>5. Układ Kharak-IV — Skok Nadprzestrzenny</b></td>
+    <td align="center"><img src="docs/screenshots/v0320_06.png" width="420"><br><b>6. Lot nad powierzchnią planety Solis Prime (`[P]`)</b></td>
   </tr>
 </table>
 
