@@ -449,6 +449,10 @@ exo_update_drones:
         cmp.w   #110,d0
         blt.w   .dl_nx
 .ds_vis:movem.w d1/d5,-(sp)
+        cmp.w   #42,d5
+        bge.s   .ds_d5ok
+        moveq   #42,d5
+.ds_d5ok:
         move.w  d1,d4
         sub.w   #160,d4
         move.w  d5,d6

@@ -420,7 +420,7 @@ exo_play_stratosphere_transition:
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         cmp.w   #26,d7
-        bge.s   .dn_vox
+        bge.w   .dn_vox
 
         ; Faza 1 (0..25): Wejscie w stratosfere — gradient nieba + plazma ablacyjna na owiewce
         lea     chunky_buf,a0
@@ -453,10 +453,11 @@ exo_play_stratosphere_transition:
         add.w   #22,d1                  ; Y = 22..149
         mulu.w  #320,d1
         add.w   d0,d1
-        move.b  #188,(a0,d1.l)
-        move.b  #255,320(a0,d1.l)
-        move.b  #184,640(a0,d1.l)
-        move.b  #176,960(a0,d1.l)
+        move.w  #$bcbc,(a0,d1.l)
+        move.w  #$ffff,320(a0,d1.l)
+        move.w  #$ffff,640(a0,d1.l)
+        move.w  #$b8b8,960(a0,d1.l)
+        move.w  #$b0b0,1280(a0,d1.l)
         dbf     d6,.pl_s
         bra.s   .dn_hud
 
@@ -468,10 +469,16 @@ exo_play_stratosphere_transition:
         mulu.w  #3,d0
         add.w   #145,d0
         move.w  d0,cam_alt
+        move.w  d7,d1
+        sub.w   #26,d1
+        lsr.w   #1,d1
+        add.w   #96,d1
+        move.w  d1,cam_pitch
         addq.l  #1,cam_x
         jsr     render_voxel_3d
 
 .dn_hud:
+        jsr     exo_draw_hud_and_radar
         jsr     exo_draw_ship_and_hud
         clr.w   bbox_x1
         move.w  #319,bbox_x2
@@ -483,6 +490,7 @@ exo_play_stratosphere_transition:
         blt.w   .dn_lp
         clr.b   in_space_mode
         move.w  #145,cam_alt
+        move.w  #112,cam_pitch
         bra.w   .st_done
 
         ; --- WZLOT Z PLANETY NA ORBITE (56 klatek) ---
@@ -547,6 +555,7 @@ exo_play_stratosphere_transition:
         dbf     d6,.up_s
 
 .up_hud:
+        jsr     exo_draw_hud_and_radar
         jsr     exo_draw_ship_and_hud
         clr.w   bbox_x1
         move.w  #319,bbox_x2
