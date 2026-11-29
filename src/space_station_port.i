@@ -335,10 +335,15 @@ space_hyperspace_jump:
         jsr     c2p_160x128_to_aga
         dbf     d7,.hj_lp
 
-        addq.b  #1,current_system
-        cmp.b   #6,current_system
-        blt.s   .sys_ok
-        clr.b   current_system
+        move.b  nav_target_sys(pc),d0
+        cmp.b   current_system(pc),d0
+        bne.s   .set_ns
+        addq.b  #1,d0
+        cmp.b   #6,d0
+        blt.s   .set_ns
+        moveq   #0,d0
+.set_ns:move.b  d0,current_system
+        move.b  d0,nav_target_sys
 .sys_ok:bsr.w   space_apply_system_palette
         move.b  #1,in_space_mode
         move.l  #$00007800,cam_x

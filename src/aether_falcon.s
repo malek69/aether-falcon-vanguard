@@ -80,6 +80,9 @@ mainloop:
     cmp.b   #$36,kbd_held_raw
     bne.w   .no_md
     clr.b   kbd_held_raw
+    jsr     galaxy_open_map
+    bra.w   .no_md
+    nop
     addq.b  #1,aga_mood
     cmp.b   #3,aga_mood
     blt.s   .md_ok
@@ -174,6 +177,7 @@ scene_timeline_table: dc.l 0,0,0,0
     include "exo_world_objs.i"
     include "space_station_port.i"
     include "highpoly_meshes.i"
+    include "galaxy_map.i"
     include "campaign_engine.i"
     include "exo_menu.i"
     include "exo_save_load.i"

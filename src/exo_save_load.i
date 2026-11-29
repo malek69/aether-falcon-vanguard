@@ -181,6 +181,9 @@ exo_load_role_assets:
 
 ; Ustawia cine_line1..3_ptr na podstawie story_step_off i otwiera okno lacznosci
 exo_apply_story_step:
+        move.b  #1,cine_active
+        move.w  #1,cine_type_chars
+        rts
         lea     story_buf,a0
         move.w  story_step_off(pc),d1
         and.w   #$0070,d1
@@ -209,7 +212,7 @@ exo_advance_role_story:
         cmp.w   #112,story_step_off
         blt.s   .ad_go
         clr.w   story_step_off
-.ad_go: bsr.s   exo_apply_story_step
+.ad_go: bsr.w   exo_apply_story_step
         rts
 
 mod_role_path:   dc.b "data/mod_p1.mod",0
