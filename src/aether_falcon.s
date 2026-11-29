@@ -37,8 +37,6 @@ start:
     move.w  #135,cam_alt
     jsr     init_terrain_lut_68040
     jsr     thea1200_init_hw
-    jsr     af_play_vector_intro
-    jsr     exo_run_prologue
     jsr     exo_run_title_menu
     jsr     hud_fps_init
     clr.b   info_visible

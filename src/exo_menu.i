@@ -298,6 +298,7 @@ exo_run_title_menu:
         clr.w   mouse_dy
         clr.w   user_pitch
         jsr     exo_load_role_assets
+        jsr     camp_play_act_cutscene
         clr.b   fire_held
         clr.w   ship_bank
         move.b  #1,intro_turn_done
