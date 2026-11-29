@@ -90,21 +90,25 @@ render_voxel_3d:
         moveq   #0,d7
 .col_lp:move.w  #255,d6
         clr.w   vx_prev_h
-        moveq   #4,d5                   ; Start promienia blizej dziobu statku (d5=4)
+        moveq   #6,d5                   ; Start promienia (d5=6, stale 25 FPS z cieniowaniem Comanche)
         move.l  vx_rx(pc),d0
         asr.l   #8,d0
         asr.l   #4,d0
         move.l  d0,d3
-        muls.l  #4,d3
+        muls.l  #6,d3
         add.l   cam_x(pc),d3
-        move.l  d0,a0                   ; Krok bazowy = 1 jednostka (ultra-gladki teren blisko kamery)
+        move.l  d0,d1
+        add.l   d1,d1
+        move.l  d1,a0
         move.l  vx_ry(pc),d0
         asr.l   #8,d0
         asr.l   #4,d0
         move.l  d0,d4
-        muls.l  #4,d4
+        muls.l  #6,d4
         add.l   cam_y(pc),d4
-        move.l  d0,a1
+        move.l  d0,d1
+        add.l   d1,d1
+        move.l  d1,a1
 .ray_lp:move.l  d3,d0
         lsr.l   #8,d0
         and.w   #255,d0
@@ -182,18 +186,13 @@ render_voxel_3d:
         bgt.s   .dr_v
 .ray_nx:add.l   a0,d3
         add.l   a1,d4
-        addq.w  #1,d5
-        cmp.w   #36,d5
-        ble.s   .st_ok
-        add.l   a0,d3
-        add.l   a1,d4
-        addq.w  #1,d5
-        cmp.w   #84,d5
+        addq.w  #2,d5
+        cmp.w   #64,d5
         ble.s   .st_ok
         add.l   a0,d3
         add.l   a1,d4
         addq.w  #2,d5
-.st_ok: cmp.w   #156,d5
+.st_ok: cmp.w   #152,d5
         blt.w   .ray_lp
         move.w  d6,(a6)+
         addq.l  #1,a4

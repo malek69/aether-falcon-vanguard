@@ -105,7 +105,7 @@ space_draw_orbital_objects:
         move.w  #112,d1
         add.w   proj_rel_y(pc),d1
         move.b  #190,d6
-        jsr     vec3d_spawn_particles
+        ; czysty obraz bez rozsypanych czasteczek
 
         ; 2. Brama Skokowa 3D (X=185, Y=75)
 .chk_gate:
@@ -156,7 +156,7 @@ space_draw_orbital_objects:
         move.w  #114,d1
         add.w   proj_rel_y(pc),d1
         move.b  #159,d6
-        jsr     vec3d_spawn_particles
+        ; czysty obraz bez rozsypanych czasteczek
 
 .sp_keys:
         ; Pasek aktywnego zlecenia na HUD (Y=18, X=84)

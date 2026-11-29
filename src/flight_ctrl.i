@@ -19,7 +19,7 @@ flight_update_360:
 .mx_lo: cmp.w   #2,d0
         ble.s   .mx_ok
         moveq   #2,d0
-.mx_ok: sub.w   d0,user_yaw
+.mx_ok: add.w   d0,user_yaw
         move.w  #160,d1
         add.w   d0,d1
         add.w   d0,d1
