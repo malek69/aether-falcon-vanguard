@@ -368,6 +368,7 @@ wc_load_mission_disk:
         movem.l (sp)+,d0-d1/a0
         rts
 
+        even
 wc_rom_missions:
         dc.l wcm1_t, wcm1_d, wcm1_g
         dc.b 3, 0, 1, 0

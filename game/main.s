@@ -155,6 +155,7 @@ sin_tab:
     section fastram_data,data
     even
 aga_pal256:     incbin "../assets/pal256.bin"
+        even
 portraits_gfx:  incbin "../assets/portraits.bin"
 
     section fastram_bss,bss
