@@ -41,7 +41,7 @@ recruit_run_dialogue:
 
         ; ETAP 0: Rozmowa z Oficerem — wybor zawodu z dialogu
         lea     .t_q1(pc),a2
-        lea     chunky_buf+102*320+24,a3
+        lea     chunky_buf+48*320+76,a3
         move.b  #255,d6
         jsr     ui_draw_str
         lea     .t_q2(pc),a2

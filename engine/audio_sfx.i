@@ -39,7 +39,8 @@ in_title_menu: dc.b 0
 logbook_open:  dc.b 0
 ship_upg_lvl:  dc.b 0
         even
-scene_timeline_table: dc.l 0,0,0,0
+safe_nop_rts: rts
+scene_timeline_table: dc.l safe_nop_rts,safe_nop_rts,safe_nop_rts,safe_nop_rts
 
         section sfx_chip,data_c
         even
