@@ -419,16 +419,18 @@ wc_render_cockpit:
         asr.w   #4,d2
         add.w   #42,d2
         and.w   #$01fe,d2
-        move.b  #156,(a0,d2.w)
-        move.b  #255,1(a0,d2.w)
+        ext.l   d2
+        move.b  #156,(a0,d2.l)
+        move.b  #255,1(a0,d2.l)
         move.w  d4,d2
         sub.w   #278,d2
         muls.w  d0,d2
         asr.w   #4,d2
         add.w   #278,d2
         and.w   #$01fe,d2
-        move.b  #255,(a0,d2.w)
-        move.b  #156,1(a0,d2.w)
+        ext.l   d2
+        move.b  #255,(a0,d2.l)
+        move.b  #156,1(a0,d2.l)
         dbf     d3,.lzl
 
         move.b  vbl_tick+3(pc),d0
