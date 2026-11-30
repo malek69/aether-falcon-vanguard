@@ -345,34 +345,89 @@ wc_run_briefing_room:
         rts
 
 wc_load_mission_disk:
-        movem.l d0-d2/a0-a1,-(sp)
+        movem.l d0-d1/a0,-(sp)
+        moveq   #0,d0
         move.b  wc_mission_num(pc),d0
-        add.b   #"0",d0
-        move.b  d0,wc_mis_path+11
-        lea     wc_mis_path(pc),a0
-        lea     wc_mis_buf,a1
-        move.l  #1024,d0
-        jsr     disk_load_file
-        tst.l   d0
-        beq.s   .lme
-        lea     wc_mis_buf,a0
-        cmp.l   #"WCMN",(a0)
-        bne.s   .lme
-        move.l  4(a0),d0
-        add.l   #wc_mis_buf,d0
-        move.l  d0,wc_m_title_ptr
-        move.l  8(a0),d0
-        add.l   #wc_mis_buf,d0
-        move.l  d0,wc_m_desc_ptr
-        move.l  12(a0),d0
-        add.l   #wc_mis_buf,d0
-        move.l  d0,wc_m_goal_ptr
-        move.b  17(a0),wc_enemies_req
-        move.b  18(a0),wc_ally_type
-        move.b  19(a0),wc_obj_mode
-        move.w  20(a0),wc_reward_pts
-.lme:   movem.l (sp)+,d0-d2/a0-a1
+        subq.w  #1,d0
+        bge.s   .m0
+        moveq   #0,d0
+.m0:    cmp.w   #5,d0
+        ble.s   .m1
+        moveq   #5,d0
+.m1:    mulu.w  #18,d0
+        lea     wc_rom_missions(pc),a0
+        add.l   d0,a0
+        move.l  (a0)+,wc_m_title_ptr
+        move.l  (a0)+,wc_m_desc_ptr
+        move.l  (a0)+,wc_m_goal_ptr
+        move.b  (a0)+,wc_enemies_req
+        move.b  (a0)+,wc_ally_type
+        move.b  (a0)+,wc_obj_mode
+        addq.l  #1,a0
+        move.w  (a0)+,wc_reward_pts
+        movem.l (sp)+,d0-d1/a0
         rts
+
+wc_rom_missions:
+        dc.l wcm1_t, wcm1_d, wcm1_g
+        dc.b 3, 0, 1, 0
+        dc.w 250
+        dc.l wcm2_t, wcm2_d, wcm2_g
+        dc.b 4, 1, 1, 0
+        dc.w 400
+        dc.l wcm3_t, wcm3_d, wcm3_g
+        dc.b 3, 0, 2, 0
+        dc.w 550
+        dc.l wcm4_t, wcm4_d, wcm4_g
+        dc.b 5, 1, 1, 0
+        dc.w 750
+        dc.l wcm5_t, wcm5_d, wcm5_g
+        dc.b 4, 2, 1, 0
+        dc.w 1000
+        dc.l wcm6_t, wcm6_d, wcm6_g
+        dc.b 6, 2, 1, 0
+        dc.w 1500
+
+        IFD LANG_PL
+wcm1_t: dc.b "MISJA 1: PATROL PASA SOLIS",0
+wcm1_d: dc.b "ZWIADOWCY PIRATOW ATAKUJA STACJE.",0
+wcm1_g: dc.b "CEL: ZESTRZEL 3 WROGIE MYSLIWCE",0
+wcm2_t: dc.b "MISJA 2: ESKORTA KONWOJU CERES",0
+wcm2_d: dc.b "KONWOJ CERES WIEZIE OGNIWA AETHERU.",0
+wcm2_g: dc.b "CEL: ZNISZCZ 4 MYSLIWCE PIRATOW",0
+wcm3_t: dc.b "MISJA 3: BRAMA SKOKOWA KHARAK",0
+wcm3_d: dc.b "OCZYSC BRAME SKOKOWA I SKOCZ [G].",0
+wcm3_g: dc.b "CEL: ZESTRZEL 3 PIRATOW I SKOCZ [G]",0
+wcm4_t: dc.b "MISJA 4: ZASADZKA W VESPERS",0
+wcm4_d: dc.b "ESKADRA PIRATOW BLOKUJE SZLAK.",0
+wcm4_g: dc.b "CEL: ZNISZCZ 5 MYSLIWCOW KORSARZY",0
+wcm5_t: dc.b "MISJA 5: KRAZOWNIK BLOODCLAW",0
+wcm5_d: dc.b "KRAZOWNIK WROGA PRZELAMUJE LINIE.",0
+wcm5_g: dc.b "CEL: ZNISZCZ ESKORTE WROGA (4)",0
+wcm6_t: dc.b "MISJA 6: BITWA O TARTARUS",0
+wcm6_d: dc.b "FINALNA BITWA O SEKTOR SOLIS!",0
+wcm6_g: dc.b "CEL: ROZBIJ ARMADE WROGA (6 CELOW)",0
+        ELSE
+wcm1_t: dc.b "MISSION 1: SOLIS BELT PATROL",0
+wcm1_d: dc.b "CORSAIR SCOUTS ATTACKING STATION.",0
+wcm1_g: dc.b "GOAL: DESTROY 3 ENEMY INTERCEPTORS",0
+wcm2_t: dc.b "MISSION 2: CONVOY CERES ESCORT",0
+wcm2_d: dc.b "CONVOY CERES CARRIES AETHER CELLS.",0
+wcm2_g: dc.b "GOAL: DESTROY 4 RAIDING FIGHTERS",0
+wcm3_t: dc.b "MISSION 3: KHARAK JUMP GATE",0
+wcm3_d: dc.b "CLEAR JUMP GATE AND JUMP [G].",0
+wcm3_g: dc.b "GOAL: DESTROY 3 PIRATES & JUMP [G]",0
+wcm4_t: dc.b "MISSION 4: VESPERS AMBUSH",0
+wcm4_d: dc.b "HEAVY SQUADRON BLOCKS SUPPLY LINE.",0
+wcm4_g: dc.b "GOAL: DESTROY 5 CORSAIR FIGHTERS",0
+wcm5_t: dc.b "MISSION 5: CRUISER BLOODCLAW",0
+wcm5_d: dc.b "ENEMY CRUISER BREAKING PERIMETER.",0
+wcm5_g: dc.b "GOAL: DESTROY ENEMY ESCORT (4)",0
+wcm6_t: dc.b "MISSION 6: BATTLE OF TARTARUS",0
+wcm6_d: dc.b "FINAL BATTLE FOR SOLIS SECTOR!",0
+wcm6_g: dc.b "GOAL: CRUSH ENEMY ARMADA (6 TARGETS)",0
+        ENDC
+        even
 
 wc_save_disk:
         movem.l d0-d1/a0-a1,-(sp)
