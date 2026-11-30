@@ -185,17 +185,6 @@ wcb_s4b:   dc.b "SCRAMBLE PILOTS! [SPACE = NEXT]",0
 
 wc_run_briefing_room:
         movem.l d0-d7/a0-a6,-(sp)
-        move.w  #160,mouse_x
-        move.w  #116,mouse_y
-        move.w  $dff00a,mouse_prev_xy
-        clr.w   mouse_dx
-        clr.w   mouse_dy
-        move.w  #160,mouse_x
-        move.w  #116,mouse_y
-        move.w  $dff00a,mouse_prev_xy
-        clr.w   mouse_dx
-        clr.w   mouse_dy
-        bsr.w   wc_set_mission_rom
         move.b  #$ff,kbd_last_press
         move.b  #$ff,kbd_last_sdr
         clr.b   kbd_held_raw
@@ -212,46 +201,33 @@ wc_run_briefing_room:
 .bbg:   move.l  d1,(a0)+
         dbf     d0,.bbg
 
-        lea     portraits_gfx,a0
-        adda.w  #2304,a0
-        lea     chunky_buf+42*320+20,a1
-        moveq   #47,d1
-.bpy:   moveq   #47,d0
-.bpx:   move.b  (a0)+,(a1)+
-        dbf     d0,.bpx
-        adda.w  #320-48,a1
-        dbf     d1,.bpy
-
         lea     wcb_bhdr(pc),a2
-        lea     chunky_buf+26*320+20,a3
+        lea     chunky_buf+32*320+20,a3
         move.b  #92,d6
         jsr     ui_draw_str
 
         lea     wcb_bcmd1(pc),a2
-        lea     chunky_buf+44*320+76,a3
+        lea     chunky_buf+54*320+20,a3
         move.b  #94,d6
         jsr     ui_draw_str
+
         lea     wcb_bcmd2(pc),a2
-        lea     chunky_buf+58*320+76,a3
+        lea     chunky_buf+68*320+20,a3
         move.b  #255,d6
         jsr     ui_draw_str
-        lea     wcb_bcmd3(pc),a2
-        lea     chunky_buf+72*320+76,a3
-        move.b  #156,d6
-        jsr     ui_draw_str
 
-        move.l  wc_m_title_ptr(pc),a2
-        lea     chunky_buf+100*320+20,a3
+        lea     wcm1_t(pc),a2
+        lea     chunky_buf+96*320+20,a3
         move.b  #94,d6
         jsr     ui_draw_str
 
-        move.l  wc_m_desc_ptr(pc),a2
-        lea     chunky_buf+114*320+20,a3
+        lea     wcm1_d(pc),a2
+        lea     chunky_buf+110*320+20,a3
         move.b  #255,d6
         jsr     ui_draw_str
 
-        move.l  wc_m_goal_ptr(pc),a2
-        lea     chunky_buf+128*320+20,a3
+        lea     wcm1_g(pc),a2
+        lea     chunky_buf+124*320+20,a3
         move.b  #124,d6
         jsr     ui_draw_str
 
@@ -278,8 +254,6 @@ wc_run_briefing_room:
 
         moveq   #22,d7
         jsr     ui_draw_letterbox
-        move.b  #120,mouse_active
-        jsr     thea1200_draw_mouse_cursor
 
         clr.w   bbox_x1
         move.w  #319,bbox_x2
@@ -311,17 +285,6 @@ wc_run_briefing_room:
 .bms:   tst.b   mouse_lmb_click
         beq.w   .blp
         clr.b   mouse_lmb_click
-        move.w  mouse_y(pc),d1
-        cmp.w   #164,d1
-        bge.s   .bm2
-        move.b  #1,wc_ship_class
-        jsr     audio_sfx_ui
-        bra.w   .blp
-.bm2:   cmp.w   #184,d1
-        bge.s   .bstart
-        move.b  #2,wc_ship_class
-        jsr     audio_sfx_ui
-        bra.w   .blp
 
 .bstart:
         jsr     audio_sfx_thrust
@@ -332,109 +295,29 @@ wc_run_briefing_room:
         clr.b   mouse_lmb_click
         clr.b   mouse_lmb_prev
         clr.b   fire_held
-        move.w  #160,mouse_x
-        move.w  #116,mouse_y
-        move.w  $dff00a,mouse_prev_xy
-        clr.w   mouse_dx
-        clr.w   mouse_dy
         movem.l (sp)+,d0-d7/a0-a6
         rts
-
-wc_set_mission_rom:
-        moveq   #0,d0
-        move.b  wc_mission_num(pc),d0
-        subq.w  #1,d0
-        bge.s   .m0
-        moveq   #0,d0
-.m0:    cmp.w   #5,d0
-        ble.s   .m1
-        moveq   #5,d0
-.m1:    mulu.w  #18,d0
-        lea     wc_rom_missions(pc),a0
-        add.l   d0,a0
-        move.l  (a0)+,wc_m_title_ptr
-        move.l  (a0)+,wc_m_desc_ptr
-        move.l  (a0)+,wc_m_goal_ptr
-        move.b  (a0)+,wc_enemies_req
-        move.b  (a0)+,wc_ally_type
-        move.b  (a0)+,wc_obj_mode
-        addq.l  #1,a0
-        move.w  (a0)+,wc_reward_pts
-        rts
-
-        even
-wc_rom_missions:
-        dc.l wcm1_t, wcm1_d, wcm1_g
-        dc.b 3, 0, 1, 0
-        dc.w 250
-        dc.l wcm2_t, wcm2_d, wcm2_g
-        dc.b 4, 1, 1, 0
-        dc.w 400
-        dc.l wcm3_t, wcm3_d, wcm3_g
-        dc.b 3, 0, 2, 0
-        dc.w 550
-        dc.l wcm4_t, wcm4_d, wcm4_g
-        dc.b 5, 1, 1, 0
-        dc.w 750
-        dc.l wcm5_t, wcm5_d, wcm5_g
-        dc.b 4, 2, 1, 0
-        dc.w 1000
-        dc.l wcm6_t, wcm6_d, wcm6_g
-        dc.b 6, 2, 1, 0
-        dc.w 1500
 
         IFD LANG_PL
 wcb_bhdr:  dc.b "TCS AETHER // SALA ODPRAW VANGUARD",0
 wcb_bcmd1: dc.b "KMD. VANCE: ZOSTALISMY SAMI.",0
 wcb_bcmd2: dc.b "VANE ATAKUJE NASZ REAKTOR.",0
-wcb_bcmd3: dc.b "JASTRZAB: LECIMY Z TOBA!",0
 wcb_bopt1: dc.b "1. MYSLIWIEC VANGUARD (4 RAKIETY)",0
 wcb_bopt2: dc.b "2. CIEZKI BOMBER (PANCERZ+, 8 RAK.)",0
 wcb_bgo:   dc.b "[SPACJA / ENTER] START Z KATAPULTY",0
 wcm1_t: dc.b "MISJA 1: PATROL PASA SOLIS",0
 wcm1_d: dc.b "ZWIADOWCY PIRATOW ATAKUJA STACJE.",0
 wcm1_g: dc.b "CEL: ZESTRZEL 3 WROGIE MYSLIWCE",0
-wcm2_t: dc.b "MISJA 2: ESKORTA KONWOJU CERES",0
-wcm2_d: dc.b "KONWOJ CERES WIEZIE OGNIWA AETHERU.",0
-wcm2_g: dc.b "CEL: ZNISZCZ 4 MYSLIWCE PIRATOW",0
-wcm3_t: dc.b "MISJA 3: BRAMA SKOKOWA KHARAK",0
-wcm3_d: dc.b "OCZYSC BRAME SKOKOWA I SKOCZ [G].",0
-wcm3_g: dc.b "CEL: ZESTRZEL 3 PIRATOW I SKOCZ [G]",0
-wcm4_t: dc.b "MISJA 4: ZASADZKA W VESPERS",0
-wcm4_d: dc.b "ESKADRA PIRATOW BLOKUJE SZLAK.",0
-wcm4_g: dc.b "CEL: ZNISZCZ 5 MYSLIWCOW KORSARZY",0
-wcm5_t: dc.b "MISJA 5: KRAZOWNIK BLOODCLAW",0
-wcm5_d: dc.b "KRAZOWNIK WROGA PRZELAMUJE LINIE.",0
-wcm5_g: dc.b "CEL: ZNISZCZ ESKORTE WROGA (4)",0
-wcm6_t: dc.b "MISJA 6: BITWA O TARTARUS",0
-wcm6_d: dc.b "FINALNA BITWA O SEKTOR SOLIS!",0
-wcm6_g: dc.b "CEL: ROZBIJ ARMADE WROGA (6 CELOW)",0
         ELSE
 wcb_bhdr:  dc.b "TCS AETHER // VANGUARD BRIEFING",0
 wcb_bcmd1: dc.b "CDR. VANCE: WE ARE ALL ALONE NOW.",0
 wcb_bcmd2: dc.b "VANE IS STRIKING MAIN REACTOR.",0
-wcb_bcmd3: dc.b "HAWK: I HAVE YOUR WING, LEADER!",0
 wcb_bopt1: dc.b "1. VANGUARD FIGHTER (4 MISSILES)",0
 wcb_bopt2: dc.b "2. HEAVY BOMBER (ARMOR+, 8 MIS.)",0
 wcb_bgo:   dc.b "[SPACE / ENTER] LAUNCH FROM DECK",0
 wcm1_t: dc.b "MISSION 1: SOLIS BELT PATROL",0
 wcm1_d: dc.b "CORSAIR SCOUTS ATTACKING STATION.",0
 wcm1_g: dc.b "GOAL: DESTROY 3 ENEMY INTERCEPTORS",0
-wcm2_t: dc.b "MISSION 2: CONVOY CERES ESCORT",0
-wcm2_d: dc.b "CONVOY CERES CARRIES AETHER CELLS.",0
-wcm2_g: dc.b "GOAL: DESTROY 4 RAIDING FIGHTERS",0
-wcm3_t: dc.b "MISSION 3: KHARAK JUMP GATE",0
-wcm3_d: dc.b "CLEAR JUMP GATE AND JUMP [G].",0
-wcm3_g: dc.b "GOAL: DESTROY 3 PIRATES & JUMP [G]",0
-wcm4_t: dc.b "MISSION 4: VESPERS AMBUSH",0
-wcm4_d: dc.b "HEAVY SQUADRON BLOCKS SUPPLY LINE.",0
-wcm4_g: dc.b "GOAL: DESTROY 5 CORSAIR FIGHTERS",0
-wcm5_t: dc.b "MISSION 5: CRUISER BLOODCLAW",0
-wcm5_d: dc.b "ENEMY CRUISER BREAKING PERIMETER.",0
-wcm5_g: dc.b "GOAL: DESTROY ENEMY ESCORT (4)",0
-wcm6_t: dc.b "MISSION 6: BATTLE OF TARTARUS",0
-wcm6_d: dc.b "FINAL BATTLE FOR SOLIS SECTOR!",0
-wcm6_g: dc.b "GOAL: CRUSH ENEMY ARMADA (6 TARGETS)",0
         ENDC
         even
 wc_mission_num: dc.b 1
@@ -449,4 +332,4 @@ wc_score:       dc.l 0
 wc_m_title_ptr: dc.l wcm1_t
 wc_m_desc_ptr:  dc.l wcm1_d
 wc_m_goal_ptr:  dc.l wcm1_g
-wc_save_disk: rts
+wc_save_disk:   rts
