@@ -166,4 +166,5 @@ zbuf_3d:        ds.w 320*256
     section chip_mod,data_c
     even
 mod_data:       incbin "../assets/mod_intro.mod"
-                ds.b 16384
+        even
+mod_battle_data: incbin "../assets/mod_battle.mod"

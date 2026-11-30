@@ -410,8 +410,8 @@ wc_load_save_disk:
         IFD LANG_PL
 wcb_bhdr:  dc.b "TCS AETHER // SALA ODPRAW VANGUARD",0
 wcb_bcmd1: dc.b "KMD. VANCE: ZOSTALISMY SAMI.",0
-wcb_bcmd2: dc.b "VANE CHCE ZNISZCZYC NASZ REAKTOR.",0
-wcb_bcmd3: dc.b "JASTRZAB: LECIMY NA TWOIM SKRZYDLE!",0
+wcb_bcmd2: dc.b "VANE ATAKUJE NASZ REAKTOR.",0
+wcb_bcmd3: dc.b "JASTRZAB: LECIMY Z TOBA!",0
 wcb_bopt1: dc.b "1. MYSLIWIEC VANGUARD (4 RAKIETY)",0
 wcb_bopt2: dc.b "2. CIEZKI BOMBER (PANCERZ+, 8 RAK.)",0
 wcb_bgo:   dc.b "[SPACJA / ENTER] START Z KATAPULTY",0

@@ -48,16 +48,9 @@ wc_setup_mission_entities:
 
         move.b  #1,pt_paused
         move.w  #$000f,$dff096
-        lea     mod_battle_path(pc),a0
-        lea     mod_data,a1
-        move.l  #16000,d0
-        jsr     disk_load_file
-        tst.l   d0
-        beq.s   .m_ok
-        move.w  #$000f,$dff096
+        move.l  #mod_battle_data,pt_mod_ptr
         jsr     pt_init
-        clr.b   pt_paused
-.m_ok:  clr.b   pt_paused  movem.l (sp)+,d0-d3/a0
+        clr.b   pt_paused  movem.l (sp)+,d0-d3/a0
         rts
 
 wc_update_and_render_space:
