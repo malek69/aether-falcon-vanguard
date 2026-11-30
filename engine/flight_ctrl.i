@@ -28,17 +28,17 @@ flight_update_360:
 .chk_my:move.w  mouse_dy(pc),d0
         add.w   mouse_acc_y(pc),d0
         move.w  d0,d1
-        asr.w   #3,d0
-        and.w   #7,d1
+        asr.w   #2,d0
+        and.w   #3,d1
         move.w  d1,mouse_acc_y
         tst.w   d0
         beq.s   .ret_c
-        cmp.w   #-2,d0
+        cmp.w   #-4,d0
         bge.s   .my_lo
-        moveq   #-2,d0
-.my_lo: cmp.w   #2,d0
+        moveq   #-4,d0
+.my_lo: cmp.w   #4,d0
         ble.s   .my_ok
-        moveq   #2,d0
+        moveq   #4,d0
 .my_ok: sub.w   d0,user_pitch
         move.w  #116,d1
         add.w   d0,d1
@@ -48,12 +48,6 @@ flight_update_360:
 
 .ret_c: move.w  #160,mouse_x
         move.w  #116,mouse_y
-        tst.w   user_pitch
-        beq.s   .skip_m
-        blt.s   .pt_up
-        subq.w  #1,user_pitch
-        bra.s   .skip_m
-.pt_up: addq.w  #1,user_pitch
 
 .skip_m: clr.w  mouse_dx
         clr.w   mouse_dy
@@ -63,12 +57,12 @@ flight_update_360:
         move.w  d0,cam_yaw
 
         move.w  user_pitch(pc),d0
-        cmp.w   #-48,d0
+        cmp.w   #-72,d0
         bge.s   .pt1
-        move.w  #-48,d0
-.pt1:   cmp.w   #48,d0
+        move.w  #-72,d0
+.pt1:   cmp.w   #72,d0
         ble.s   .pt2
-        move.w  #48,d0
+        move.w  #72,d0
 .pt2:   move.w  d0,user_pitch
         move.w  #112,d1
         sub.w   d0,d1

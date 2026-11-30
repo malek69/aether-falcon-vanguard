@@ -173,7 +173,9 @@ render_voxel_3d:
         cmp.w   #128,d5
         blt.s   .zf_ok
         move.b  #156,d2
-.zf_ok: lea     vx_row_lut,a5
+.zf_ok: tst.w   d6
+        ble.w   .ray_nx
+        lea     vx_row_lut,a5
         move.w  d6,d0
         add.w   d0,d0
         add.w   d0,d0
