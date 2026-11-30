@@ -570,15 +570,27 @@ cockpit_render_hud:
 
 .draw_lasers:
         move.w  target_aim_x(pc),d4
-        move.w  target_aim_y(pc),d5
-        moveq   #15,d3
+        cmp.w   #40,d4
+        bge.s   .lx1
+        moveq   #40,d4
+.lx1:   cmp.w   #280,d4
+        ble.s   .lx2
+        move.w  #280,d4
+.lx2:   move.w  target_aim_y(pc),d5
+        cmp.w   #30,d5
+        bge.s   .ly1
+        moveq   #30,d5
+.ly1:   cmp.w   #175,d5
+        ble.s   .ly2
+        move.w  #175,d5
+.ly2:   moveq   #15,d3
 .lzl:   move.w  #16,d0
         sub.w   d3,d0
         move.w  d5,d2
-        sub.w   #200,d2
+        sub.w   #184,d2
         muls.w  d0,d2
         asr.w   #4,d2
-        add.w   #200,d2
+        add.w   #184,d2
         mulu.w  #320,d2
         lea     chunky_buf,a0
         add.l   d2,a0
