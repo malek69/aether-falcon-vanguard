@@ -1,5 +1,6 @@
 ; ============================================================================
-; GAME/MAIN.S — AETHER FALCON: VANGUARD v0.4.0.0 (Nowa gra od zera)
+; GAME/MAIN.S — AETHER FALCON: VANGUARD v0.4.0.0 (Wing Commander / FreeSpace)
+; Poligonowa grafika 3D AGA 60 FPS + Muzyka ProTracker + Misje z dysku
 ; ============================================================================
 BPL_SIZE equ 40*256
     machine 68040
@@ -14,60 +15,22 @@ start:
     lea     aga_pal256,a0
     jsr     load_aga_256_palette
 
-    ; Inicjalizacja tablicy cieniowania 3D (16 poziomow x 256 kolorow)
-    lea     shade_lut_v2,a0
-    moveq   #0,d0
-.sl_o:
-    moveq   #0,d2
-.sl_i:
-    move.w  d2,d3
-    and.w   #$e0,d3
-    move.w  d2,d4
-    and.w   #$1f,d4
-    moveq   #15,d1
-    sub.w   d0,d1
-    subq.w  #8,d1
-    add.w   d1,d4
-    bpl.s   .sl_p0
-    moveq   #2,d4
-.sl_p0: cmp.w   #31,d4
-    ble.s   .sl_p1
-    moveq   #31,d4
-.sl_p1: or.w    d3,d4
-    move.b  d4,(a0)+
-    addq.w  #1,d2
-    cmp.w   #256,d2
-    blt.s   .sl_i
-    addq.w  #1,d0
-    cmp.w   #16,d0
-    blt.s   .sl_o
-
-    move.w  #136,cam_alt
-    jsr     init_terrain_lut_68040
     jsr     thea1200_init_hw
     jsr     pt_init
-
-    ; 1. Pelne 4-aktowe intro wektorowe z tlem fabularnym z dysku + muzyka intro
-    lea     intro_cine_path(pc),a0
-    jsr     vcine_play_from_disk
-
-    ; 2. Interaktywna rozmowa rekrutacyjna w Porcie Solis -> wybor zawodu -> odprawa -> wylot z hangaru
-    jsr     recruit_run_dialogue
     jsr     hud_fps_init
     clr.b   info_visible
+
+    ; 1. Intro 3D eskadry VANGUARD przed krazownikiem TCS Aether
+    jsr     wc_play_intro_3d
+
+    ; 2. Sala Odpraw Eskadry (wczytuje misje z dysku, wybor mysliwca, start z katapulty)
+    jsr     wc_run_briefing_room
 
 mainloop:
     jsr     wait_vbl
     jsr     input_update_controls
     jsr     thea1200_read_peripherals
 
-    ; [F5] ($54) = Zapis kampanii na dysk
-    cmp.b   #$54,kbd_held_raw
-    bne.s   .no_sv
-    clr.b   kbd_held_raw
-    jsr     audio_sfx_ui
-    jsr     mission_save_game
-.no_sv:
     ; [M] ($37) = Wycisz / wlacz muzyke
     cmp.b   #$37,kbd_held_raw
     bne.s   .no_mu
@@ -80,35 +43,19 @@ mainloop:
 .mu_on:
     jsr     pt_init
 .no_mu:
-    ; [N] ($36) = Interaktywna Mapa Galaktyki
-    cmp.b   #$36,kbd_held_raw
-    bne.s   .no_gm
+    ; [F5] ($54) = Zapisz postep kampanii na dysk
+    cmp.b   #$54,kbd_held_raw
+    bne.s   .no_sv
     clr.b   kbd_held_raw
-    jsr     galaxy_open_map
-.no_gm:
+    jsr     audio_sfx_ui
+    jsr     wc_save_disk
+.no_sv:
     jsr     flight_update_360
-    tst.b   strato_req
-    beq.s   .no_st
-    clr.b   strato_req
-    eor.b   #1,in_space_mode
-    jsr     audio_sfx_thrust
-    tst.b   in_space_mode
-    bne.s   .to_orb
-    move.w  #175,cam_alt
-    bra.s   .no_st
-.to_orb:
-    move.l  #$00005800,cam_x
-    move.l  #$00008000,cam_y
-    move.b  #2,ship_throttle
-.no_st:
-    jsr     render_voxel_3d
-    jsr     world_update_and_render
-    tst.b   in_space_mode
-    beq.s   .no_pt
-    jsr     vec3d_update_particles
-.no_pt:
-    jsr     mission_tick_update
-    jsr     cockpit_render_hud
+    jsr     wc_update_and_render_space
+    jsr     wc_render_cockpit
+
+    moveq   #22,d7
+    jsr     ui_draw_letterbox
 
     clr.w   bbox_x1
     move.w  #319,bbox_x2
@@ -128,31 +75,15 @@ exit_program:
     moveq   #0,d0
     rts
 
-    IFD LANG_PL
-intro_cine_path: dc.b "assets/cine_intro_pl.bin",0
-    ELSE
-intro_cine_path: dc.b "assets/cine_intro_en.bin",0
-    ENDC
-    even
-
-    include "flight_ctrl.i"
-af_fill_lut_ptr: dc.l 0
-    include "vec3d_engine.i"
-    include "terrain_3d.i"
-    include "thea1200_hw.i"
-    include "disk_stream.i"
-    include "audio_sfx.i"
-    include "vector_cine.i"
-
+music_muted: dc.b 0,0
+in_space_mode: dc.b 1,0
 cam_x:      dc.l 0
 cam_y:      dc.l 0
 cam_alt:    dc.w 136
 cam_yaw:    dc.w 0
+cam_pitch:  dc.w 112
+copper_set_sky_theme: rts
 ship_bank:  dc.w 0
-vx_rx:      dc.l 0
-vx_ry:      dc.l 0
-vx_sx:      dc.l 0
-vx_sy:      dc.l 0
 disp_bpl1:  dc.l 0
 draw_bpl1:  dc.l 0
 disp_bpl2:  dc.l 0
@@ -178,21 +109,24 @@ cop_bpl6_ptr: dc.l 0
 cop_bpl7_ptr: dc.l 0
 cop_bpl8_ptr: dc.l 0
 copper_ptr:   dc.l 0
+player_shield: dc.w 100
+weapon_energy: dc.w 256
+strato_req:    dc.b 0,0
 
+    include "flight_ctrl.i"
+    include "thea1200_hw.i"
+    include "disk_stream.i"
+    include "audio_sfx.i"
+    include "poly3d_fast.i"
+    include "wc_models.i"
     include "gfx_engine.i"
     include "pt_player.i"
-    include "copper_sky.i"
-    include "engine3d_core.i"
-    include "aura3d_v2.i"
     include "c2p_chunky.i"
     include "game_input.i"
     include "hud_fps.i"
-    include "highpoly_meshes.i"
     include "ui_text.i"
-    include "galaxy_nav.i"
-    include "mission_director.i"
-    include "recruit_scene.i"
-    include "world_sim.i"
+    include "wc_briefing.i"
+    include "wc_space_sim.i"
 
     even
 sin_tab:
@@ -220,21 +154,14 @@ sin_tab:
     section fastram_data,data
     even
 aga_pal256:     incbin "../assets/pal256.bin"
-    even
-exo_voxel_data: incbin "../assets/planet_voxel.bin"
-exo_sky_360:    incbin "../assets/sky360.bin"
 portraits_gfx:  incbin "../assets/portraits.bin"
-    even
-exo_tex_solid:  incbin "../assets/textures.bin"
 
     section fastram_bss,bss
     even
 chunky_buf:     ds.b 320*256
-vx_ybuf:        ds.w 320
-edge_buf:       ds.b 256*8
+exo_voxel_data: ds.b 16
+zbuf_3d:        ds.w 320*256
 
     section chip_mod,data_c
     even
 mod_data:       incbin "../assets/mod_intro.mod"
-
-music_muted: dc.b 0,0

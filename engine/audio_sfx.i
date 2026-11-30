@@ -31,15 +31,15 @@ exo_play_sfx_ping:      bra.s audio_sfx_ui
 exo_play_sfx_beam:      bra.s audio_sfx_laser
 exo_play_sfx_dock:      bra.s audio_sfx_dock
 exo_draw_hud_and_radar: rts
-exo_draw_ship_and_hud:  jmp   cockpit_render_hud
+exo_draw_ship_and_hud:  jmp   wc_render_cockpit
+safe_nop_rts:           rts
 
         even
-cine_active:   dc.b 0
-in_title_menu: dc.b 0
-logbook_open:  dc.b 0
-ship_upg_lvl:  dc.b 0
+cine_active:          dc.b 0
+in_title_menu:        dc.b 0
+logbook_open:         dc.b 0
+ship_upg_lvl:         dc.b 0
         even
-safe_nop_rts: rts
 scene_timeline_table: dc.l safe_nop_rts,safe_nop_rts,safe_nop_rts,safe_nop_rts
 
         section sfx_chip,data_c
