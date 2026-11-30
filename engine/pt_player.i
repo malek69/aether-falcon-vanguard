@@ -2,7 +2,10 @@
 pt_init:
     movem.l d0-d4/a0-a6,-(sp)
     bset    #1,$bfe001
-    move.l  pt_mod_ptr(pc),a0
+    lea     mod_data,a0
+    tst.b   pt_use_battle
+    beq.s   *+8
+    lea     mod_battle_data,a0
     moveq   #0,d0
     move.b  950(a0),d0
     move.b  d0,pt_song_len
@@ -64,7 +67,10 @@ pt_music:
     blo.w   .pt_done
     clr.w   pt_tick_cnt
 
-    move.l  pt_mod_ptr(pc),a0
+    lea     mod_data,a0
+    tst.b   pt_use_battle
+    beq.s   *+8
+    lea     mod_battle_data,a0
     moveq   #0,d0
     move.w  pt_song_pos(pc),d0
     moveq   #0,d1
@@ -222,4 +228,4 @@ pt_p_ret: rts
 pt_paused: dc.b 0,0
 
         even
-pt_mod_ptr: dc.l mod_data
+pt_use_battle: dc.b 0,0

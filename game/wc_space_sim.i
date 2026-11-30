@@ -48,7 +48,7 @@ wc_setup_mission_entities:
 
         move.b  #1,pt_paused
         move.w  #$000f,$dff096
-        move.l  #mod_battle_data,pt_mod_ptr
+        move.b  #1,pt_use_battle
         jsr     pt_init
         clr.b   pt_paused
         movem.l (sp)+,d0-d3/a0
