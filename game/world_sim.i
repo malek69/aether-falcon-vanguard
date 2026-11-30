@@ -143,6 +143,7 @@ world_update_and_render:
         lea     station_mesh_v,a0
         lea     station_mesh_n,a2
         lea     station_mesh_t,a3
+        moveq   #7,d7
         jsr     vec3d_draw_mesh_3d
         movem.w (sp)+,d1/d5
 
@@ -193,6 +194,7 @@ world_update_and_render:
         lea     gate_mesh_v,a0
         lea     gate_mesh_n,a2
         lea     gate_mesh_t,a3
+        moveq   #7,d7
         jsr     vec3d_draw_mesh_3d
         movem.w (sp)+,d1/d5
 
