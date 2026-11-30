@@ -185,6 +185,16 @@ wcb_s4b:   dc.b "SCRAMBLE PILOTS! [SPACE = NEXT]",0
 
 wc_run_briefing_room:
         movem.l d0-d7/a0-a6,-(sp)
+        move.w  #160,mouse_x
+        move.w  #116,mouse_y
+        move.w  $dff00a,mouse_prev_xy
+        clr.w   mouse_dx
+        clr.w   mouse_dy
+        move.w  #160,mouse_x
+        move.w  #116,mouse_y
+        move.w  $dff00a,mouse_prev_xy
+        clr.w   mouse_dx
+        clr.w   mouse_dy
         bsr.w   wc_set_mission_rom
         move.b  #$ff,kbd_last_press
         move.b  #$ff,kbd_last_sdr

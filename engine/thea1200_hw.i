@@ -109,10 +109,10 @@ thea1200_draw_mouse_cursor:
         move.w  mouse_x(pc),d0
         move.w  mouse_y(pc),d1
         cmp.w   #308,d0
-        ble.s   .cx_ok
+        bls.s   .cx_ok
         move.w  #308,d0
 .cx_ok: cmp.w   #244,d1
-        ble.s   .cy_ok
+        bls.s   .cy_ok
         move.w  #244,d1
 .cy_ok: lea     chunky_buf,a0
         mulu.w  #320,d1
