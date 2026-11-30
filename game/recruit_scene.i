@@ -41,7 +41,7 @@ recruit_run_dialogue:
 
         ; ETAP 0: Rozmowa z Oficerem — wybor zawodu z dialogu
         lea     .t_q1(pc),a2
-        lea     chunky_buf+50*320+76,a3
+        lea     chunky_buf+102*320+24,a3
         move.b  #255,d6
         jsr     ui_draw_str
         lea     .t_q2(pc),a2
@@ -86,17 +86,17 @@ recruit_run_dialogue:
         beq.s   .b2
         cmp.b   #3,d0
         beq.s   .b3
-        lea     .b1_1(pc),a2; lea chunky_buf+50*320+76,a3; move.b #62,d6; jsr ui_draw_str
-        lea     .b1_2(pc),a2; lea chunky_buf+66*320+76,a3; move.b #255,d6; jsr ui_draw_str
-        lea     .b1_3(pc),a2; lea chunky_buf+108*320+24,a3; move.b #158,d6; jsr ui_draw_str
+        lea     .b1_1(pc),a2; lea chunky_buf+102*320+24,a3; move.b #62,d6; jsr ui_draw_str
+        lea     .b1_2(pc),a2; lea chunky_buf+116*320+24,a3; move.b #255,d6; jsr ui_draw_str
+        lea     .b1_3(pc),a2; lea chunky_buf+130*320+24,a3; move.b #158,d6; jsr ui_draw_str
         bra.s   .bgo
-.b2:    lea     .b2_1(pc),a2; lea chunky_buf+50*320+76,a3; move.b #188,d6; jsr ui_draw_str
-        lea     .b2_2(pc),a2; lea chunky_buf+66*320+76,a3; move.b #255,d6; jsr ui_draw_str
-        lea     .b2_3(pc),a2; lea chunky_buf+108*320+24,a3; move.b #158,d6; jsr ui_draw_str
+.b2:    lea     .b2_1(pc),a2; lea chunky_buf+102*320+24,a3; move.b #188,d6; jsr ui_draw_str
+        lea     .b2_2(pc),a2; lea chunky_buf+116*320+24,a3; move.b #255,d6; jsr ui_draw_str
+        lea     .b2_3(pc),a2; lea chunky_buf+130*320+24,a3; move.b #158,d6; jsr ui_draw_str
         bra.s   .bgo
-.b3:    lea     .b3_1(pc),a2; lea chunky_buf+50*320+76,a3; move.b #92,d6; jsr ui_draw_str
-        lea     .b3_2(pc),a2; lea chunky_buf+66*320+76,a3; move.b #255,d6; jsr ui_draw_str
-        lea     .b3_3(pc),a2; lea chunky_buf+108*320+24,a3; move.b #158,d6; jsr ui_draw_str
+.b3:    lea     .b3_1(pc),a2; lea chunky_buf+102*320+24,a3; move.b #92,d6; jsr ui_draw_str
+        lea     .b3_2(pc),a2; lea chunky_buf+116*320+24,a3; move.b #255,d6; jsr ui_draw_str
+        lea     .b3_3(pc),a2; lea chunky_buf+130*320+24,a3; move.b #158,d6; jsr ui_draw_str
 
 .bgo:   lea     .t_go(pc),a2
         lea     chunky_buf+154*320+24,a3
@@ -194,6 +194,9 @@ recruit_run_dialogue:
         move.w  $dff00a,mouse_prev_xy
         clr.w   mouse_dx
         clr.w   mouse_dy
+        move.b  #$ff,kbd_last_press
+        move.b  #$ff,kbd_last_sdr
+        clr.b   kbd_held_raw
         clr.b   fire_held
         clr.w   ship_bank
         movem.l (sp)+,d0-d7/a0-a6
@@ -218,7 +221,7 @@ recruit_run_dialogue:
 .b3_1:  dc.b "ODPRAWA ENGINEERA",0
 .b3_2:  dc.b "BAZA: KHARAK (0 CR)",0
 .b3_3:  dc.b "CEL: WYSTARTUJ [E] I AKTYWUJ 2 BAZY.",0
-.t_go:  dc.b "[ENTER / SPACJA] PODPISZ I WEJDZ DO HANGARU",0
+.t_go:  dc.b "[ENTER / SPACJA] PODPISZ KONTRAKT",0
 .t_bk:  dc.b "[BACKSPACE] ZMIEN DECYZJE W ROZMOWIE",0
         ELSE
 .t_hdr: dc.b "SOLIS ORBITAL PORT // RECRUITMENT OFFICE",0
@@ -237,7 +240,7 @@ recruit_run_dialogue:
 .b3_1:  dc.b "ENGINEER BRIEFING // KHARAK-IV",0
 .b3_2:  dc.b "COLONY REACTORS NEED FIELD ACTIVATION.",0
 .b3_3:  dc.b "GOAL: LAUNCH [E] AND POWER UP 2 BASES.",0
-.t_go:  dc.b "[ENTER / SPACE] SIGN CONTRACT & LAUNCH",0
+.t_go:  dc.b "[ENTER / SPACE] SIGN CONTRACT",0
 .t_bk:  dc.b "[BACKSPACE] CHANGE DIALOGUE CHOICE",0
         ENDC
         even

@@ -112,6 +112,8 @@ vcine_play_from_disk:
         lea     aga_pal256,a0
         jsr     load_aga_256_palette
         move.b  #$ff,kbd_last_press
+        move.b  #$ff,kbd_last_sdr
+        clr.b   kbd_held_raw
         clr.b   mouse_lmb_click
 
 .vc_exit:

@@ -54,6 +54,7 @@ start:
     ; 2. Interaktywna rozmowa rekrutacyjna w Porcie Solis -> wybor zawodu -> odprawa -> wylot z hangaru
     jsr     recruit_run_dialogue
     jsr     hud_fps_init
+    clr.b   info_visible
 
 mainloop:
     jsr     wait_vbl
@@ -86,6 +87,18 @@ mainloop:
     jsr     galaxy_open_map
 .no_gm:
     jsr     flight_update_360
+    tst.b   strato_req
+    beq.s   .no_st
+    clr.b   strato_req
+    eor.b   #1,in_space_mode
+    jsr     audio_sfx_thrust
+    tst.b   in_space_mode
+    bne.s   .to_orb
+    move.w  #175,cam_alt
+    bra.s   .no_st
+.to_orb:
+    move.b  #2,ship_throttle
+.no_st:
     jsr     render_voxel_3d
     jsr     world_update_and_render
     jsr     vec3d_update_particles
