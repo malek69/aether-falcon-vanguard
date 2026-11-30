@@ -112,6 +112,7 @@ galaxy_open_map:
         move.b  #62,d6
         jsr     ui_draw_str
 
+        move.b  #120,mouse_active
         jsr     thea1200_draw_mouse_cursor
         clr.w   bbox_x1
         move.w  #319,bbox_x2

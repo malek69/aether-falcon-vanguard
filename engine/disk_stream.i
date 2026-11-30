@@ -45,7 +45,7 @@ disk_load_file:
 
 .dl_sys:
         move.w  #$3fdf,$dff09a          ; Przywroc wylaczne przejecie sprzetu poza VERTB
-        move.w  #$8020,$dff09a
+        move.w  #$8028,$dff09a
         move.l  4.w,a6
         jsr     -132(a6)                ; Forbid()
         move.l  d4,d0
@@ -94,7 +94,7 @@ disk_save_file:
 
 .ds_sys:
         move.w  #$3fdf,$dff09a
-        move.w  #$8020,$dff09a
+        move.w  #$8028,$dff09a
         move.l  4.w,a6
         jsr     -132(a6)
         move.l  d4,d0

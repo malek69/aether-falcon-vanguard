@@ -109,6 +109,7 @@ recruit_run_dialogue:
 
 .drw:   moveq   #20,d7
         jsr     ui_draw_letterbox
+        move.b  #120,mouse_active
         jsr     thea1200_draw_mouse_cursor
         clr.w   bbox_x1
         move.w  #319,bbox_x2
@@ -202,8 +203,8 @@ recruit_run_dialogue:
 .stage: dc.b 0,0
         IFD LANG_PL
 .t_hdr: dc.b "PORT SOLIS // BIURO WERBUNKU",0
-.t_q1:  dc.b "OFICER: MASZ 0 CR I STARY STATEK.",0
-.t_q2:  dc.b "WYBIERZ SWOJA DROGE W SEKTORZE:",0
+.t_q1:  dc.b "OFICER: MASZ 0 CR NA START.",0
+.t_q2:  dc.b "WYBIERZ SWOJA DROGE:",0
 .t_o1:  dc.b "1. ZNAM SZLAKI PRZEMYTU (PIONEER)",0
 .t_o2:  dc.b "2. WALCZE W ESKADRZE (GUARDIAN)",0
 .t_o3:  dc.b "3. NAPRAWIAM REAKTORY (ENGINEER)",0
