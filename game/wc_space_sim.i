@@ -81,7 +81,6 @@ wc_update_and_render_space:
         move.b  #4,wc_ets_wep
         move.b  #1,wc_ets_shd
         move.b  #1,wc_ets_eng
-        jsr     audio_sfx_ui
         bra.s   .ets_dn
 .ets2:  cmp.b   #$02,d0
         bne.s   .ets3
@@ -89,7 +88,6 @@ wc_update_and_render_space:
         move.b  #1,wc_ets_wep
         move.b  #4,wc_ets_shd
         move.b  #1,wc_ets_eng
-        jsr     audio_sfx_ui
         bra.s   .ets_dn
 .ets3:  cmp.b   #$03,d0
         bne.s   .ets_dn
@@ -97,7 +95,6 @@ wc_update_and_render_space:
         move.b  #1,wc_ets_wep
         move.b  #1,wc_ets_shd
         move.b  #4,wc_ets_eng
-        jsr     audio_sfx_ui
 .ets_dn:
         ; Ladowanie broni i dopalacza zgodnie z ustawieniem ETS
         moveq   #0,d0
@@ -307,7 +304,6 @@ wc_update_and_render_space:
         add.l   #150,wc_score
         move.b  #1,wc_radio_msg_id
         move.w  #180,wc_radio_timer
-        jsr     audio_sfx_boom
         bra.w   .enx
 
 .chk_lz:tst.b   fire_held
@@ -323,7 +319,6 @@ wc_update_and_render_space:
         add.l   #100,wc_score
         move.b  #1,wc_radio_msg_id
         move.w  #180,wc_radio_timer
-        jsr     audio_sfx_boom
         bra.w   .enx
 .ehit:  jsr     audio_sfx_laser
 
@@ -370,7 +365,6 @@ wc_advance_next_mission:
         move.b  #1,wc_mission_num
 .m_ok:  move.b  #3,wc_radio_msg_id
         move.w  #200,wc_radio_timer
-        jsr     audio_sfx_dock
         jsr     wc_set_mission_rom
         jsr     wc_setup_mission_entities
         rts
@@ -405,6 +399,7 @@ wc_render_cockpit:
 .ly2:   moveq   #15,d3
 .lzl:   move.w  #16,d0
         sub.w   d3,d0
+        moveq   #0,d2
         move.w  d5,d2
         sub.w   #182,d2
         muls.w  d0,d2
@@ -413,6 +408,7 @@ wc_render_cockpit:
         mulu.w  #320,d2
         lea     chunky_buf,a0
         add.l   d2,a0
+        moveq   #0,d2
         move.w  d4,d2
         sub.w   #42,d2
         muls.w  d0,d2
@@ -422,6 +418,7 @@ wc_render_cockpit:
         ext.l   d2
         move.b  #156,(a0,d2.l)
         move.b  #255,1(a0,d2.l)
+        moveq   #0,d2
         move.w  d4,d2
         sub.w   #278,d2
         muls.w  d0,d2
@@ -436,7 +433,6 @@ wc_render_cockpit:
         move.b  vbl_tick+3(pc),d0
         and.b   #3,d0
         bne.s   .no_lz
-        jsr     audio_sfx_laser
 
 .no_lz: ; 2. Wsporniki szyby kabiny mysliwca (FPP)
         lea     chunky_buf+24*320,a0

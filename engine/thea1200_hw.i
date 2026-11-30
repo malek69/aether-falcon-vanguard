@@ -1,6 +1,5 @@
         section code,code
 thea1200_init_hw:
-        move.w  #$c000,$dff034
         move.w  #160,mouse_x
         move.w  #128,mouse_y
         move.w  $dff00a,mouse_prev_xy
