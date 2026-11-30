@@ -1,5 +1,5 @@
 ; ============================================================================
-; GAME/WC_SPACE_SIM.I — FreeSpace 2 Combat Engine, HUD, Lead Indicator & Radio
+; GAME/WC_SPACE_SIM.I — FreeSpace 2 Combat Engine: ETS, 4-Quad Shields, Beams, Radio
 ; ============================================================================
         section code,code
 
@@ -12,16 +12,19 @@ wc_setup_mission_entities:
         move.w  #100,player_shield
         move.w  #100,wc_weap_energy
         move.w  #100,wc_afterburner
+        move.b  #2,wc_ets_wep
+        move.b  #2,wc_ets_shd
+        move.b  #2,wc_ets_eng
         move.b  #6,wc_missiles_left
         move.b  #2,ship_throttle
-        move.w  #180,wc_radio_timer
+        move.w  #220,wc_radio_timer
+        clr.b   wc_radio_msg_id
 
         cmp.b   #2,wc_ship_class
         bne.s   .cl1
         move.w  #150,player_shield
         move.b  #10,wc_missiles_left
-.cl1:   ; Kazdy wrog: [wx.w, wy.w, wz.w, vx.w, vy.w, vz.w, hp.b, alive.b] = 14 bajtow -> wyrównane do 16 B!
-        lea     wc_enemies,a0
+.cl1:   lea     wc_enemies,a0
         moveq   #0,d0
         move.b  wc_enemies_req(pc),d0
         moveq   #5,d7
@@ -38,15 +41,15 @@ wc_setup_mission_entities:
         sub.w   #18,d2
         move.w  d2,(a0)+                ; wy
         move.w  d1,d2
-        mulu.w  #26,d2
-        add.w   #95,d2
+        mulu.w  #24,d2
+        add.w   #90,d2
         move.w  d2,(a0)+                ; wz
         move.w  #1,(a0)+                ; vx
         move.w  #0,(a0)+                ; vy
         move.w  #-1,(a0)+               ; vz
         move.b  #4,(a0)+                ; hp
         move.b  #1,(a0)+                ; alive
-        clr.w   (a0)+                   ; pad -> 16 bajtow na wpis!
+        clr.w   (a0)+                   ; pad (16 B)
         bra.s   .enx
 .edead: clr.l   (a0)+
         clr.l   (a0)+
@@ -74,10 +77,39 @@ wc_update_and_render_space:
         move.w  #100,wc_off_y
         clr.b   wc_has_offscreen
 
-        ; Regeneracja energii broni i dopalacza (FreeSpace 2 ETS)
+        ; --- FreeSpace 2 ETS (Energy Transfer System: [1]=Bron, [2]=Tarcze, [3]=Silniki) ---
+        move.b  kbd_last_press(pc),d0
+        cmp.b   #$01,d0
+        bne.s   .ets2
+        move.b  #$ff,kbd_last_press
+        move.b  #4,wc_ets_wep
+        move.b  #1,wc_ets_shd
+        move.b  #1,wc_ets_eng
+        jsr     audio_sfx_ui
+        bra.s   .ets_dn
+.ets2:  cmp.b   #$02,d0
+        bne.s   .ets3
+        move.b  #$ff,kbd_last_press
+        move.b  #1,wc_ets_wep
+        move.b  #4,wc_ets_shd
+        move.b  #1,wc_ets_eng
+        jsr     audio_sfx_ui
+        bra.s   .ets_dn
+.ets3:  cmp.b   #$03,d0
+        bne.s   .ets_dn
+        move.b  #$ff,kbd_last_press
+        move.b  #1,wc_ets_wep
+        move.b  #1,wc_ets_shd
+        move.b  #4,wc_ets_eng
+        jsr     audio_sfx_ui
+.ets_dn:
+        ; Ladowanie broni i dopalacza zgodnie z ustawieniem ETS
+        moveq   #0,d0
+        move.b  wc_ets_wep(pc),d0
+        add.w   d0,wc_weap_energy
         cmp.w   #100,wc_weap_energy
-        bge.s   .we_ok
-        addq.w  #1,wc_weap_energy
+        ble.s   .we_ok
+        move.w  #100,wc_weap_energy
 .we_ok: tst.b   boost_held
         beq.s   .ab_reg
         tst.w   wc_afterburner
@@ -86,18 +118,21 @@ wc_update_and_render_space:
         bra.s   .ab_ok
 .ab_no: clr.b   boost_held
         bra.s   .ab_ok
-.ab_reg:cmp.w   #100,wc_afterburner
-        bge.s   .ab_ok
-        addq.w  #1,wc_afterburner
+.ab_reg:moveq   #0,d0
+        move.b  wc_ets_eng(pc),d0
+        add.w   d0,wc_afterburner
+        cmp.w   #100,wc_afterburner
+        ble.s   .ab_ok
+        move.w  #100,wc_afterburner
 .ab_ok:
 
-        ; 1. Glebia kosmosu (0)
+        ; 1. Czarna glebia kosmosu (0)
         lea     chunky_buf,a0
         move.w  #(320*256/4)-1,d0
 .clr:   clr.l   (a0)+
         dbf     d0,.clr
 
-        ; 2. 96 gwiazd 3D parallax (pelny obrot 360 st. z user_yaw i user_pitch)
+        ; 2. 96 gwiazd 3D parallax (pelny obrot 360 st.)
         lea     chunky_buf+24*320,a0
         move.w  user_yaw(pc),d4
         asl.w   #2,d4
@@ -120,24 +155,36 @@ wc_update_and_render_space:
         move.b  #250,(a0,d1.l)
         dbf     d7,.stlp
 
-        ; 3. Krazownik macierzysty TCS AETHER + promien energetyczny Beam Cannon!
+        ; 3. Krazownik macierzysty TCS AETHER + promien jonowy Beam Cannon!
         lea     mesh_cruiser_v,a0
         lea     mesh_cruiser_f,a1
         move.w  vbl_tick+2(pc),d0
         asr.w   #3,d0
         moveq   #12,d1
         move.w  #-75,d4
-        move.w  user_yaw(pc),d0
-        ext.w   d0
-        add.w   d0,d4
+        move.w  user_yaw(pc),d2
+        ext.w   d2
+        add.w   d2,d4
         move.w  user_pitch(pc),d5
         add.w   #18,d5
         move.w  #145,d6
-        move.w  vbl_tick+2(pc),d0
-        asr.w   #3,d0
         jsr     poly3d_render_mesh
 
-        ; 4. Brama Podprzestrzenna (aktywna pod [G] po oczyszczeniu sektora)
+        ; Okretowy promien jonowy Beam Cannon (co 128 klatek przez 24 klatki)
+        move.w  vbl_tick+2(pc),d0
+        and.w   #127,d0
+        cmp.w   #24,d0
+        bge.s   .chk_gate
+        lea     chunky_buf+88*320+40,a0
+        move.w  #179,d6
+.bm_lp: move.b  #156,(a0)
+        move.b  #255,320(a0)
+        move.b  #156,640(a0)
+        addq.l  #1,a0
+        dbf     d6,.bm_lp
+
+.chk_gate:
+        ; 4. Brama Podprzestrzenna [G]
         tst.b   wc_gate_ready
         beq.s   .enemies_loop
         lea     mesh_gate_v,a0
@@ -152,14 +199,14 @@ wc_update_and_render_space:
         move.w  #105,d6
         jsr     poly3d_render_mesh
 
-        cmp.b   #$22,kbd_held_raw       ; [G] Skok podprzestrzenny!
+        cmp.b   #$22,kbd_held_raw
         bne.s   .enemies_loop
         clr.b   kbd_held_raw
         bsr.w   wc_advance_next_mission
         bra.w   .done
 
 .enemies_loop:
-        ; 5. Eskadra wrogich mysliwcow 3D (16 bajtow na wpis) + Lead Indicator + Rakiety [R]
+        ; 5. Eskadra wrogich mysliwcow 3D + Lead Indicator + Rakiety [R]
         lea     wc_enemies,a4
         moveq   #5,d7
         moveq   #0,d3
@@ -167,7 +214,6 @@ wc_update_and_render_space:
         beq.w   .enx
         addq.w  #1,d3
 
-        ; Dynamika lotu wroga w 3D (wiraże + natarcie)
         move.w  vbl_tick+2(pc),d0
         lsr.w   #1,d0
         add.w   d7,d0
@@ -176,7 +222,7 @@ wc_update_and_render_space:
         lea     sin_tab,a0
         move.w  (a0,d0.w),d1
         asr.w   #6,d1
-        move.w  d1,6(a4)                ; vx (predkosc boczna do Lead Indicatora!)
+        move.w  d1,6(a4)
         add.w   d1,(a4)
 
         moveq   #0,d1
@@ -184,12 +230,11 @@ wc_update_and_render_space:
         tst.b   boost_held
         beq.s   .sp0
         addq.w  #3,d1
-.sp0:   sub.w   d1,4(a4)                ; wz -= predkosc
+.sp0:   sub.w   d1,4(a4)
         cmp.w   #52,4(a4)
         bge.s   .zw_ok
         move.w  #165,4(a4)
 .zw_ok:
-        ; Wzgledna pozycja w przestrzeni gracza (pelny obrot 360 st.)
         move.w  (a4),d4
         move.w  user_yaw(pc),d0
         ext.w   d0
@@ -201,20 +246,31 @@ wc_update_and_render_space:
 
         move.w  4(a4),d6
 
-        ; Rzut srodka celu na ekran
+        ; Bezpieczny 32-bitowy rzut srodka celu (zero przepelnien MC68040!)
         move.w  d4,d0
         ext.l   d0
         asl.l   #8,d0
-        divs.w  d6,d0
-        add.w   #160,d0                 ; sx
-
+        divs.l  d6,d0
+        add.l   #160,d0
+        cmp.l   #-400,d0
+        bge.s   .sx1
+        move.l  #-400,d0
+.sx1:   cmp.l   #720,d0
+        ble.s   .sx2
+        move.l  #720,d0
+.sx2:
         move.w  d5,d1
         ext.l   d1
         asl.l   #8,d1
-        divs.w  d6,d1
-        add.w   #100,d1                 ; sy
-
-        ; Jesli wrog poza kadrem -> zapisz wspolrzedne strzalki kierunkowej FreeSpace 2!
+        divs.l  d6,d1
+        add.l   #100,d1
+        cmp.l   #-400,d1
+        bge.s   .sy1
+        move.l  #-400,d1
+.sy1:   cmp.l   #720,d1
+        ble.s   .sy2
+        move.l  #720,d1
+.sy2:
         cmp.w   #24,d0
         blt.s   .off_scr
         cmp.w   #296,d0
@@ -232,7 +288,6 @@ wc_update_and_render_space:
         bra.w   .draw_e
 
 .in_scr:
-        ; Namierzony wrog w polu widzenia + obliczenie Lead Indicatora (vyprzedzenia)!
         move.b  #1,wc_target_locked
         move.w  d0,wc_aim_x
         move.w  d1,wc_aim_y
@@ -254,7 +309,8 @@ wc_update_and_render_space:
         addq.b  #1,wc_mission_kills
         addq.w  #1,wc_kills_total
         add.l   #150,wc_score
-        move.w  #150,wc_radio_timer
+        move.b  #1,wc_radio_msg_id
+        move.w  #180,wc_radio_timer
         jsr     audio_sfx_boom
         bra.w   .enx
 
@@ -269,7 +325,8 @@ wc_update_and_render_space:
         addq.b  #1,wc_mission_kills
         addq.w  #1,wc_kills_total
         add.l   #100,wc_score
-        move.w  #150,wc_radio_timer
+        move.b  #1,wc_radio_msg_id
+        move.w  #180,wc_radio_timer
         jsr     audio_sfx_boom
         bra.w   .enx
 .ehit:  jsr     audio_sfx_laser
@@ -292,13 +349,18 @@ wc_update_and_render_space:
         cmp.b   #2,wc_obj_mode
         bne.s   .win_now
         move.b  #1,wc_gate_ready
+        move.b  #2,wc_radio_msg_id
+        move.w  #200,wc_radio_timer
         bra.s   .cd_ok
 .win_now:
         bsr.w   wc_advance_next_mission
 
 .cd_ok: tst.b   wc_hit_cd
-        beq.s   .done
+        beq.s   .cd2
         subq.b  #1,wc_hit_cd
+.cd2:   tst.w   wc_radio_timer
+        beq.s   .done
+        subq.w  #1,wc_radio_timer
 .done:  movem.l (sp)+,d0-d7/a0-a6
         rts
 
@@ -310,14 +372,15 @@ wc_advance_next_mission:
         cmp.b   #6,wc_mission_num
         ble.s   .m_ok
         move.b  #1,wc_mission_num
-.m_ok:  move.w  #180,wc_radio_timer
+.m_ok:  move.b  #3,wc_radio_msg_id
+        move.w  #200,wc_radio_timer
         jsr     audio_sfx_dock
         jsr     wc_set_mission_rom
         jsr     wc_setup_mission_entities
         rts
 
 ; ============================================================================
-; KOKPIT BOJOWY FREESPACE 2 (Lead Indicator, Strzalka Celu, ETS, Radio)
+; KOKPIT BOJOWY FREESPACE 2 (ETS Bars, 4-Quad Shields, Lead Indicator, Radio)
 ; ============================================================================
 wc_render_cockpit:
         movem.l d0-d7/a0-a5,-(sp)
@@ -392,19 +455,16 @@ wc_render_cockpit:
         adda.w  #320,a0
         dbf     d7,.cb_lp
 
-        ; 3. Celownik FreeSpace 2 + Ramka celu + Lead Indicator + Strzalka poza kadrem!
+        ; 3. Celownik FreeSpace 2 + 4 kwadranty oslon wokol celownika!
         lea     chunky_buf+100*320+160,a0
         move.b  #156,d3
-        tst.b   wc_target_locked
-        beq.s   .ch0
-        move.b  #124,d3
-.ch0:   move.b  d3,-8(a0); move.b d3,-7(a0); move.b d3,7(a0); move.b d3,8(a0)
-        move.b  d3,-7*320(a0); move.b d3,-6*320(a0); move.b d3,6*320(a0); move.b d3,7*320(a0)
+        move.b  d3,-12(a0); move.b d3,-11(a0); move.b d3,11(a0); move.b d3,12(a0)
+        move.b  d3,-11*320(a0); move.b d3,-10*320(a0); move.b d3,10*320(a0); move.b d3,11*320(a0)
+        move.b  #94,-6(a0); move.b #94,6(a0); move.b #94,-6*320(a0); move.b #94,6*320(a0)
 
         tst.b   wc_target_locked
         beq.s   .chk_off
 
-        ; Ramka na celu (czerwona)
         move.w  wc_aim_x(pc),d1
         move.w  wc_aim_y(pc),d0
         subq.w  #8,d0
@@ -416,7 +476,6 @@ wc_render_cockpit:
         move.b  #124,-9(a0); move.b #124,-8(a0); move.b #124,8(a0); move.b #124,9(a0)
         move.b  #124,16*320-9(a0); move.b #124,16*320-8(a0); move.b #124,16*320+8(a0); move.b #124,16*320+9(a0)
 
-        ; Lead Indicator (zolty punkt wyprzedzenia strzalu FreeSpace 2!)
         move.w  wc_lead_x(pc),d1
         cmp.w   #20,d1
         blt.s   .chk_off
@@ -431,7 +490,6 @@ wc_render_cockpit:
         move.b  #94,-2(a0); move.b #94,2(a0); move.b #94,-2*320(a0); move.b #94,2*320(a0)
 
 .chk_off:
-        ; Strzalka kierunkowa wroga poza kadrem (FreeSpace 2 Off-screen Indicator)
         tst.b   wc_has_offscreen
         beq.s   .pulpit
         move.w  wc_off_x(pc),d1
@@ -506,14 +564,28 @@ wc_render_cockpit:
 .rd_nx: adda.w  #16,a4
         dbf     d7,.rd_lp
 
-        ; Telemetria ETS (Bron/Dopalacz/Rakiety/Wynik)
-        lea     wcs_shd(pc),a2
-        lea     chunky_buf+190*320+12,a3
+        ; Lewy blok: ETS [1]WEP / [2]SHD / [3]ENG + Rakiety [R]
+        lea     wcs_ets(pc),a2
+        lea     chunky_buf+190*320+10,a3
         move.b  #156,d6
         jsr     ui_draw_str
+        moveq   #0,d0
+        move.b  wc_ets_wep(pc),d0
+        add.b   #"0",d0
+        jsr     ui_draw_char
+        move.b  #"/",d0
+        jsr     ui_draw_char
+        move.b  wc_ets_shd(pc),d0
+        add.b   #"0",d0
+        jsr     ui_draw_char
+        move.b  #"/",d0
+        jsr     ui_draw_char
+        move.b  wc_ets_eng(pc),d0
+        add.b   #"0",d0
+        jsr     ui_draw_char
 
         lea     wcs_mis(pc),a2
-        lea     chunky_buf+204*320+12,a3
+        lea     chunky_buf+204*320+10,a3
         move.b  #124,d6
         jsr     ui_draw_str
         moveq   #0,d0
@@ -525,7 +597,7 @@ wc_render_cockpit:
         jsr     ui_draw_char
 
         lea     wcs_thr(pc),a2
-        lea     chunky_buf+218*320+12,a3
+        lea     chunky_buf+218*320+10,a3
         move.b  #92,d6
         jsr     ui_draw_str
         moveq   #0,d0
@@ -533,6 +605,7 @@ wc_render_cockpit:
         add.b   #"0",d0
         jsr     ui_draw_char
 
+        ; Prawy blok: Wynik, Cele, [G]/[J]
         lea     wcs_pts(pc),a2
         lea     chunky_buf+190*320+214,a3
         move.b  #94,d6
@@ -562,8 +635,35 @@ wc_render_cockpit:
         move.b  #156,d6
         jsr     ui_draw_str
 
-        ; Komunikator taktyczny misji [J] u gory ekranu
-        cmp.b   #$26,kbd_held_raw
+        ; Komunikat radiowy FreeSpace 2 z portretem pilota u gory ekranu!
+        tst.w   wc_radio_timer
+        beq.s   .chk_j
+        lea     portraits_gfx,a0
+        lea     chunky_buf+28*320+10,a1
+        moveq   #23,d1
+.rpy:   moveq   #23,d0
+.rpx:   move.b  (a0),(a1)+
+        addq.l  #2,a0
+        dbf     d0,.rpx
+        adda.w  #48,a0
+        adda.w  #320-24,a1
+        dbf     d1,.rpy
+
+        lea     wcs_rad0(pc),a2
+        cmp.b   #1,wc_radio_msg_id
+        bne.s   .rm2
+        lea     wcs_rad1(pc),a2
+.rm2:   cmp.b   #2,wc_radio_msg_id
+        bne.s   .rm3
+        lea     wcs_rad2(pc),a2
+.rm3:   cmp.b   #3,wc_radio_msg_id
+        bne.s   .rmp
+        lea     wcs_rad3(pc),a2
+.rmp:   lea     chunky_buf+32*320+40,a3
+        move.b  #156,d6
+        jsr     ui_draw_str
+
+.chk_j: cmp.b   #$26,kbd_held_raw
         bne.s   .br_ok
         clr.b   kbd_held_raw
         eor.b   #1,wc_brief_open
@@ -572,11 +672,11 @@ wc_render_cockpit:
         move.l  wc_m_title_ptr(pc),d0
         beq.s   .end
         move.l  d0,a2
-        lea     chunky_buf+28*320+14,a3
+        lea     chunky_buf+58*320+12,a3
         move.b  #94,d6
         jsr     ui_draw_str
         move.l  wc_m_goal_ptr(pc),a2
-        lea     chunky_buf+40*320+14,a3
+        lea     chunky_buf+70*320+12,a3
         move.b  #255,d6
         jsr     ui_draw_str
 
@@ -649,51 +749,59 @@ wc_rom_tbl:
         dc.w 1500
 
         IFD LANG_PL
-wcs_shd: dc.b "TARCZA: 100%",0
-wcs_mis: dc.b "RAKIETY[R]:",0
-wcs_thr: dc.b "CIAG [E/Q]:",0
-wcs_pts: dc.b "PKT:",0
-wcs_kls: dc.b "CELE:",0
-wcs_gt:  dc.b "[G] SKOCZ!",0
-wcs_key: dc.b "[J] ODPRAWA",0
-wcm2_t: dc.b "MISJA 2: ESKORTA KONWOJU CERES",0
-wcm2_d: dc.b "KONWOJ CERES WIEZIE OGNIWA AETHERU.",0
-wcm2_g: dc.b "CEL: ZNISZCZ 4 MYSLIWCE PIRATOW",0
-wcm3_t: dc.b "MISJA 3: BRAMA SKOKOWA KHARAK",0
-wcm3_d: dc.b "OCZYSC BRAME SKOKOWA I SKOCZ [G].",0
-wcm3_g: dc.b "CEL: ZESTRZEL 3 PIRATOW I SKOCZ [G]",0
-wcm4_t: dc.b "MISJA 4: ZASADZKA W VESPERS",0
-wcm4_d: dc.b "ESKADRA PIRATOW BLOKUJE SZLAK.",0
-wcm4_g: dc.b "CEL: ZNISZCZ 5 MYSLIWCOW KORSARZY",0
-wcm5_t: dc.b "MISJA 5: KRAZOWNIK BLOODCLAW",0
-wcm5_d: dc.b "KRAZOWNIK WROGA PRZELAMUJE LINIE.",0
-wcm5_g: dc.b "CEL: ZNISZCZ ESKORTE WROGA (4)",0
-wcm6_t: dc.b "MISJA 6: BITWA O TARTARUS",0
-wcm6_d: dc.b "FINALNA BITWA O SEKTOR SOLIS!",0
-wcm6_g: dc.b "CEL: ROZBIJ ARMADE WROGA (6 CELOW)",0
+wcs_ets:  dc.b "ETS[1-3]:",0
+wcs_mis:  dc.b "RAKIETY[R]:",0
+wcs_thr:  dc.b "CIAG [E/Q]:",0
+wcs_pts:  dc.b "PKT:",0
+wcs_kls:  dc.b "CELE:",0
+wcs_gt:   dc.b "[G] SKOCZ!",0
+wcs_key:  dc.b "[J] ODPRAWA",0
+wcs_rad0: dc.b "VANCE: WROG NA RADARZE!",0
+wcs_rad1: dc.b "JASTRZAB: SWIETNY STRZAL!",0
+wcs_rad2: dc.b "MOSTEK: BRAMA OTWARTA [G]!",0
+wcs_rad3: dc.b "VANCE: SEKTOR CZYSTY!",0
+wcm2_t:   dc.b "MISJA 2: ESKORTA KONWOJU CERES",0
+wcm2_d:   dc.b "KONWOJ CERES WIEZIE OGNIWA AETHERU.",0
+wcm2_g:   dc.b "CEL: ZNISZCZ 4 MYSLIWCE PIRATOW",0
+wcm3_t:   dc.b "MISJA 3: BRAMA SKOKOWA KHARAK",0
+wcm3_d:   dc.b "OCZYSC BRAME SKOKOWA I SKOCZ [G].",0
+wcm3_g:   dc.b "CEL: ZESTRZEL 3 PIRATOW I SKOCZ [G]",0
+wcm4_t:   dc.b "MISJA 4: ZASADZKA W VESPERS",0
+wcm4_d:   dc.b "ESKADRA PIRATOW BLOKUJE SZLAK.",0
+wcm4_g:   dc.b "CEL: ZNISZCZ 5 MYSLIWCOW KORSARZY",0
+wcm5_t:   dc.b "MISJA 5: KRAZOWNIK BLOODCLAW",0
+wcm5_d:   dc.b "KRAZOWNIK WROGA PRZELAMUJE LINIE.",0
+wcm5_g:   dc.b "CEL: ZNISZCZ ESKORTE WROGA (4)",0
+wcm6_t:   dc.b "MISJA 6: BITWA O TARTARUS",0
+wcm6_d:   dc.b "FINALNA BITWA O SEKTOR SOLIS!",0
+wcm6_g:   dc.b "CEL: ROZBIJ ARMADE WROGA (6 CELOW)",0
         ELSE
-wcs_shd: dc.b "SHIELDS:100%",0
-wcs_mis: dc.b "MISSILES[R]:",0
-wcs_thr: dc.b "THRUST[E/Q]:",0
-wcs_pts: dc.b "PTS:",0
-wcs_kls: dc.b "KILLS:",0
-wcs_gt:  dc.b "[G] JUMP NOW!",0
-wcs_key: dc.b "[J] BRIEFING",0
-wcm2_t: dc.b "MISSION 2: CONVOY CERES ESCORT",0
-wcm2_d: dc.b "CONVOY CERES CARRIES AETHER CELLS.",0
-wcm2_g: dc.b "GOAL: DESTROY 4 RAIDING FIGHTERS",0
-wcm3_t: dc.b "MISSION 3: KHARAK JUMP GATE",0
-wcm3_d: dc.b "CLEAR JUMP GATE AND JUMP [G].",0
-wcm3_g: dc.b "GOAL: DESTROY 3 PIRATES & JUMP [G]",0
-wcm4_t: dc.b "MISSION 4: VESPERS AMBUSH",0
-wcm4_d: dc.b "HEAVY SQUADRON BLOCKS SUPPLY LINE.",0
-wcm4_g: dc.b "GOAL: DESTROY 5 CORSAIR FIGHTERS",0
-wcm5_t: dc.b "MISSION 5: CRUISER BLOODCLAW",0
-wcm5_d: dc.b "ENEMY CRUISER BREAKING PERIMETER.",0
-wcm5_g: dc.b "GOAL: DESTROY ENEMY ESCORT (4)",0
-wcm6_t: dc.b "MISSION 6: BATTLE OF TARTARUS",0
-wcm6_d: dc.b "FINAL BATTLE FOR SOLIS SECTOR!",0
-wcm6_g: dc.b "GOAL: CRUSH ENEMY ARMADA (6 TARGETS)",0
+wcs_ets:  dc.b "ETS[1-3]:",0
+wcs_mis:  dc.b "MISSILES[R]:",0
+wcs_thr:  dc.b "THRUST[E/Q]:",0
+wcs_pts:  dc.b "PTS:",0
+wcs_kls:  dc.b "KILLS:",0
+wcs_gt:   dc.b "[G] JUMP NOW!",0
+wcs_key:  dc.b "[J] BRIEFING",0
+wcs_rad0: dc.b "VANCE: BANDITS ON SCOPE!",0
+wcs_rad1: dc.b "HAWK: GOOD KILL, LEADER!",0
+wcs_rad2: dc.b "BRIDGE: JUMP GATE OPEN [G]!",0
+wcs_rad3: dc.b "VANCE: SECTOR SECURED!",0
+wcm2_t:   dc.b "MISSION 2: CONVOY CERES ESCORT",0
+wcm2_d:   dc.b "CONVOY CERES CARRIES AETHER CELLS.",0
+wcm2_g:   dc.b "GOAL: DESTROY 4 RAIDING FIGHTERS",0
+wcm3_t:   dc.b "MISSION 3: KHARAK JUMP GATE",0
+wcm3_d:   dc.b "CLEAR JUMP GATE AND JUMP [G].",0
+wcm3_g:   dc.b "GOAL: DESTROY 3 PIRATES & JUMP [G]",0
+wcm4_t:   dc.b "MISSION 4: VESPERS AMBUSH",0
+wcm4_d:   dc.b "HEAVY SQUADRON BLOCKS SUPPLY LINE.",0
+wcm4_g:   dc.b "GOAL: DESTROY 5 CORSAIR FIGHTERS",0
+wcm5_t:   dc.b "MISSION 5: CRUISER BLOODCLAW",0
+wcm5_d:   dc.b "ENEMY CRUISER BREAKING PERIMETER.",0
+wcm5_g:   dc.b "GOAL: DESTROY ENEMY ESCORT (4)",0
+wcm6_t:   dc.b "MISSION 6: BATTLE OF TARTARUS",0
+wcm6_d:   dc.b "FINAL BATTLE FOR SOLIS SECTOR!",0
+wcm6_g:   dc.b "GOAL: CRUSH ENEMY ARMADA (6 TARGETS)",0
         ENDC
         even
 wc_mission_kills: dc.b 0
@@ -702,6 +810,10 @@ wc_gate_ready:    dc.b 0
 wc_target_locked: dc.b 0
 wc_has_offscreen: dc.b 0
 wc_hit_cd:        dc.b 0
+wc_ets_wep:       dc.b 2
+wc_ets_shd:       dc.b 2
+wc_ets_eng:       dc.b 2
+wc_radio_msg_id:  dc.b 0
 wc_aim_x:         dc.w 160
 wc_aim_y:         dc.w 100
 wc_lead_x:        dc.w 160
@@ -710,5 +822,5 @@ wc_off_x:         dc.w 160
 wc_off_y:         dc.w 100
 wc_weap_energy:   dc.w 100
 wc_afterburner:   dc.w 100
-wc_radio_timer:   dc.w 180
+wc_radio_timer:   dc.w 220
 wc_enemies:       ds.w 48

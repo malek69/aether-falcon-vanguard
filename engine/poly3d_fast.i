@@ -82,13 +82,26 @@ poly3d_render_mesh:
         moveq   #28,d6
 .zok:   ext.l   d3
         asl.l   #8,d3
-        divs.w  d6,d3
-        add.w   #160,d3
-
+        divs.l  d6,d3
+        add.l   #160,d3
+        cmp.l   #-512,d3
+        bge.s   .xcl1
+        move.l  #-512,d3
+.xcl1:  cmp.l   #832,d3
+        ble.s   .xcl2
+        move.l  #832,d3
+.xcl2:
         ext.l   d5
         asl.l   #8,d5
-        divs.w  d6,d5
-        add.w   #104,d5
+        divs.l  d6,d5
+        add.l   #104,d5
+        cmp.l   #-512,d5
+        bge.s   .ycl1
+        move.l  #-512,d5
+.ycl1:  cmp.l   #832,d5
+        ble.s   .ycl2
+        move.l  #832,d5
+.ycl2:
 
         move.w  d3,(a3)+                ; sx
         move.w  d5,(a3)+                ; sy
