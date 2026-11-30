@@ -97,6 +97,8 @@ mainloop:
     move.w  #175,cam_alt
     bra.s   .no_st
 .to_orb:
+    move.l  #$00005800,cam_x
+    move.l  #$00008000,cam_y
     move.b  #2,ship_throttle
 .no_st:
     jsr     render_voxel_3d

@@ -85,6 +85,13 @@ world_update_and_render:
         bra.w   .done
 
 .space_mode:
+        ; Wyczysc 16-bitowy Z-Buffer (320x256) na wartosc dalekiego planu ($7FFF)
+        clr.b   cam_3d_active
+        lea     zbuf_3d,a0
+        move.w  #(320*256/2)-1,d0
+        move.l  #$7fff7fff,d1
+.zb_cl: move.l  d1,(a0)+
+        dbf     d0,.zb_cl
         ; === TRYB ORBITALNY: STACJA CORIOLIS, BRAMA SKOKOWA I ESKADRA ===
         ; 1. Stacja Orbitalna Coriolis (128, 128)
         move.w  #128,d0
