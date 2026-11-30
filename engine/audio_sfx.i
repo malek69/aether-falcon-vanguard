@@ -4,6 +4,7 @@
         section code,code
 
 audio_play_sfx:
+        rts
         movem.l d0-d1/a0-a1,-(sp)
         and.w   #7,d0
         lsl.w   #8,d0
