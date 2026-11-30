@@ -713,7 +713,7 @@ vec3d_draw_mesh_3d:
         lea     v2_proj_buf,a1
         lea     exo_tex_solid,a2
         lea     v2_env_buf,a3
-        jsr     draw_gouraud_env_mesh_v2
+        jsr     draw_mesh_v2
         movem.l (sp)+,d0-d7/a0-a1-a4
         rts
 

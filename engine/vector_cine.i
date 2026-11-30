@@ -64,13 +64,16 @@ vcine_play_from_disk:
         bsr.w   vc_extract_act_text
         move.l  (sp)+,d5
 
-        ; Wyczysc bufor 3D i 16-bitowy Z-Buffer ($7FFF)
+        ; Wyrenderuj zywy krajobraz planety 3D w tle kinowym!
         clr.b   cam_3d_active
-        lea     chunky_buf,a0
-        move.w  #(320*256/4)-1,d0
-        move.l  #$80808080,d1
-.bg_lp: move.l  d1,(a0)+
-        dbf     d0,.bg_lp
+        move.w  d5,cam_yaw
+        move.l  d5,d0
+        lsl.l   #7,d0
+        move.l  d0,cam_x
+        move.w  #175,cam_alt
+        move.w  #108,cam_pitch
+        clr.b   in_space_mode
+        jsr     render_voxel_3d
 
         lea     zbuf_3d,a0
         move.w  #(320*256/2)-1,d0
