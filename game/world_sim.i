@@ -134,7 +134,7 @@ world_update_and_render:
         add.w   d5,d5
         muls.w  d6,d5
         asr.l   #7,d5
-        sub.w   #140,d6
+        add.w   #40,d6
         move.w  vbl_tick+2(pc),d0
         asr.w   #4,d0
         and.w   #255,d0
@@ -187,7 +187,7 @@ world_update_and_render:
         add.w   d5,d5
         muls.w  d6,d5
         asr.l   #7,d5
-        sub.w   #135,d6
+        add.w   #45,d6
         move.w  #192,d0
         move.w  #192,d1
         moveq   #24,d2
@@ -290,7 +290,7 @@ world_update_and_render:
         subq.w  #4,d5
         muls.w  d6,d5
         asr.l   #7,d5
-        sub.w   #150,d6
+        add.w   #30,d6
         move.w  #128,d0
         sub.w   cam_yaw(pc),d0
         and.w   #255,d0

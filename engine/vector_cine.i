@@ -1,9 +1,9 @@
 ; ============================================================================
-; ENGINE/VECTOR_CINE.I — Strumieniowy odtwarzacz filmow wektorowych AFSC z dysku
+; ENGINE/VECTOR_CINE.I — Kinowy odtwarzacz scen fabularnych 3D + napisy z dysku
 ; ============================================================================
         section code,code
 
-; Wejscie: a0 = sciezka ASCIIZ do pliku AFSC na dysku (np. "assets/cine_intro_pl.bin")
+; Wejscie: a0 = sciezka ASCIIZ do pliku AFSC na dysku (czyta napisy i czas trwania aktow)
 vcine_play_from_disk:
         movem.l d0-d7/a0-a6,-(sp)
         lea     vcine_stream_buf,a1
@@ -17,21 +17,12 @@ vcine_play_from_disk:
         bne.w   .vc_exit
         move.w  (a4)+,d7                ; liczba aktow
         ble.w   .vc_exit
-
-        ; Zachowaj kolory 240..255 palety gry i zaladuj 16 kolorow kinowych sceny
-        lea     aga_pal256+240*4,a0
-        lea     vc_pal_backup,a1
-        moveq   #15,d0
-.bk_lp: move.l  (a0),(a1)+
-        move.l  (a4)+,(a0)+
-        dbf     d0,.bk_lp
-        lea     aga_pal256,a0
-        jsr     load_aga_256_palette
+        adda.w  #64,a4                  ; pomin 16 kolorow 2D — uzywamy pelnej 24-bit palety 3D AGA!
 
         move.l  a4,vc_acts_ptr
         move.w  d7,vc_acts_cnt
 
-        ; Oblicz sume klatek wszystkich aktow
+        ; Oblicz sume klatek
         move.l  a4,a0
         move.w  d7,d1
         subq.w  #1,d1
@@ -53,12 +44,12 @@ vcine_play_from_disk:
         dbf     d2,.sm_p
 .sm_nx: dbf     d1,.sm_lp
         tst.l   d3
-        ble.w   .vc_restore
+        ble.w   .vc_exit
         move.l  d3,vc_total_frames
 
         move.b  #$ff,kbd_last_press
         clr.b   mouse_lmb_click
-        moveq   #0,d5                   ; klatka 0..vc_total_frames-1
+        moveq   #0,d5
 
 .vc_lp: move.l  d5,-(sp)
         jsr     wait_vbl
@@ -66,12 +57,66 @@ vcine_play_from_disk:
         jsr     thea1200_read_peripherals
         move.l  (sp)+,d5
 
+        ; Wybierz aktualny tekst aktu z dysku
         move.l  vc_acts_ptr(pc),a4
         move.w  vc_acts_cnt(pc),d7
         move.l  d5,-(sp)
-        bsr.w   vc_render_act_frame
+        bsr.w   vc_extract_act_text
         move.l  (sp)+,d5
 
+        ; Wyczysc bufor 3D i 16-bitowy Z-Buffer ($7FFF)
+        clr.b   cam_3d_active
+        lea     chunky_buf,a0
+        move.w  #(320*256/4)-1,d0
+        move.l  #$80808080,d1
+.bg_lp: move.l  d1,(a0)+
+        dbf     d0,.bg_lp
+
+        lea     zbuf_3d,a0
+        move.w  #(320*256/2)-1,d0
+        move.l  #$7fff7fff,d1
+.zb_lp: move.l  d1,(a0)+
+        dbf     d0,.zb_lp
+
+        ; Rysuj pole gwiazd 3D w tle kinowym
+        lea     chunky_buf+26*320,a0
+        move.w  d5,d4
+        add.w   d4,d4
+        moveq   #63,d3
+.st_lp: move.w  d3,d0
+        mulu.w  #37,d0
+        add.w   d4,d0
+        and.w   #255,d0
+        add.w   #32,d0
+        move.w  d3,d1
+        mulu.w  #53,d1
+        and.w   #127,d1
+        addq.w  #8,d1
+        mulu.w  #320,d1
+        add.w   d0,d1
+        move.b  #255,(a0,d1.l)
+        dbf     d3,.st_lp
+
+        ; Renderuj prawdziwy 576-trojkatowy statek 3D (Gouraud + EnvMap + Z-Buffer) w locie nad planeta!
+        movem.l d5,-(sp)
+        move.w  d5,d0
+        and.w   #255,d0                 ; obrot Y
+        moveq   #18,d1                  ; pochylenie X
+        move.w  d5,d2
+        asr.w   #2,d2
+        and.w   #31,d2
+        sub.w   #16,d2                  ; przechyl Z
+        moveq   #0,d4                   ; X = srodek
+        moveq   #-6,d5                  ; Y
+        move.w  #115,d6                 ; Z = bliski kadr kinowy
+        lea     exo_drone_mesh_v,a0
+        lea     exo_drone_mesh_n,a2
+        lea     exo_drone_mesh_t,a3
+        moveq   #7,d7
+        jsr     vec3d_draw_mesh_3d
+        movem.l (sp)+,d5
+
+        ; Kinowe pasy letterbox (24 px) + napisy fabularne z dysku
         moveq   #24,d7
         jsr     ui_draw_letterbox
 
@@ -88,29 +133,22 @@ vcine_play_from_disk:
 
         addq.l  #1,d5
         cmp.l   vc_total_frames(pc),d5
-        bge.s   .vc_restore
+        bge.s   .vc_done
 
         cmp.l   #24,d5
-        blt.s   .vc_lp
+        blt.w   .vc_lp
         move.b  kbd_last_press(pc),d0
-        cmp.b   #$40,d0                 ; Spacja
-        beq.s   .vc_restore
-        cmp.b   #$44,d0                 ; Enter
-        beq.s   .vc_restore
-        cmp.b   #$45,d0                 ; ESC
-        beq.s   .vc_restore
+        cmp.b   #$40,d0
+        beq.s   .vc_done
+        cmp.b   #$44,d0
+        beq.s   .vc_done
+        cmp.b   #$45,d0
+        beq.s   .vc_done
         tst.b   mouse_lmb_click
-        bne.s   .vc_restore
+        bne.s   .vc_done
         bra.w   .vc_lp
 
-.vc_restore:
-        lea     vc_pal_backup,a0
-        lea     aga_pal256+240*4,a1
-        moveq   #15,d0
-.rs_lp: move.l  (a0)+,(a1)+
-        dbf     d0,.rs_lp
-        lea     aga_pal256,a0
-        jsr     load_aga_256_palette
+.vc_done:
         move.b  #$ff,kbd_last_press
         move.b  #$ff,kbd_last_sdr
         clr.b   kbd_held_raw
@@ -120,228 +158,46 @@ vcine_play_from_disk:
         movem.l (sp)+,d0-d7/a0-a6
         rts
 
-vc_render_act_frame:
+vc_extract_act_text:
 .al:    moveq   #0,d6
         move.w  (a4)+,d6
-        move.w  d6,vc_cur_dur
-        moveq   #0,d2
-        move.b  (a4)+,d2
-        moveq   #0,d3
-        move.b  (a4)+,d3
+        addq.l  #2,a4
         move.w  (a4)+,d4
         move.l  a4,a3
         add.w   d4,a4
         move.w  (a4)+,d1
 
         cmp.l   d6,d5
-        blo.s   .do_act
+        blo.s   .found
         sub.l   d6,d5
         subq.w  #1,d1
-        blt.s   .nx_a
-.sk_p:  moveq   #0,d0
+        blt.s   .nxa
+.skp:   moveq   #0,d0
         move.b  1(a4),d0
         addq.l  #2,a4
         lsl.w   #3,d0
         add.w   d0,a4
-        dbf     d1,.sk_p
-.nx_a:  subq.w  #1,d7
+        dbf     d1,.skp
+.nxa:   subq.w  #1,d7
         bgt.s   .al
         rts
 
-.do_act:
-        lea     vc_sub_line,a0
+.found: lea     vc_sub_line,a0
         move.w  d4,d0
-        cmp.w   #37,d0
-        ble.s   .sb1
-        moveq   #37,d0
-.sb1:   subq.w  #1,d0
-        blt.s   .sb2
-.sbc:   move.b  (a3)+,(a0)+
-        dbf     d0,.sbc
-.sb2:   clr.b   (a0)
-
-        lea     chunky_buf,a0
-        sub.w   d2,d3
-        moveq   #0,d6
-        move.w  #255,d0
-.sky_y: move.w  d6,d4
-        muls.w  d3,d4
-        divs.w  #256,d4
-        add.w   d2,d4
-        move.b  d4,d7
-        lsl.w   #8,d7
-        move.b  d4,d7
-        move.w  d7,d4
-        swap    d7
-        move.w  d4,d7
-        moveq   #79,d4
-.sky_x: move.l  d7,(a0)+
-        dbf     d4,.sky_x
-        addq.w  #1,d6
-        dbf     d0,.sky_y
-
-        subq.w  #1,d1
-        blt.s   .rf_dn
-.pl_lp: move.b  (a4)+,d6
-        moveq   #0,d7
-        move.b  (a4)+,d7
-        lea     vc_poly_pts,a0
-        move.w  d7,(a0)+
-        move.w  d7,d0
-        lsl.w   #2,d0
-        lea     (a4,d0.w),a2
-        subq.w  #1,d7
-.vlp:   move.w  (a4)+,d2
-        move.w  (a2)+,d3
-        sub.w   d2,d3
-        muls.w  d5,d3
-        divs.w  vc_cur_dur,d3
-        add.w   d2,d3
-        move.w  d3,(a0)+
-
-        move.w  (a4)+,d2
-        move.w  (a2)+,d3
-        sub.w   d2,d3
-        muls.w  d5,d3
-        divs.w  vc_cur_dur,d3
-        add.w   d2,d3
-        move.w  d3,(a0)+
-        dbf     d7,.vlp
-        move.l  a2,a4
-        lea     vc_poly_pts,a0
-        bsr.s   vc_fill_ngon
-        dbf     d1,.pl_lp
-.rf_dn: rts
-
-vc_fill_ngon:
-        movem.l d0-d7/a0-a1,-(sp)
-        move.w  (a0)+,d7
-        subq.w  #3,d7
-        blt.s   .nd
-        move.w  (a0)+,d0
-        move.w  (a0)+,d1
-        move.l  a0,a1
-.nl:    move.w  (a1),d2
-        move.w  2(a1),d3
-        move.w  4(a1),d4
-        move.w  6(a1),d5
-        bsr.s   vc_fill_tri
-        addq.l  #4,a1
-        dbf     d7,.nl
-.nd:    movem.l (sp)+,d0-d7/a0-a1
-        rts
-
-vc_fill_tri:
-        movem.l d0-d7/a0-a4,-(sp)
-        move.b  d6,vc_tri_c
-        cmp.w   d3,d1
+        cmp.w   #36,d0
         ble.s   .s1
-        exg     d0,d2
-        exg     d1,d3
-.s1:    cmp.w   d5,d1
-        ble.s   .s2
-        exg     d0,d4
-        exg     d1,d5
-.s2:    cmp.w   d5,d3
-        ble.s   .s3
-        exg     d2,d4
-        exg     d3,d5
-.s3:    swap    d0
-        move.w  d1,d0
-        move.l  d0,a0
-        swap    d2
-        move.w  d3,d2
-        move.l  d2,a1
-        swap    d4
-        move.w  d5,d4
-        move.l  d4,a2
-        move.w  a0,d6
-        move.w  a2,d7
-        cmp.w   d7,d6
-        beq.w   .te
-        tst.w   d6
-        bge.s   .y0
-        moveq   #0,d6
-.y0:    cmp.w   #255,d7
-        ble.s   .y1
-        move.w  #255,d7
-.y1:    cmp.w   d7,d6
-        bgt.w   .te
-.yl:    move.w  a2,d3
-        sub.w   a0,d3
-        move.l  a0,d0
-        swap    d0
-        move.l  a2,d4
-        swap    d4
-        sub.w   d0,d4
-        move.w  d6,d2
-        sub.w   a0,d2
-        muls.w  d2,d4
-        divs.w  d3,d4
-        add.w   d0,d4
-        move.w  a1,d3
-        cmp.w   d3,d6
-        bge.s   .bh
-        sub.w   a0,d3
-        beq.s   .x0
-        move.l  a1,d5
-        swap    d5
-        sub.w   d0,d5
-        muls.w  d2,d5
-        divs.w  d3,d5
-        add.w   d0,d5
-        bra.s   .sp
-.x0:    move.w  d0,d5
-        bra.s   .sp
-.bh:    move.w  a2,d2
-        sub.w   d3,d2
-        beq.s   .x1
-        move.l  a1,d0
-        swap    d0
-        move.l  a2,d5
-        swap    d5
-        sub.w   d0,d5
-        move.w  d6,d1
-        sub.w   a1,d1
-        muls.w  d1,d5
-        divs.w  d2,d5
-        add.w   d0,d5
-        bra.s   .sp
-.x1:    move.l  a1,d5
-        swap    d5
-.sp:    cmp.w   d5,d4
-        ble.s   .xo
-        exg     d4,d5
-.xo:    tst.w   d4
-        bge.s   .xl
-        moveq   #0,d4
-.xl:    cmp.w   #319,d5
-        ble.s   .xr
-        move.w  #319,d5
-.xr:    sub.w   d4,d5
-        blt.s   .yn
-        lea     chunky_buf,a3
-        move.w  d6,d0
-        mulu.w  #320,d0
-        add.w   d4,d0
-        add.l   d0,a3
-        move.b  vc_tri_c(pc),d1
-.fl:    move.b  d1,(a3)+
-        dbf     d5,.fl
-.yn:    addq.w  #1,d6
-        cmp.w   d7,d6
-        ble.w   .yl
-.te:    movem.l (sp)+,d0-d7/a0-a4
+        moveq   #36,d0
+.s1:    subq.w  #1,d0
+        blt.s   .s2
+.sc:    move.b  (a3)+,(a0)+
+        dbf     d0,.sc
+.s2:    clr.b   (a0)
         rts
 
         even
 vc_acts_ptr:     dc.l 0
 vc_total_frames: dc.l 0
 vc_acts_cnt:     dc.w 0
-vc_cur_dur:      dc.w 1
-vc_tri_c:        dc.b 0,0
-vc_pal_backup:   ds.l 16
-vc_poly_pts:     ds.w 34
 vc_sub_line:     ds.b 48
 
         section fastram_bss,bss
