@@ -91,7 +91,8 @@ wc_update_and_render_space:
         and.w   #127,d1
         addq.w  #4,d1
         mulu.w  #320,d1
-        add.w   d0,d1
+        ext.l   d0
+        add.l   d0,d1
 
         move.b  #248,d2
         btst    #0,d7
