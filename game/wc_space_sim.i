@@ -279,10 +279,22 @@ wc_render_cockpit:
 
         ; 1. Podwojne wiazki laserowe z obu skrzydel przy strzale
         tst.b   fire_held
-        beq.s   .no_lz
+        beq.w   .no_lz
         move.w  wc_aim_x(pc),d4
-        move.w  wc_aim_y(pc),d5
-        moveq   #15,d3
+        cmp.w   #44,d4
+        bge.s   .lx1
+        moveq   #44,d4
+.lx1:   cmp.w   #276,d4
+        ble.s   .lx2
+        move.w  #276,d4
+.lx2:   move.w  wc_aim_y(pc),d5
+        cmp.w   #30,d5
+        bge.s   .ly1
+        moveq   #30,d5
+.ly1:   cmp.w   #174,d5
+        ble.s   .ly2
+        move.w  #174,d5
+.ly2:   moveq   #15,d3
 .lzl:   move.w  #16,d0
         sub.w   d3,d0
         move.w  d5,d2
