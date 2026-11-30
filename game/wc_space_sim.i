@@ -35,8 +35,8 @@ wc_setup_mission_entities:
         sub.w   #16,d2
         move.w  d2,(a0)+                ; wy
         move.w  d1,d2
-        mulu.w  #45,d2
-        add.w   #150,d2
+        mulu.w  #20,d2
+        add.w   #75,d2
         move.w  d2,(a0)+                ; wz
         move.b  #3,(a0)+                ; hp
         move.b  #1,(a0)+                ; alive
@@ -106,7 +106,7 @@ wc_update_and_render_space:
         move.w  #-55,d4
         move.w  user_pitch(pc),d5
         add.w   #14,d5
-        move.w  #195,d6
+        move.w  #125,d6
         jsr     poly3d_render_mesh
 
 .chk_gate:
@@ -121,7 +121,7 @@ wc_update_and_render_space:
         moveq   #0,d4
         move.w  user_pitch(pc),d5
         subq.w  #8,d5
-        move.w  #140,d6
+        move.w  #95,d6
         jsr     poly3d_render_mesh
 
         cmp.b   #$22,kbd_held_raw       ; [G] = Skok przez Brame do kolejnej misji!
@@ -155,9 +155,9 @@ wc_update_and_render_space:
         beq.s   .sp0
         addq.w  #3,d1
 .sp0:   sub.w   d1,4(a4)                ; wz -= predkosc
-        cmp.w   #55,4(a4)
+        cmp.w   #42,4(a4)
         bge.s   .zw_ok
-        move.w  #240,4(a4)              ; nawrot wroga na pozycje ataku
+        move.w  #150,4(a4)              ; nawrot wroga na pozycje ataku
 .zw_ok:
         ; Wzgledne wspolrzedne ekranowe z uwzglednieniem yaw i pitch gracza
         move.w  (a4),d4
@@ -267,9 +267,8 @@ wc_advance_next_mission:
         ble.s   .m_ok
         move.b  #1,wc_mission_num
 .m_ok:  jsr     audio_sfx_dock
-        jsr     wc_save_disk
-        jsr     wc_play_intro_3d
-        jsr     wc_run_briefing_room
+        jsr     wc_set_mission_rom
+        jsr     wc_setup_mission_entities
         rts
 
 ; ============================================================================
@@ -317,7 +316,22 @@ wc_render_cockpit:
         bne.s   .no_lz
         jsr     audio_sfx_laser
 
-.no_lz: ; 2. Dolny pulpit taktyczny kokpitu (Y=184..231)
+.no_lz: ; Wsporniki ramy szyby kabiny mysliwca (Wing Commander FPP)
+        lea     chunky_buf+24*320,a0
+        move.w  #159,d7
+.cb_lp: move.w  #159,d0
+        sub.w   d7,d0
+        lsr.w   #2,d0
+        move.b  #38,(a0,d0.w)
+        move.b  #46,1(a0,d0.w)
+        move.w  #318,d1
+        sub.w   d0,d1
+        move.b  #46,(a0,d1.w)
+        move.b  #38,1(a0,d1.w)
+        adda.w  #320,a0
+        dbf     d7,.cb_lp
+
+        ; 2. Dolny pulpit taktyczny kokpitu (Y=184..231)
         lea     chunky_buf+184*320,a0
         move.w  #47,d7
 .py:    move.w  #319,d6
@@ -512,3 +526,81 @@ wc_hit_cd:        dc.b 0,0
 wc_aim_x:         dc.w 160
 wc_aim_y:         dc.w 96
 wc_enemies:       ds.w 24
+
+wc_set_mission_rom:
+        moveq   #0,d0
+        move.b  wc_mission_num(pc),d0
+        subq.w  #1,d0
+        bge.s   .m0
+        moveq   #0,d0
+.m0:    cmp.w   #5,d0
+        ble.s   .m1
+        moveq   #5,d0
+.m1:    mulu.w  #18,d0
+        lea     wc_rom_tbl(pc),a0
+        add.l   d0,a0
+        move.l  (a0)+,wc_m_title_ptr
+        move.l  (a0)+,wc_m_desc_ptr
+        move.l  (a0)+,wc_m_goal_ptr
+        move.b  (a0)+,wc_enemies_req
+        move.b  (a0)+,wc_ally_type
+        move.b  (a0)+,wc_obj_mode
+        addq.l  #1,a0
+        move.w  (a0)+,wc_reward_pts
+        rts
+
+        even
+wc_rom_tbl:
+        dc.l wcm1_t, wcm1_d, wcm1_g
+        dc.b 3, 0, 1, 0
+        dc.w 250
+        dc.l wcm2_t, wcm2_d, wcm2_g
+        dc.b 4, 1, 1, 0
+        dc.w 400
+        dc.l wcm3_t, wcm3_d, wcm3_g
+        dc.b 3, 0, 2, 0
+        dc.w 550
+        dc.l wcm4_t, wcm4_d, wcm4_g
+        dc.b 5, 1, 1, 0
+        dc.w 750
+        dc.l wcm5_t, wcm5_d, wcm5_g
+        dc.b 4, 2, 1, 0
+        dc.w 1000
+        dc.l wcm6_t, wcm6_d, wcm6_g
+        dc.b 6, 2, 1, 0
+        dc.w 1500
+
+        IFD LANG_PL
+wcm2_t: dc.b "MISJA 2: ESKORTA KONWOJU CERES",0
+wcm2_d: dc.b "KONWOJ CERES WIEZIE OGNIWA AETHERU.",0
+wcm2_g: dc.b "CEL: ZNISZCZ 4 MYSLIWCE PIRATOW",0
+wcm3_t: dc.b "MISJA 3: BRAMA SKOKOWA KHARAK",0
+wcm3_d: dc.b "OCZYSC BRAME SKOKOWA I SKOCZ [G].",0
+wcm3_g: dc.b "CEL: ZESTRZEL 3 PIRATOW I SKOCZ [G]",0
+wcm4_t: dc.b "MISJA 4: ZASADZKA W VESPERS",0
+wcm4_d: dc.b "ESKADRA PIRATOW BLOKUJE SZLAK.",0
+wcm4_g: dc.b "CEL: ZNISZCZ 5 MYSLIWCOW KORSARZY",0
+wcm5_t: dc.b "MISJA 5: KRAZOWNIK BLOODCLAW",0
+wcm5_d: dc.b "KRAZOWNIK WROGA PRZELAMUJE LINIE.",0
+wcm5_g: dc.b "CEL: ZNISZCZ ESKORTE WROGA (4)",0
+wcm6_t: dc.b "MISJA 6: BITWA O TARTARUS",0
+wcm6_d: dc.b "FINALNA BITWA O SEKTOR SOLIS!",0
+wcm6_g: dc.b "CEL: ROZBIJ ARMADE WROGA (6 CELOW)",0
+        ELSE
+wcm2_t: dc.b "MISSION 2: CONVOY CERES ESCORT",0
+wcm2_d: dc.b "CONVOY CERES CARRIES AETHER CELLS.",0
+wcm2_g: dc.b "GOAL: DESTROY 4 RAIDING FIGHTERS",0
+wcm3_t: dc.b "MISSION 3: KHARAK JUMP GATE",0
+wcm3_d: dc.b "CLEAR JUMP GATE AND JUMP [G].",0
+wcm3_g: dc.b "GOAL: DESTROY 3 PIRATES & JUMP [G]",0
+wcm4_t: dc.b "MISSION 4: VESPERS AMBUSH",0
+wcm4_d: dc.b "HEAVY SQUADRON BLOCKS SUPPLY LINE.",0
+wcm4_g: dc.b "GOAL: DESTROY 5 CORSAIR FIGHTERS",0
+wcm5_t: dc.b "MISSION 5: CRUISER BLOODCLAW",0
+wcm5_d: dc.b "ENEMY CRUISER BREAKING PERIMETER.",0
+wcm5_g: dc.b "GOAL: DESTROY ENEMY ESCORT (4)",0
+wcm6_t: dc.b "MISSION 6: BATTLE OF TARTARUS",0
+wcm6_d: dc.b "FINAL BATTLE FOR SOLIS SECTOR!",0
+wcm6_g: dc.b "GOAL: CRUSH ENEMY ARMADA (6 TARGETS)",0
+        ENDC
+        even
