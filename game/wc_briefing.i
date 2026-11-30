@@ -1,5 +1,5 @@
 ; ============================================================================
-; GAME/WC_BRIEFING.I — Intro 3D eskadry + Sala Odpraw (WC/FreeSpace v0.4.0.0)
+; GAME/WC_BRIEFING.I — Kinowe Intro 3D Bitwy + Sala Odpraw (v0.4.0.0)
 ; ============================================================================
         section code,code
 
@@ -15,6 +15,7 @@ wc_play_intro_3d:
         jsr     thea1200_read_peripherals
         move.l  (sp)+,d5
 
+        ; Glebia kosmosu (0) + 96 gwiazd 3D z efektem lotu
         lea     chunky_buf,a0
         move.w  #(320*256/4)-1,d0
 .iclr:  clr.l   (a0)+
@@ -22,8 +23,8 @@ wc_play_intro_3d:
 
         lea     chunky_buf+26*320,a0
         move.w  d5,d4
-        add.w   d4,d4
-        moveq   #79,d3
+        asl.w   #2,d4
+        moveq   #95,d3
 .ist:   move.w  d3,d0
         mulu.w  #41,d0
         add.w   d4,d0
@@ -34,34 +35,51 @@ wc_play_intro_3d:
         and.w   #127,d1
         addq.w  #4,d1
         mulu.w  #320,d1
-        add.w   d0,d1
+        ext.l   d0
+        add.l   d0,d1
         move.b  #255,(a0,d1.l)
         dbf     d3,.ist
 
+        ; 1. Brama Podprzestrzenna w glebi kadru
+        movem.l d5,-(sp)
+        lea     mesh_gate_v,a0
+        lea     mesh_gate_f,a1
+        move.w  d5,d0
+        asr.w   #1,d0
+        moveq   #12,d1
+        moveq   #48,d4
+        moveq   #-16,d5
+        move.w  #185,d6
+        jsr     poly3d_render_mesh
+        movem.l (sp)+,d5
+
+        ; 2. Krazownik macierzysty TCS AETHER
         movem.l d5,-(sp)
         lea     mesh_cruiser_v,a0
         lea     mesh_cruiser_f,a1
         move.w  d5,d0
-        asr.w   #2,d0
-        add.w   #40,d0
-        moveq   #14,d1
-        moveq   #-10,d4
-        moveq   #6,d5
-        move.w  #135,d6
+        asr.w   #3,d0
+        add.w   #45,d0
+        moveq   #16,d1
+        moveq   #-28,d4
+        moveq   #12,d5
+        move.w  #140,d6
         jsr     poly3d_render_mesh
         movem.l (sp)+,d5
 
+        ; 3. Formacja 3 mysliwcow VANGUARD w szyku bojowym V
         movem.l d5,-(sp)
         lea     mesh_vanguard_v,a0
         lea     mesh_vanguard_f,a1
         move.w  d5,d0
-        add.w   #30,d0
-        moveq   #10,d1
+        asr.w   #1,d0
+        add.w   #28,d0
+        moveq   #12,d1
         move.w  d5,d4
         asr.w   #1,d4
-        sub.w   #90,d4
+        sub.w   #75,d4
         moveq   #-22,d5
-        move.w  #105,d6
+        move.w  #98,d6
         jsr     poly3d_render_mesh
         movem.l (sp)+,d5
 
@@ -69,26 +87,50 @@ wc_play_intro_3d:
         lea     mesh_vanguard_v,a0
         lea     mesh_vanguard_f,a1
         move.w  d5,d0
-        add.w   #30,d0
-        moveq   #10,d1
+        asr.w   #1,d0
+        add.w   #28,d0
+        moveq   #12,d1
         move.w  d5,d4
         asr.w   #1,d4
-        sub.w   #125,d4
-        moveq   #-12,d5
-        move.w  #120,d6
+        sub.w   #108,d4
+        moveq   #-10,d5
+        move.w  #112,d6
         jsr     poly3d_render_mesh
         movem.l (sp)+,d5
 
-        moveq   #24,d7
+        ; 4. Wrogie interceptory korsarzy nadlatujace z prawej po klatce 140
+        cmp.w   #130,d5
+        blt.s   .no_en
+        movem.l d5,-(sp)
+        lea     mesh_enemy_v,a0
+        lea     mesh_enemy_f,a1
+        move.w  d5,d0
+        add.w   #160,d0
+        moveq   #18,d1
+        move.w  #220,d4
+        sub.w   d5,d4
+        moveq   #-18,d5
+        move.w  #115,d6
+        jsr     poly3d_render_mesh
+        movem.l (sp)+,d5
+
+.no_en: moveq   #24,d7
         jsr     ui_draw_letterbox
 
-        lea     .sub1(pc),a2
-        cmp.w   #110,d5
+        ; Tytul gry u gory ekranu
+        lea     wcb_title(pc),a2
+        lea     chunky_buf+30*320+44,a3
+        move.b  #94,d6
+        jsr     ui_draw_str
+
+        ; Napisy fabularne na dole kadru
+        lea     wcb_sub1(pc),a2
+        cmp.w   #115,d5
         blt.s   .psub
-        lea     .sub2(pc),a2
-        cmp.w   #220,d5
+        lea     wcb_sub2(pc),a2
+        cmp.w   #230,d5
         blt.s   .psub
-        lea     .sub3(pc),a2
+        lea     wcb_sub3(pc),a2
 .psub:  lea     chunky_buf+216*320+16,a3
         move.b  #255,d6
         jsr     ui_draw_str
@@ -100,9 +142,9 @@ wc_play_intro_3d:
         jsr     c2p_160x128_to_aga
 
         addq.l  #1,d5
-        cmp.l   #330,d5
+        cmp.l   #345,d5
         bge.s   .idn
-        cmp.l   #24,d5
+        cmp.l   #20,d5
         blt.w   .ilp
         move.b  kbd_last_press(pc),d0
         cmp.b   #$40,d0
@@ -122,14 +164,15 @@ wc_play_intro_3d:
         movem.l (sp)+,d0-d7/a0-a6
         rts
 
+wcb_title: dc.b "AETHER FALCON: VANGUARD",0
         IFD LANG_PL
-.sub1:  dc.b "ROK 2384. KRAZOWNIK TCS AETHER.",0
-.sub2:  dc.b "PIRACI BLOKUJA BRAMY SEKTORA SOLIS.",0
-.sub3:  dc.b "ESKADRA VANGUARD WCHODZI DO WALKI.",0
+wcb_sub1:  dc.b "ROK 2384. KRAZOWNIK TCS AETHER.",0
+wcb_sub2:  dc.b "KORSARZE BLOKUJA BRAMY SEKTORA.",0
+wcb_sub3:  dc.b "ESKADRA VANGUARD RUSZA DO BOJU!",0
         ELSE
-.sub1:  dc.b "YEAR 2384. CARRIER TCS AETHER.",0
-.sub2:  dc.b "CORSAIRS BLOCKADE SOLIS JUMP GATES.",0
-.sub3:  dc.b "VANGUARD SQUADRON SCRAMBLES NOW.",0
+wcb_sub1:  dc.b "YEAR 2384. CARRIER TCS AETHER.",0
+wcb_sub2:  dc.b "CORSAIRS BLOCKADE SECTOR GATES.",0
+wcb_sub3:  dc.b "VANGUARD SQUADRON ENGAGES NOW!",0
         ENDC
         even
 

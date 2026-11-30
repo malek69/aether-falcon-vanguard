@@ -46,7 +46,7 @@ wc_setup_mission_entities:
 .enx:   addq.w  #1,d1
         dbf     d7,.elp
 
-        move.w  #$0020,$dff09a
+        move.w  #30000,pt_speed
         move.w  #$000f,$dff096
         lea     mod_battle_path(pc),a0
         lea     mod_data,a1
@@ -54,8 +54,9 @@ wc_setup_mission_entities:
         jsr     disk_load_file
         tst.l   d0
         beq.s   .m_ok
+        move.w  #$000f,$dff096
         jsr     pt_init
-.m_ok:  move.w  #$8020,$dff09a  movem.l (sp)+,d0-d3/a0
+.m_ok:  movem.l (sp)+,d0-d3/a0
         rts
 
 wc_update_and_render_space:
