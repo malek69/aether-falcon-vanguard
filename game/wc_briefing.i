@@ -185,7 +185,7 @@ wcb_s4b:   dc.b "SCRAMBLE PILOTS! [SPACE = NEXT]",0
 
 wc_run_briefing_room:
         movem.l d0-d7/a0-a6,-(sp)
-        bsr.w   wc_load_mission_disk
+        bsr.w   wc_set_mission_rom
         move.b  #$ff,kbd_last_press
         move.b  #$ff,kbd_last_sdr
         clr.b   kbd_held_raw
@@ -201,7 +201,6 @@ wc_run_briefing_room:
 .bbg:   move.l  d1,(a0)+
         dbf     d0,.bbg
 
-        ; Portret Kmd. Eleny Vance po lewej (X=20, Y=42)
         lea     portraits_gfx+2304,a0
         lea     chunky_buf+42*320+20,a1
         moveq   #47,d1
@@ -216,7 +215,6 @@ wc_run_briefing_room:
         move.b  #92,d6
         jsr     ui_draw_str
 
-        ; Dialog fabularny Dowodcy + Skrzydlowego
         lea     wcb_bcmd1(pc),a2
         lea     chunky_buf+44*320+76,a3
         move.b  #94,d6
@@ -230,10 +228,7 @@ wc_run_briefing_room:
         move.b  #156,d6
         jsr     ui_draw_str
 
-        ; Meldunek taktyczny z dysku
-        move.l  wc_m_title_ptr(pc),d0
-        beq.s   .bopts
-        move.l  d0,a2
+        move.l  wc_m_title_ptr(pc),a2
         lea     chunky_buf+100*320+20,a3
         move.b  #94,d6
         jsr     ui_draw_str
@@ -248,7 +243,7 @@ wc_run_briefing_room:
         move.b  #124,d6
         jsr     ui_draw_str
 
-.bopts: lea     wcb_bopt1(pc),a2
+        lea     wcb_bopt1(pc),a2
         move.b  #156,d6
         cmp.b   #1,wc_ship_class
         bne.s   .bo1
@@ -265,13 +260,8 @@ wc_run_briefing_room:
         jsr     ui_draw_str
 
         lea     wcb_bgo(pc),a2
-        lea     chunky_buf+190*320+20,a3
+        lea     chunky_buf+194*320+20,a3
         move.b  #94,d6
-        jsr     ui_draw_str
-
-        lea     wcb_bld(pc),a2
-        lea     chunky_buf+208*320+20,a3
-        move.b  #152,d6
         jsr     ui_draw_str
 
         moveq   #22,d7
@@ -296,15 +286,9 @@ wc_run_briefing_room:
         jsr     audio_sfx_ui
         bra.w   .blp
 .bk2:   cmp.b   #$02,d0
-        bne.s   .bk3
+        bne.s   .bkgo
         move.b  #2,wc_ship_class
         jsr     audio_sfx_ui
-        bra.w   .blp
-.bk3:   cmp.b   #$03,d0
-        bne.s   .bkgo
-        bsr.w   wc_load_save_disk
-        bsr.w   wc_load_mission_disk
-        jsr     audio_sfx_dock
         bra.w   .blp
 .bkgo:  cmp.b   #$40,d0
         beq.s   .bstart
@@ -344,8 +328,7 @@ wc_run_briefing_room:
         movem.l (sp)+,d0-d7/a0-a6
         rts
 
-wc_load_mission_disk:
-        movem.l d0-d1/a0,-(sp)
+wc_set_mission_rom:
         moveq   #0,d0
         move.b  wc_mission_num(pc),d0
         subq.w  #1,d0
@@ -365,7 +348,6 @@ wc_load_mission_disk:
         move.b  (a0)+,wc_obj_mode
         addq.l  #1,a0
         move.w  (a0)+,wc_reward_pts
-        movem.l (sp)+,d0-d1/a0
         rts
 
         even
@@ -390,6 +372,13 @@ wc_rom_missions:
         dc.w 1500
 
         IFD LANG_PL
+wcb_bhdr:  dc.b "TCS AETHER // SALA ODPRAW VANGUARD",0
+wcb_bcmd1: dc.b "KMD. VANCE: ZOSTALISMY SAMI.",0
+wcb_bcmd2: dc.b "VANE ATAKUJE NASZ REAKTOR.",0
+wcb_bcmd3: dc.b "JASTRZAB: LECIMY Z TOBA!",0
+wcb_bopt1: dc.b "1. MYSLIWIEC VANGUARD (4 RAKIETY)",0
+wcb_bopt2: dc.b "2. CIEZKI BOMBER (PANCERZ+, 8 RAK.)",0
+wcb_bgo:   dc.b "[SPACJA / ENTER] START Z KATAPULTY",0
 wcm1_t: dc.b "MISJA 1: PATROL PASA SOLIS",0
 wcm1_d: dc.b "ZWIADOWCY PIRATOW ATAKUJA STACJE.",0
 wcm1_g: dc.b "CEL: ZESTRZEL 3 WROGIE MYSLIWCE",0
@@ -409,6 +398,13 @@ wcm6_t: dc.b "MISJA 6: BITWA O TARTARUS",0
 wcm6_d: dc.b "FINALNA BITWA O SEKTOR SOLIS!",0
 wcm6_g: dc.b "CEL: ROZBIJ ARMADE WROGA (6 CELOW)",0
         ELSE
+wcb_bhdr:  dc.b "TCS AETHER // VANGUARD BRIEFING",0
+wcb_bcmd1: dc.b "CDR. VANCE: WE ARE ALL ALONE NOW.",0
+wcb_bcmd2: dc.b "VANE IS STRIKING MAIN REACTOR.",0
+wcb_bcmd3: dc.b "HAWK: I HAVE YOUR WING, LEADER!",0
+wcb_bopt1: dc.b "1. VANGUARD FIGHTER (4 MISSILES)",0
+wcb_bopt2: dc.b "2. HEAVY BOMBER (ARMOR+, 8 MIS.)",0
+wcb_bgo:   dc.b "[SPACE / ENTER] LAUNCH FROM DECK",0
 wcm1_t: dc.b "MISSION 1: SOLIS BELT PATROL",0
 wcm1_d: dc.b "CORSAIR SCOUTS ATTACKING STATION.",0
 wcm1_g: dc.b "GOAL: DESTROY 3 ENEMY INTERCEPTORS",0
@@ -429,63 +425,6 @@ wcm6_d: dc.b "FINAL BATTLE FOR SOLIS SECTOR!",0
 wcm6_g: dc.b "GOAL: CRUSH ENEMY ARMADA (6 TARGETS)",0
         ENDC
         even
-
-wc_save_disk:
-        movem.l d0-d1/a0-a1,-(sp)
-        lea     wc_sav_buf,a0
-        move.l  #"WCSV",(a0)+
-        move.b  wc_mission_num,(a0)+
-        move.b  wc_ship_class,(a0)+
-        move.w  wc_kills_total,(a0)+
-        move.l  wc_score,(a0)+
-        lea     wc_sav_path(pc),a0
-        lea     wc_sav_buf,a1
-        moveq   #12,d0
-        jsr     disk_save_file
-        movem.l (sp)+,d0-d1/a0-a1
-        rts
-
-wc_load_save_disk:
-        movem.l d0-d1/a0-a1,-(sp)
-        lea     wc_sav_path(pc),a0
-        lea     wc_sav_buf,a1
-        moveq   #12,d0
-        jsr     disk_load_file
-        cmp.l   #12,d0
-        bne.s   .lse
-        lea     wc_sav_buf,a0
-        cmp.l   #"WCSV",(a0)+
-        bne.s   .lse
-        move.b  (a0)+,wc_mission_num
-        move.b  (a0)+,wc_ship_class
-        move.w  (a0)+,wc_kills_total
-        move.l  (a0)+,wc_score
-.lse:   movem.l (sp)+,d0-d1/a0-a1
-        rts
-
-        IFD LANG_PL
-wcb_bhdr:  dc.b "TCS AETHER // SALA ODPRAW VANGUARD",0
-wcb_bcmd1: dc.b "KMD. VANCE: ZOSTALISMY SAMI.",0
-wcb_bcmd2: dc.b "VANE ATAKUJE NASZ REAKTOR.",0
-wcb_bcmd3: dc.b "JASTRZAB: LECIMY Z TOBA!",0
-wcb_bopt1: dc.b "1. MYSLIWIEC VANGUARD (4 RAKIETY)",0
-wcb_bopt2: dc.b "2. CIEZKI BOMBER (PANCERZ+, 8 RAK.)",0
-wcb_bgo:   dc.b "[SPACJA / ENTER] START Z KATAPULTY",0
-wcb_bld:   dc.b "3. WCZYTAJ POSTEP KAMPANII Z DYSKU",0
-wc_mis_path: dc.b "assets/wc_m1_pl.bin",0
-        ELSE
-wcb_bhdr:  dc.b "TCS AETHER // VANGUARD BRIEFING",0
-wcb_bcmd1: dc.b "CDR. VANCE: WE ARE ALL ALONE NOW.",0
-wcb_bcmd2:   dc.b "VANE IS STRIKING OUR MAIN REACTOR.",0
-wcb_bcmd3: dc.b "HAWK: I HAVE YOUR WING, LEADER!",0
-wcb_bopt1: dc.b "1. VANGUARD FIGHTER (4 MISSILES)",0
-wcb_bopt2: dc.b "2. HEAVY BOMBER (ARMOR+, 8 MIS.)",0
-wcb_bgo:   dc.b "[SPACE / ENTER] LAUNCH FROM DECK",0
-wcb_bld:   dc.b "3. LOAD CAMPAIGN PROGRESS FROM DISK",0
-wc_mis_path: dc.b "assets/wc_m1_en.bin",0
-        ENDC
-wc_sav_path: dc.b "assets/wc_career.sav",0
-        even
 wc_mission_num: dc.b 1
 wc_ship_class:  dc.b 1
 wc_enemies_req: dc.b 3
@@ -495,12 +434,7 @@ wc_brief_open:  dc.b 1
 wc_reward_pts:  dc.w 250
 wc_kills_total: dc.w 0
 wc_score:       dc.l 0
-wc_m_title_ptr: dc.l 0
-wc_m_desc_ptr:  dc.l 0
-wc_m_goal_ptr:  dc.l 0
-wc_sav_buf:     ds.b 16
-
-        section fastram_bss,bss
-        even
-wc_mis_buf:     ds.b 1024
-        section code,code
+wc_m_title_ptr: dc.l wcm1_t
+wc_m_desc_ptr:  dc.l wcm1_d
+wc_m_goal_ptr:  dc.l wcm1_g
+wc_save_disk: rts
