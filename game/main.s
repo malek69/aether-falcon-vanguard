@@ -45,6 +45,7 @@ start:
     move.w  #136,cam_alt
     jsr     init_terrain_lut_68040
     jsr     thea1200_init_hw
+    jsr     pt_init
 
     ; 1. Pelne 4-aktowe intro wektorowe z tlem fabularnym z dysku + muzyka intro
     lea     intro_cine_path(pc),a0
@@ -66,6 +67,18 @@ mainloop:
     jsr     audio_sfx_ui
     jsr     mission_save_game
 .no_sv:
+    ; [M] ($37) = Wycisz / wlacz muzyke
+    cmp.b   #$37,kbd_held_raw
+    bne.s   .no_mu
+    clr.b   kbd_held_raw
+    eor.b   #1,music_muted
+    beq.s   .mu_on
+    move.w  #30000,pt_speed
+    move.w  #$000f,$dff096
+    bra.s   .no_mu
+.mu_on:
+    jsr     pt_init
+.no_mu:
     ; [N] ($36) = Interaktywna Mapa Galaktyki
     cmp.b   #$36,kbd_held_raw
     bne.s   .no_gm
@@ -205,3 +218,5 @@ edge_buf:       ds.b 256*8
     section chip_mod,data_c
     even
 mod_data:       incbin "../assets/mod_intro.mod"
+
+music_muted: dc.b 0,0
