@@ -200,6 +200,7 @@ wc_run_briefing_room:
         move.b  #$ff,kbd_last_sdr
         clr.b   kbd_held_raw
         clr.b   mouse_lmb_click
+        clr.b   mouse_lmb_prev
 
 .blp:   jsr     wait_vbl
         jsr     input_update_controls
@@ -211,7 +212,8 @@ wc_run_briefing_room:
 .bbg:   move.l  d1,(a0)+
         dbf     d0,.bbg
 
-        lea     portraits_gfx+2304,a0
+        lea     portraits_gfx,a0
+        adda.w  #2304,a0
         lea     chunky_buf+42*320+20,a1
         moveq   #47,d1
 .bpy:   moveq   #47,d0
