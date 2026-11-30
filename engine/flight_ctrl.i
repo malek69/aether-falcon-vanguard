@@ -97,6 +97,13 @@ flight_update_360:
         add.l   d1,cam_x
         add.l   d2,cam_y
         add.l   d4,cam_z
+        cmp.l   #-12000,cam_z
+        bge.s   .cz1
+        move.l  #-12000,cam_z
+.cz1:   cmp.l   #22000,cam_z
+        ble.s   .cz2
+        move.l  #22000,cam_z
+.cz2:
 
 .no_mv: tst.b   in_space_mode
         bne.s   .fl_dn

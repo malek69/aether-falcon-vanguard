@@ -103,7 +103,10 @@ mainloop:
 .no_st:
     jsr     render_voxel_3d
     jsr     world_update_and_render
+    tst.b   in_space_mode
+    beq.s   .no_pt
     jsr     vec3d_update_particles
+.no_pt:
     jsr     mission_tick_update
     jsr     cockpit_render_hud
 

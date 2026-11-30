@@ -111,7 +111,7 @@ vcine_play_from_disk:
         sub.w   #16,d2                  ; przechyl Z
         moveq   #0,d4                   ; X = srodek
         moveq   #-6,d5                  ; Y
-        move.w  #115,d6                 ; Z = bliski kadr kinowy
+        move.w  #185,d6                 ; Z = bliski kadr kinowy
         lea     exo_drone_mesh_v,a0
         lea     exo_drone_mesh_n,a2
         lea     exo_drone_mesh_t,a3
