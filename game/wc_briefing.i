@@ -277,6 +277,7 @@ wc_run_briefing_room:
         move.b  #$ff,kbd_last_sdr
         clr.b   kbd_held_raw
         clr.b   mouse_lmb_click
+        clr.b   mouse_lmb_prev
         clr.b   fire_held
         move.w  #160,mouse_x
         move.w  #116,mouse_y

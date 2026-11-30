@@ -304,6 +304,7 @@ wc_render_cockpit:
         muls.w  d0,d2
         asr.w   #4,d2
         add.w   #42,d2
+        and.w   #$01fe,d2
         move.b  #156,(a0,d2.w)
         move.b  #255,1(a0,d2.w)
         move.w  d4,d2
@@ -311,6 +312,7 @@ wc_render_cockpit:
         muls.w  d0,d2
         asr.w   #4,d2
         add.w   #278,d2
+        and.w   #$01fe,d2
         move.b  #255,(a0,d2.w)
         move.b  #156,1(a0,d2.w)
         dbf     d3,.lzl
