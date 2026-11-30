@@ -55,6 +55,8 @@ pt_init:
     rts
 
 pt_music:
+    tst.b   pt_paused
+    bne.w   pt_p_ret
     movem.l d0-d7/a0-a6,-(sp)
     addq.w  #1,pt_tick_cnt
     move.w  pt_tick_cnt(pc),d0
@@ -215,3 +217,6 @@ vbl_irq_handler:
 .no_swap:
     movem.l (sp)+,d0-d7/a0-a6
     rte
+
+pt_p_ret: rts
+pt_paused: dc.b 0,0

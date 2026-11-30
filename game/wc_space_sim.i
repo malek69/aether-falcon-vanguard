@@ -46,7 +46,7 @@ wc_setup_mission_entities:
 .enx:   addq.w  #1,d1
         dbf     d7,.elp
 
-        move.w  #30000,pt_speed
+        move.b  #1,pt_paused
         move.w  #$000f,$dff096
         lea     mod_battle_path(pc),a0
         lea     mod_data,a1
@@ -56,7 +56,8 @@ wc_setup_mission_entities:
         beq.s   .m_ok
         move.w  #$000f,$dff096
         jsr     pt_init
-.m_ok:  movem.l (sp)+,d0-d3/a0
+        clr.b   pt_paused
+.m_ok:  clr.b   pt_paused  movem.l (sp)+,d0-d3/a0
         rts
 
 wc_update_and_render_space:

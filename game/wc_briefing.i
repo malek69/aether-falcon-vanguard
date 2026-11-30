@@ -1,11 +1,13 @@
 ; ============================================================================
-; GAME/WC_BRIEFING.I — Kinowe Intro 3D Bitwy + Sala Odpraw (v0.4.0.0)
+; GAME/WC_BRIEFING.I — Pelny Prolog Fabularny 3D + Sala Odpraw z Postaciami
 ; ============================================================================
         section code,code
 
 wc_play_intro_3d:
         movem.l d0-d7/a0-a6,-(sp)
         move.b  #$ff,kbd_last_press
+        move.b  #$ff,kbd_last_sdr
+        clr.b   kbd_held_raw
         clr.b   mouse_lmb_click
         moveq   #0,d5
 
@@ -15,7 +17,6 @@ wc_play_intro_3d:
         jsr     thea1200_read_peripherals
         move.l  (sp)+,d5
 
-        ; Glebia kosmosu (0) + 96 gwiazd 3D z efektem lotu
         lea     chunky_buf,a0
         move.w  #(320*256/4)-1,d0
 .iclr:  clr.l   (a0)+
@@ -40,20 +41,20 @@ wc_play_intro_3d:
         move.b  #255,(a0,d1.l)
         dbf     d3,.ist
 
-        ; 1. Brama Podprzestrzenna w glebi kadru
+        ; 1. Brama Podprzestrzenna Solis-0
         movem.l d5,-(sp)
         lea     mesh_gate_v,a0
         lea     mesh_gate_f,a1
         move.w  d5,d0
         asr.w   #1,d0
         moveq   #12,d1
-        moveq   #48,d4
+        moveq   #52,d4
         moveq   #-16,d5
         move.w  #185,d6
         jsr     poly3d_render_mesh
         movem.l (sp)+,d5
 
-        ; 2. Krazownik macierzysty TCS AETHER
+        ; 2. Krazownik macierzysty TCS AETHER z 40 000 kolonistow
         movem.l d5,-(sp)
         lea     mesh_cruiser_v,a0
         lea     mesh_cruiser_f,a1
@@ -62,12 +63,12 @@ wc_play_intro_3d:
         add.w   #45,d0
         moveq   #16,d1
         moveq   #-28,d4
-        moveq   #12,d5
+        moveq   #10,d5
         move.w  #140,d6
         jsr     poly3d_render_mesh
         movem.l (sp)+,d5
 
-        ; 3. Formacja 3 mysliwcow VANGUARD w szyku bojowym V
+        ; 3. Eskadra VANGUARD w locie patrolowym
         movem.l d5,-(sp)
         lea     mesh_vanguard_v,a0
         lea     mesh_vanguard_f,a1
@@ -77,29 +78,14 @@ wc_play_intro_3d:
         moveq   #12,d1
         move.w  d5,d4
         asr.w   #1,d4
-        sub.w   #75,d4
+        sub.w   #85,d4
         moveq   #-22,d5
-        move.w  #98,d6
+        move.w  #100,d6
         jsr     poly3d_render_mesh
         movem.l (sp)+,d5
 
-        movem.l d5,-(sp)
-        lea     mesh_vanguard_v,a0
-        lea     mesh_vanguard_f,a1
-        move.w  d5,d0
-        asr.w   #1,d0
-        add.w   #28,d0
-        moveq   #12,d1
-        move.w  d5,d4
-        asr.w   #1,d4
-        sub.w   #108,d4
-        moveq   #-10,d5
-        move.w  #112,d6
-        jsr     poly3d_render_mesh
-        movem.l (sp)+,d5
-
-        ; 4. Wrogie interceptory korsarzy nadlatujace z prawej po klatce 140
-        cmp.w   #130,d5
+        ; 4. Korsarze Kaelena Vane'a po klatce 220
+        cmp.w   #220,d5
         blt.s   .no_en
         movem.l d5,-(sp)
         lea     mesh_enemy_v,a0
@@ -107,7 +93,7 @@ wc_play_intro_3d:
         move.w  d5,d0
         add.w   #160,d0
         moveq   #18,d1
-        move.w  #220,d4
+        move.w  #310,d4
         sub.w   d5,d4
         moveq   #-18,d5
         move.w  #115,d6
@@ -117,22 +103,33 @@ wc_play_intro_3d:
 .no_en: moveq   #24,d7
         jsr     ui_draw_letterbox
 
-        ; Tytul gry u gory ekranu
         lea     wcb_title(pc),a2
-        lea     chunky_buf+30*320+44,a3
+        lea     chunky_buf+28*320+44,a3
         move.b  #94,d6
         jsr     ui_draw_str
 
-        ; Napisy fabularne na dole kadru
-        lea     wcb_sub1(pc),a2
-        cmp.w   #115,d5
+        ; 4-aktowy prolog fabularny (2 linie tekstu na akt, max 35 znakow/wiersz)
+        lea     wcb_s1a(pc),a2
+        lea     wcb_s1b(pc),a4
+        cmp.w   #125,d5
         blt.s   .psub
-        lea     wcb_sub2(pc),a2
-        cmp.w   #230,d5
+        lea     wcb_s2a(pc),a2
+        lea     wcb_s2b(pc),a4
+        cmp.w   #250,d5
         blt.s   .psub
-        lea     wcb_sub3(pc),a2
-.psub:  lea     chunky_buf+216*320+16,a3
+        lea     wcb_s3a(pc),a2
+        lea     wcb_s3b(pc),a4
+        cmp.w   #375,d5
+        blt.s   .psub
+        lea     wcb_s4a(pc),a2
+        lea     wcb_s4b(pc),a4
+
+.psub:  lea     chunky_buf+204*320+16,a3
         move.b  #255,d6
+        jsr     ui_draw_str
+        move.l  a4,a2
+        lea     chunky_buf+218*320+16,a3
+        move.b  #156,d6
         jsr     ui_draw_str
 
         clr.w   bbox_x1
@@ -142,7 +139,7 @@ wc_play_intro_3d:
         jsr     c2p_160x128_to_aga
 
         addq.l  #1,d5
-        cmp.l   #345,d5
+        cmp.l   #500,d5
         bge.s   .idn
         cmp.l   #20,d5
         blt.w   .ilp
@@ -166,13 +163,23 @@ wc_play_intro_3d:
 
 wcb_title: dc.b "AETHER FALCON: VANGUARD",0
         IFD LANG_PL
-wcb_sub1:  dc.b "ROK 2384. KRAZOWNIK TCS AETHER.",0
-wcb_sub2:  dc.b "KORSARZE BLOKUJA BRAMY SEKTORA.",0
-wcb_sub3:  dc.b "ESKADRA VANGUARD RUSZA DO BOJU!",0
+wcb_s1a:   dc.b "ROK 2384. SEKTOR SOLIS ODCIETY.",0
+wcb_s1b:   dc.b "TCS AETHER WIEZIE 40 000 LUDZI.",0
+wcb_s2a:   dc.b "RENEGAT KAELEN VANE ZAJAL BRAMY",0
+wcb_s2b:   dc.b "I POLUJE NA KONWOJE Z AETHEREM.",0
+wcb_s3a:   dc.b "KMD. ELENA VANCE WZYWA ESKADRE",0
+wcb_s3b:   dc.b "VANGUARD DO OBRONY OSTATNIEJ BAZY.",0
+wcb_s4a:   dc.b "ALARM BOJOWY! RADAR WYKRYL WROGA!",0
+wcb_s4b:   dc.b "PILOCI DO MASZYN! [SPACJA = DALEJ]",0
         ELSE
-wcb_sub1:  dc.b "YEAR 2384. CARRIER TCS AETHER.",0
-wcb_sub2:  dc.b "CORSAIRS BLOCKADE SECTOR GATES.",0
-wcb_sub3:  dc.b "VANGUARD SQUADRON ENGAGES NOW!",0
+wcb_s1a:   dc.b "YEAR 2384. SOLIS SECTOR CUT OFF.",0
+wcb_s1b:   dc.b "TCS AETHER CARRIES 40,000 SOULS.",0
+wcb_s2a:   dc.b "RENEGADE KAELEN VANE TOOK GATES",0
+wcb_s2b:   dc.b "AND HUNTS EVERY AETHER CONVOY.",0
+wcb_s3a:   dc.b "CDR. ELENA VANCE RALLIES VANGUARD",0
+wcb_s3b:   dc.b "SQUADRON TO DEFEND OUR LAST HOPE.",0
+wcb_s4a:   dc.b "RED ALERT! ENEMY SIGNATURES NEAR!",0
+wcb_s4b:   dc.b "SCRAMBLE PILOTS! [SPACE = NEXT]",0
         ENDC
         even
 
@@ -194,8 +201,9 @@ wc_run_briefing_room:
 .bbg:   move.l  d1,(a0)+
         dbf     d0,.bbg
 
-        lea     portraits_gfx,a0
-        lea     chunky_buf+44*320+20,a1
+        ; Portret Kmd. Eleny Vance po lewej (X=20, Y=42)
+        lea     portraits_gfx+2304,a0
+        lea     chunky_buf+42*320+20,a1
         moveq   #47,d1
 .bpy:   moveq   #47,d0
 .bpx:   move.b  (a0)+,(a1)+
@@ -204,33 +212,39 @@ wc_run_briefing_room:
         dbf     d1,.bpy
 
         lea     wcb_bhdr(pc),a2
-        lea     chunky_buf+28*320+20,a3
+        lea     chunky_buf+26*320+20,a3
         move.b  #92,d6
         jsr     ui_draw_str
 
+        ; Dialog fabularny Dowodcy + Skrzydlowego
         lea     wcb_bcmd1(pc),a2
-        lea     chunky_buf+48*320+76,a3
-        move.b  #255,d6
+        lea     chunky_buf+44*320+76,a3
+        move.b  #94,d6
         jsr     ui_draw_str
         lea     wcb_bcmd2(pc),a2
-        lea     chunky_buf+62*320+76,a3
+        lea     chunky_buf+58*320+76,a3
+        move.b  #255,d6
+        jsr     ui_draw_str
+        lea     wcb_bcmd3(pc),a2
+        lea     chunky_buf+72*320+76,a3
         move.b  #156,d6
         jsr     ui_draw_str
 
+        ; Meldunek taktyczny z dysku
         move.l  wc_m_title_ptr(pc),d0
         beq.s   .bopts
         move.l  d0,a2
-        lea     chunky_buf+104*320+20,a3
+        lea     chunky_buf+100*320+20,a3
         move.b  #94,d6
         jsr     ui_draw_str
 
         move.l  wc_m_desc_ptr(pc),a2
-        lea     chunky_buf+118*320+20,a3
+        lea     chunky_buf+114*320+20,a3
         move.b  #255,d6
         jsr     ui_draw_str
 
         move.l  wc_m_goal_ptr(pc),a2
-        lea     chunky_buf+134*320+20,a3
+        lea     chunky_buf+128*320+20,a3
         move.b  #124,d6
         jsr     ui_draw_str
 
@@ -239,7 +253,7 @@ wc_run_briefing_room:
         cmp.b   #1,wc_ship_class
         bne.s   .bo1
         move.b  #94,d6
-.bo1:   lea     chunky_buf+158*320+20,a3
+.bo1:   lea     chunky_buf+152*320+20,a3
         jsr     ui_draw_str
 
         lea     wcb_bopt2(pc),a2
@@ -247,16 +261,16 @@ wc_run_briefing_room:
         cmp.b   #2,wc_ship_class
         bne.s   .bo2
         move.b  #94,d6
-.bo2:   lea     chunky_buf+172*320+20,a3
+.bo2:   lea     chunky_buf+166*320+20,a3
         jsr     ui_draw_str
 
         lea     wcb_bgo(pc),a2
-        lea     chunky_buf+196*320+20,a3
+        lea     chunky_buf+190*320+20,a3
         move.b  #94,d6
         jsr     ui_draw_str
 
         lea     wcb_bld(pc),a2
-        lea     chunky_buf+212*320+20,a3
+        lea     chunky_buf+208*320+20,a3
         move.b  #152,d6
         jsr     ui_draw_str
 
@@ -302,12 +316,12 @@ wc_run_briefing_room:
         beq.w   .blp
         clr.b   mouse_lmb_click
         move.w  mouse_y(pc),d1
-        cmp.w   #170,d1
+        cmp.w   #164,d1
         bge.s   .bm2
         move.b  #1,wc_ship_class
         jsr     audio_sfx_ui
         bra.w   .blp
-.bm2:   cmp.w   #190,d1
+.bm2:   cmp.w   #184,d1
         bge.s   .bstart
         move.b  #2,wc_ship_class
         jsr     audio_sfx_ui
@@ -394,18 +408,20 @@ wc_load_save_disk:
         rts
 
         IFD LANG_PL
-wcb_bhdr:  dc.b "TCS AETHER // SALA ODPRAW ESKADRY",0
-wcb_bcmd1: dc.b "DOWODCA: ODPRAWA TAKTYCZNA.",0
-wcb_bcmd2: dc.b "WYBIERZ MASZYNE I WYLATUJ!",0
+wcb_bhdr:  dc.b "TCS AETHER // SALA ODPRAW VANGUARD",0
+wcb_bcmd1: dc.b "KMD. VANCE: ZOSTALISMY SAMI.",0
+wcb_bcmd2: dc.b "VANE CHCE ZNISZCZYC NASZ REAKTOR.",0
+wcb_bcmd3: dc.b "JASTRZAB: LECIMY NA TWOIM SKRZYDLE!",0
 wcb_bopt1: dc.b "1. MYSLIWIEC VANGUARD (4 RAKIETY)",0
 wcb_bopt2: dc.b "2. CIEZKI BOMBER (PANCERZ+, 8 RAK.)",0
 wcb_bgo:   dc.b "[SPACJA / ENTER] START Z KATAPULTY",0
 wcb_bld:   dc.b "3. WCZYTAJ POSTEP KAMPANII Z DYSKU",0
 wc_mis_path: dc.b "assets/wc_m1_pl.bin",0
         ELSE
-wcb_bhdr:  dc.b "TCS AETHER // SQUADRON BRIEFING",0
-wcb_bcmd1: dc.b "COMMANDER: TACTICAL BRIEFING.",0
-wcb_bcmd2: dc.b "SELECT FIGHTER AND LAUNCH!",0
+wcb_bhdr:  dc.b "TCS AETHER // VANGUARD BRIEFING",0
+wcb_bcmd1: dc.b "CDR. VANCE: WE ARE ALL ALONE NOW.",0
+wcb_bcmd2:   dc.b "VANE IS STRIKING OUR MAIN REACTOR.",0
+wcb_bcmd3: dc.b "HAWK: I HAVE YOUR WING, LEADER!",0
 wcb_bopt1: dc.b "1. VANGUARD FIGHTER (4 MISSILES)",0
 wcb_bopt2: dc.b "2. HEAVY BOMBER (ARMOR+, 8 MIS.)",0
 wcb_bgo:   dc.b "[SPACE / ENTER] LAUNCH FROM DECK",0

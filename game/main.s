@@ -37,10 +37,11 @@ mainloop:
     clr.b   kbd_held_raw
     eor.b   #1,music_muted
     beq.s   .mu_on
-    move.w  #30000,pt_speed
+    move.b  #1,pt_paused
     move.w  #$000f,$dff096
     bra.s   .no_mu
 .mu_on:
+    clr.b   pt_paused
     jsr     pt_init
 .no_mu:
     ; [F5] ($54) = Zapisz postep kampanii na dysk
