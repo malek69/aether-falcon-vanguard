@@ -80,7 +80,8 @@ poly3d_render_mesh:
         cmp.w   #28,d6
         bge.s   .zok
         moveq   #28,d6
-.zok:   ext.l   d3
+.zok:   ext.l   d6
+        ext.l   d3
         asl.l   #8,d3
         divs.l  d6,d3
         add.l   #160,d3

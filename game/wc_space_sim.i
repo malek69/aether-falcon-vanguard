@@ -58,11 +58,7 @@ wc_setup_mission_entities:
 .enx:   addq.w  #1,d1
         dbf     d7,.elp
 
-        move.b  #1,pt_paused
-        move.w  #$000f,$dff096
-        move.b  #1,pt_use_battle
-        jsr     pt_init
-        clr.b   pt_paused
+
         movem.l (sp)+,d0-d3/a0
         rts
 
