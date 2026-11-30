@@ -4,8 +4,9 @@ pt_init:
     bset    #1,$bfe001
     lea     mod_data,a0
     tst.b   pt_use_battle
-    beq.s   *+8
+    beq.s   .pt_mok1
     lea     mod_battle_data,a0
+.pt_mok1:
     moveq   #0,d0
     move.b  950(a0),d0
     move.b  d0,pt_song_len
@@ -69,8 +70,9 @@ pt_music:
 
     lea     mod_data,a0
     tst.b   pt_use_battle
-    beq.s   *+8
+    beq.s   .pt_mok2
     lea     mod_battle_data,a0
+.pt_mok2:
     moveq   #0,d0
     move.w  pt_song_pos(pc),d0
     moveq   #0,d1
