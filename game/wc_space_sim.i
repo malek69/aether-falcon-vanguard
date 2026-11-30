@@ -50,7 +50,8 @@ wc_setup_mission_entities:
         move.w  #$000f,$dff096
         move.l  #mod_battle_data,pt_mod_ptr
         jsr     pt_init
-        clr.b   pt_paused  movem.l (sp)+,d0-d3/a0
+        clr.b   pt_paused
+        movem.l (sp)+,d0-d3/a0
         rts
 
 wc_update_and_render_space:
