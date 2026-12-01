@@ -16,6 +16,42 @@
 
 ---
 
+## [v0.3.2.0] — 2026-11-29 (Wielokolorowe Tekstury 3D AGA, Stacja Coriolis, Brama Skokowa & Przerywnik IPC)
+### Dodano
+- **32-stopniowe kolorowe cieniowanie `shade_lut_v2` i bank 4 tekstur 64×64 (`archive_proto/data/exo_textures.bin`):** tytanowy pancerz z iluminatorami, złote ogniwa solarne, czerwone osłony termiczne oraz turkusowe pierścienie plazmowe.
+- **Wieloczłonowa Stacja Coriolis 3D (14 wierzchołków) i 8-kątna Brama Skokowa 3D (16 wierzchołków):** bezpieczne rzutowanie bez ucinania trójkątów oraz aktywny przerywnik wektorowy **IPC (`vec_play_ipc_cutscene`)** przy skoku nadprzestrzennym (`[G]`).
+
+| <img src="docs/screenshots/v0320_01.png" width="260"> | <img src="docs/screenshots/v0320_03.png" width="260"> | <img src="docs/screenshots/v0320_06.png" width="260"> |
+|:---:|:---:|:---:|
+| **1. Intro wektorowe — Solis Prime** | **2. Kokpit FPP — Brama i Stacja Coriolis** | **3. Zejście nad teren wokselowy (`[P]`)** |
+
+---
+
+## [v0.3.1.0] — 2026-11-29 (Synchronizacja Silników AURA-3D v1.16.0 & Vector Engine v1.2.0 + Most IPC)
+### Dodano
+- **Dwukierunkowy protokół IPC między silnikami (`engine_ipc.i`, `vec_cutscene_module.i`):** 64-bajtowy kontrakt `VECT` w Fast RAM umożliwiający odtwarzanie wielotonowych scen wektorowych Eon wewnątrz potoku 3D AGA bez przerywania dźwięku `.MOD`.
+
+---
+
+## [v0.3.0.0] — 2026-11-28 (Kokpit 3D FPP, 6 Układów Gwiezdnych i Port Kosmiczny)
+### Dodano
+- **6 układów gwiezdnych:** *Solis Prime*, *Kharak-IV*, *Vespers Belt*, *Glacies-9*, *Aether-Ocean* oraz *Tartarus* z 24-bitowym oświetleniem AGA i Terminalem Portu Kosmicznego (`[T]`).
+
+| <img src="docs/screenshots/v0300_01.png" width="260"> | <img src="docs/screenshots/v0300_02.png" width="260"> | <img src="docs/screenshots/v0300_03.png" width="260"> |
+|:---:|:---:|:---:|
+| **1. Sektor Solis Prime** | **2. Podejście do Stacji Coriolis** | **3. Terminal Portu Kosmicznego** |
+
+---
+
+## [v0.2.0.6] — 2026-11-28 (3 Profesje, Przepustnica 0..4 i Radar 360°)
+- **3 odrębne rozgrywki dla profesji:** Pionier (`PIO`), Strażnik (`GRD`) i Inżynier (`ENG`), biegi ciągu `0..4`, dopalacz oraz obrotowy radar 360° z mapą pod `J`.
+
+| <img src="docs/screenshots/v0206_01.png" width="260"> | <img src="docs/screenshots/v0206_02.png" width="260"> | <img src="docs/screenshots/v0206_03.png" width="260"> |
+|:---:|:---:|:---:|
+| **1. Wybór profesji i ziarna SEED** | **2. Patrol nad powierzchnią** | **3. Mapa topograficzna (`[J]`)** |
+
+---
+
 ## v0.2.0.5 (2026-11-28)
 - 100% wokselowe bazy kolonii (ladowiska, kopuly, wieze) i krysztaly Aetheru w terenie.
 - Generator swiata z dowolnego 6-cyfrowego ziarna SEED bezposrednio w menu gry na MC68040.
@@ -33,6 +69,8 @@
 
 # Changelog
 
+---
+
 ## [v0.2.0.3] - 2026-11-27
 ### Naprawiono i zmieniono
 * Naprawiono 8-bajtowy stride trójkątów w siatkach 3D (`exo_ship_hud.i`, `exo_world_objs.i`), usuwając rozjechanie bryły myśliwca i dronów po wcześniejszych zmianach.
@@ -42,8 +80,6 @@
 * Zaktualizowano panoramiczne niebo 360° AGA (`data/exo_sky360.bin`) oraz portret oficera (`data/exo_portrait.bin`).
 
 <p align="right"><strong>Polski</strong> | <a href="CHANGELOG_EN.md">English</a> | <a href="README.md">README</a></p>
-
-# Changelog — AETHER FALCON: VANGUARD
 
 Wszystkie istotne zmiany w projekcie **AETHER FALCON: VANGUARD** są dokumentowane w tym pliku.
 
@@ -73,7 +109,7 @@ Wszystkie istotne zmiany w projekcie **AETHER FALCON: VANGUARD** są dokumentowa
 
 ## [v0.2.0.0] - 2026-11-26
 
-| <img src="docs/screenshots/v020_01_menu.png" width="260"> | <img src="docs/screenshots/v020_02_flight.png" width="260"> |
+| <img src="docs/screenshots/v020_01_menu.png" width="260"> |  |
 |:---:|:---:|
 | **1. Menu startowe i wybór roli / zapisu** | **2. Lot 360° Voxel Space 3D i radar** |
 
@@ -125,10 +161,7 @@ Wszystkie istotne zmiany w projekcie **AETHER FALCON: VANGUARD** są dokumentowa
 
 ## [v0.0.9] - 2026-11-25
 
-| <img src="docs/screenshots/v009_01_voxel_archipelago.png" width="280"> | <img src="docs/screenshots/v009_02_voxel_canyon.png" width="280"> | <img src="docs/screenshots/v009_03_voxel_citadel.png" width="280"> |
-|:---:|:---:|:---:|
-| **1. Wokselowy Ocean i Wyspy** | **2. Przelot 360° i Celownik 3D** | **3. Góry, Ląd i Modele 3D** |
-
+|  
 - **Silnik Wokselowy 3D dla 3 Misji (`src/af_voxel_world.i`):** proceduralny raycaster Voxel Space 3D (160 podwojnych kolumn = 320 px AGA, Y-buffer horyzontu) generujacy ocean, wyspy i gory w Misji 01, gleboki kanion gorski z rzeka w Misji 02 oraz wulkaniczny lad z wiezami cytadeli w Misji 03.
 - **Celownik 3D Lock-On i poprawka bliskiego planu (`src/af_gameplay_3d.i`):** przyklejenie ramki Lock-On do rzutowanej pozycji 3D dziobu wroga oraz klip bliskiego planu bryl 3D (`Z >= 180`).
 
@@ -151,10 +184,7 @@ Wszystkie istotne zmiany w projekcie **AETHER FALCON: VANGUARD** są dokumentowa
 
 ## [v0.0.5] - 2026-11-25
 
-| <img src="docs/screenshots/01_intro_topgun.png" width="210"> | <img src="docs/screenshots/02_intro_takeoff_logo.png" width="210"> | <img src="docs/screenshots/03_briefing_controls.png" width="210"> | <img src="docs/screenshots/04_gameplay_plasma_cannons.png" width="210"> |
-|:---:|:---:|:---:|:---:|
-| **1. Intro: Motocykl & Pilot** | **2. Briefing & Klawisze** | **3. Lot 3D & Działka** | **4. Raport Końcowy (Debriefing)** |
-
+|  |  
 - **Wieloaktowe Intro Top Gun (`src/af_vector_scenes.i`):** sekwencja dojazdu motocykla pod hangar Solis, podejścia pilota do kokpitu XF-14, startu z dopalaczem oraz pojawienia się logo i tytułu gry na tle lecącego w dal myśliwca.
 - **Podwójne wiązki działek plazmowych (`src/af_gameplay_3d.i`, `input_ctrl.i`):** natychmiastowy ostrzał działkami pod `Spacja / Fire / Alt / Enter` + salwy rakiet Multi-Lock.
 - **Klawiszologia na Briefingu i pod `H` wyłącznie w grze (`src/af_campaigns.i`, `hud_fps.i`):** czysty licznik `FPS` w Intro/Briefingu/Debriefingu oraz dedykowana tabela sterowania gry.
@@ -176,7 +206,6 @@ Wszystkie istotne zmiany w projekcie **AETHER FALCON: VANGUARD** są dokumentowa
 - **Boss Misji 03 (*Latajaca Forteca Lewiatan*) i eksplozje czasteczkowe 3D:** cytadela na koncu Misji 03 z **4 niezaleznymi reaktorami** *Multi-Lock*, rozbryzg 3D odlamkow z efektem wybuchu na kanale 3 ukladu Paula oraz pelna petla kampanii (`Misje 01 -> 02 -> 03 -> Final`).
 - **Optymalizacja FPS pod bazowa Amige 1200 (`68EC020` 14 MHz):** redukcja siatki terenu z `16x13` do `12x10` z szybkim wypelnianiem 32-bitowym bez narzutu Z-buffera, selektywne czyszczenie `zbuf_3d` wylacznie pod mysliwcem XF-14 oraz pelna kalibracja celownika i HUD w trybie `320x128`.
 
-<table><tr><td align="center"><img src="docs/screenshots/01_intro_solis.png" width="240" /><br/><sub><b>Intro: Lotniskowiec Solis (v0.0.3)</b></sub></td><td align="center"><img src="docs/screenshots/02_briefing_tactical.png" width="240" /><br/><sub><b>Briefing: Mapa N-gon (v0.0.3)</b></sub></td><td align="center"><img src="docs/screenshots/03_gameplay_3d_canyon.png" width="240" /><br/><sub><b>Lot 3D &amp; Kanion 12x10 (v0.0.3)</b></sub></td></tr></table>
 
 ---
 

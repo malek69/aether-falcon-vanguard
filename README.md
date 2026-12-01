@@ -42,7 +42,7 @@ Parametr w menu THEA1200 | Zalecane ustawienie | Korzyść w grze 3D AGA
 - **Hala Eskadry *TCS Aether*:** `[1]` / `Ogień` = start misji, `[2]` = powtórz intro 3D, `[3]` = wybór układu gwiezdnego (**Solis Prime**, **Kharak-IV**, **Tartarus**).
 - **W kosmosie:** `Mysz / Kursor` = sterowanie lotem, `LPM / F` = lasery *Pulse Mk-II*, `R` = rakiety, `E / T` = namierzanie celu, `P` = włącz/wyłącz cieniowaną krzywiznę planety AGA (*Frontier style*), `V` = wezwij wsparcie *TCS Support* (odnowienie tarcz i rakiet do 100%).
 
-## Galeria `v0.4.0.1` (Kokpit 3D FPP, 6 Układów Gwiezdnych i Port Kosmiczny)
+## Galeria (Silnik 3D AGA, Tekstury 64×64, Stacja Coriolis & Brama Skokowa)
 
 <table>
   <tr>

@@ -16,6 +16,42 @@
 
 ---
 
+## [v0.3.2.0] — 2026-11-29 (Multi-Ramp Color AGA 3D Textures, Coriolis Station, Jump Gate & IPC Cutscene)
+### Added
+- **32-Level Multi-Ramp Color `shade_lut_v2` & 4×(64×64) Texture Bank (`archive_proto/data/exo_textures.bin`):** titanium hull plating with lit windows, gold solar arrays, red thermal shielding, and cyan plasma rings.
+- **14-Vertex 3D Coriolis Station & 16-Vertex Octagonal Jump Gate:** near-plane guarded projection plus live **IPC vector cutscene (`vec_play_ipc_cutscene`)** at the Jump Gate (`[G]`).
+
+| <img src="docs/screenshots/v0320_01.png" width="260"> | <img src="docs/screenshots/v0320_03.png" width="260"> | <img src="docs/screenshots/v0320_06.png" width="260"> |
+|:---:|:---:|:---:|
+| **1. Vector Intro — Solis Prime** | **2. FPP Cockpit — Jump Gate & Coriolis** | **3. Planetary Voxel Descent (`[P]`)** |
+
+---
+
+## [v0.3.1.0] — 2026-11-29 (AURA-3D v1.16.0 & Vector Engine v1.2.0 Sync + IPC Cutscene Bridge)
+### Added
+- **Bidirectional Inter-Engine IPC Protocol (`engine_ipc.i`, `vec_cutscene_module.i`):** 64-byte `VECT` Fast RAM contract enabling multi-tone Eon vector cutscenes inside the 3D AGA pipeline without interrupting `.MOD` audio.
+
+---
+
+## [v0.3.0.0] — 2026-11-28 (3D FPP Cockpit, 6 Star Systems & Spaceport Terminal)
+### Added
+- **6 Star Systems:** *Solis Prime*, *Kharak-IV*, *Vespers Belt*, *Glacies-9*, *Aether-Ocean*, and *Tartarus* with 24-bit AGA lighting and Spaceport Terminal (`[T]`).
+
+| <img src="docs/screenshots/v0300_01.png" width="260"> | <img src="docs/screenshots/v0300_02.png" width="260"> | <img src="docs/screenshots/v0300_03.png" width="260"> |
+|:---:|:---:|:---:|
+| **1. Solis Prime Sector** | **2. Coriolis Station Approach** | **3. Spaceport Market Terminal** |
+
+---
+
+## [v0.2.0.6] — 2026-11-28 (3 Pilot Classes, Throttle 0..4 & 360° Radar)
+- **3 Distinct Class Campaigns:** Pioneer (`PIO`), Guardian (`GRD`), and Engineer (`ENG`), throttle gears `0..4`, afterburner, and 360° tactical map (`[J]`).
+
+| <img src="docs/screenshots/v0206_01.png" width="260"> | <img src="docs/screenshots/v0206_02.png" width="260"> | <img src="docs/screenshots/v0206_03.png" width="260"> |
+|:---:|:---:|:---:|
+| **1. Class & SEED Selection** | **2. Planetary Surface Patrol** | **3. Topographic Map (`[J]`)** |
+
+---
+
 ## v0.2.0.5 (2026-11-28)
 - 100% voxel-integrated colony bases (landing pads, domes, towers) and Aether crystals.
 - On-Amiga MC68040 world generator from any 6-digit SEED in the title menu.
@@ -36,6 +72,8 @@
 # Changelog — AETHER FALCON: VANGUARD
 
 All notable changes to **AETHER FALCON: VANGUARD** are documented in this file.
+
+---
 
 ---
 
@@ -63,7 +101,7 @@ All notable changes to **AETHER FALCON: VANGUARD** are documented in this file.
 
 ## [v0.2.0.0] - 2026-11-26
 
-| <img src="docs/screenshots/v020_01_menu.png" width="260"> | <img src="docs/screenshots/v020_02_flight.png" width="260"> |
+| <img src="docs/screenshots/v020_01_menu.png" width="260"> |  |
 |:---:|:---:|
 | **1. Title Menu: Role & Save Selection** | **2. 360° Voxel Space 3D Flight & Radar** |
 
@@ -115,10 +153,7 @@ All notable changes to **AETHER FALCON: VANGUARD** are documented in this file.
 
 ## [v0.0.9] - 2026-11-25
 
-| <img src="docs/screenshots/v009_01_voxel_archipelago.png" width="280"> | <img src="docs/screenshots/v009_02_voxel_canyon.png" width="280"> | <img src="docs/screenshots/v009_03_voxel_citadel.png" width="280"> |
-|:---:|:---:|:---:|
-| **1. Voxel Ocean & Islands** | **2. 360° Flight & 3D Lock-On** | **3. Voxel Mountains, Land & 3D Meshes** |
-
+|  
 - **3D Voxel Space Terrain Engine (`src/af_voxel_world.i`):** column-based Voxel Space raycaster (160 double columns = 320 px AGA with horizon Y-buffer) rendering animated ocean waves, sandy islands, and mountains in Mission 01, deep canyon cliffs & storm river in Mission 02, and volcanic terrain with citadel towers in Mission 03.
 - **3D Lock-On Reticle & Near-Plane Guard (`src/af_gameplay_3d.i`):** snapped Lock-On reticle to projected 3D enemy nose coordinates and added near-plane mesh clipping (`Z >= 180`).
 
@@ -133,10 +168,7 @@ All notable changes to **AETHER FALCON: VANGUARD** are documented in this file.
 
 ## [v0.0.7] - 2026-11-25
 
-| <img src="docs/screenshots/v007_01_gyruss_360_flight.png" width="210"> | <img src="docs/screenshots/v007_02_formations_360.png" width="210"> | <img src="docs/screenshots/v007_03_leviathan_boss_360.png" width="210"> | <img src="docs/screenshots/v007_04_gameover_debrief.png" width="210"> |
-|:---:|:---:|:---:|:---:|
-| **1. 360° Rigid XF-14 Flight** | **2. 360° Enemy Formations** | **3. 360° Leviathan Boss** | **4. Game Over / Debriefing** |
-
+|  |  
 - **Rigid 360-Degree Cylindrical Orientation for XF-14 Albatros (`src/af_gameplay_3d.i`, `src/aether_falcon.s`):** orthonormal *Gyruss / Tempest*-style rotation matrix keeping the nose aimed toward screen center, belly outward toward screen perimeter, and wings tangent along the circle; Up/Down controls adjust orbit radius without pitching the hull.
 - **Shield Damage System & Game Over / Debriefing Screen (`src/af_gameplay_3d.i`, `src/af_campaigns.i`):** full 2D 360-degree hit detection, state-colored shield bar (cyan/gold/red), red alert flash with `SHIELD HIT!` / `CRITICAL SHIELD!` HUD warnings, and dedicated `GAME OVER - XF-14 DESTROYED` debriefing screen with instant campaign restart on shield depletion.
 - **New 360-Degree Enemy Formations & Mission 03 Leviathan Boss Fight (`src/af_gameplay_3d.i`):** spiral and double-helix 360-degree enemy waves plus a centered Leviathan citadel featuring 4 orbiting 360-degree reactors and radial plasma barrages.
@@ -145,10 +177,7 @@ All notable changes to **AETHER FALCON: VANGUARD** are documented in this file.
 
 ## [v0.0.5] - 2026-11-25
 
-| <img src="docs/screenshots/01_intro_topgun.png" width="210"> | <img src="docs/screenshots/02_intro_takeoff_logo.png" width="210"> | <img src="docs/screenshots/03_briefing_controls.png" width="210"> | <img src="docs/screenshots/04_gameplay_plasma_cannons.png" width="210"> |
-|:---:|:---:|:---:|:---:|
-| **1. Intro: Bike & Pilot** | **2. Briefing & Controls** | **3. 3D Flight & Cannons** | **4. Sortie Report (Debriefing)** |
-
+|  |  
 - **Multi-Act Top Gun Intro (`src/af_vector_scenes.i`):** motorcycle arrival at Solis carrier deck, pilot boarding XF-14 cockpit, afterburner takeoff, and title/emblem reveal as the jet flies into the distance.
 - **Twin Plasma Cannon Beams (`src/af_gameplay_3d.i`, `input_ctrl.i`):** instant twin wingtip plasma beams on `Space / Fire / Alt / Enter` plus Multi-Lock missile salvos.
 - **Briefing Controls & Gameplay-Only `H` Help (`src/af_campaigns.i`, `hud_fps.i`):** clean `FPS`-only overlay on vector screens and dedicated game control map during 3D missions.
@@ -170,7 +199,6 @@ All notable changes to **AETHER FALCON: VANGUARD** are documented in this file.
 - **Mission 03 Boss (*Leviathan Flying Fortress*) & 3D Particle Explosions:** multi-part citadel at the end of Mission 03 featuring **4 independent reactors** targeted via *Multi-Lock*, 3D debris bursts with Paula channel 3 explosion SFX, and full campaign progression (`Missions 01 -> 02 -> 03 -> Finale`).
 - **FPS Optimization for Stock Amiga 1200 (`68EC020` 14 MHz):** reduced terrain mesh density from `16x13` to `12x10` with fast 32-bit painter spans bypassing Z-buffer overhead, selective `zbuf_3d` clearing strictly beneath the XF-14 fighter, and full `320x128` HUD/reticle coordinate alignment.
 
-<table><tr><td align="center"><img src="docs/screenshots/01_intro_solis.png" width="240" /><br/><sub><b>Intro: Solis Carrier (v0.0.3)</b></sub></td><td align="center"><img src="docs/screenshots/02_briefing_tactical.png" width="240" /><br/><sub><b>Briefing: N-gon Map (v0.0.3)</b></sub></td><td align="center"><img src="docs/screenshots/03_gameplay_3d_canyon.png" width="240" /><br/><sub><b>3D Flight &amp; 12x10 Canyon (v0.0.3)</b></sub></td></tr></table>
 
 ---
 
