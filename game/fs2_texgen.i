@@ -1,34 +1,23 @@
         section code,code
 ; ============================================================================
-; CZYSTE, JEDNORODNE POWIERZCHNIE PANCERZA (ZERO FALUJACYCH PASKOW W RUCHU)
+; WIELOKOLOROWE TEKSTURY 3D AGA 64x64 Z ILUMINATORAMI (z wydania v0.3.2.0)
+; Slot 0: Tytanowy pancerz z iluminatorami (TCS Aether)
+; Slot 1: Zlote ogniwa solarne i detale kadluba (Vanguard Mk-II)
+; Slot 2: Czerwone oslony termiczne z iluminatorami (Korsarze Kaelena Vane)
+; Slot 3: Turkusowe pierscienie plazmowe i reaktory (Okręt Flagowy / Brama)
 ; ============================================================================
 fs2_build_ship_textures:
-        movem.l d0-d2/a0,-(sp)
-        lea     uv_tex_bank,a0
-
-        ; Slot 0: GTC FENRIS (czysty stalowo-blekitny pancerz GTVA)
-        move.w  #1023,d0
-        move.l  #$92929292,d1           ; 146 ($92)
-.t0:    move.l  d1,(a0)+
-        dbf     d0,.t0
-
-        ; Slot 1: GTF HERCULES (jasny srebrzysto-blekitny kadlub eskadry)
-        move.w  #1023,d0
-        move.l  #$98989898,d1           ; 152 ($98)
-.t1:    move.l  d1,(a0)+
-        dbf     d0,.t1
-
-        ; Slot 2: SF MARA (ciemny szkarlatno-bordowy kadlub Shivan)
-        move.w  #1023,d0
-        move.l  #$b4b4b4b4,d1           ; 180 ($b4)
-.t2:    move.l  d1,(a0)+
-        dbf     d0,.t2
-
-        ; Slot 3: SD LUCIFER (gleboki rdzawo-czerwony pancerz liniowca Shivan)
-        move.w  #1023,d0
-        move.l  #$b2b2b2b2,d1           ; 178 ($b2)
-.t3:    move.l  d1,(a0)+
-        dbf     d0,.t3
-
-        movem.l (sp)+,d0-d2/a0
+        movem.l d0/a0-a1,-(sp)
+        lea     af_rich_textures,a0
+        lea     uv_tex_bank,a1
+        move.w  #4095,d0                ; 4 x 64x64 = 16384 bajty (4096 longwordow)
+.cp_tx: move.l  (a0)+,(a1)+
+        dbf     d0,.cp_tx
+        movem.l (sp)+,d0/a0-a1
         rts
+
+        section fastram_data,data
+        even
+af_rich_textures:
+        incbin  "../archive_proto/data/exo_textures.bin"
+        section code,code
