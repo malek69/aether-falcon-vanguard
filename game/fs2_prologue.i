@@ -391,7 +391,7 @@ fs2_stage_main_hall:
         dbf     d0,.mh_bh
         move.w  #174,d1
 .mh_bv: move.b  #158,(a0)
-        move.b  #158,279(a0)
+        move.b  #158,295(a0)
         adda.w  #320,a0
         dbf     d1,.mh_bv
 
@@ -507,15 +507,15 @@ fs2_stage_cmd_briefing:
         addq.w  #1,cam_yaw
         jsr     fs2_render_space_skybox
 
-        lea     chunky_buf+36*320+20,a0
-        move.w  #279,d0
+        lea     chunky_buf+36*320+12,a0
+        move.w  #295,d0
 .cb_bh: move.b  #158,(a0,d0.w)
         move.b  #158,174*320(a0,d0.w)
         move.b  #148,24*320(a0,d0.w)
         dbf     d0,.cb_bh
         move.w  #174,d1
 .cb_bv: move.b  #158,(a0)
-        move.b  #158,279(a0)
+        move.b  #158,295(a0)
         adda.w  #320,a0
         dbf     d1,.cb_bv
 
@@ -534,27 +534,27 @@ fs2_stage_cmd_briefing:
         lea     af_br_m3_0,a1
 .cb_drw:
         moveq   #0,d0                   ; Portret 0 = Kmd. Elena Vance
-        lea     chunky_buf+76*320+30,a3
+        lea     chunky_buf+76*320+20,a3
         bsr.w   af_draw_talking_head
 
         move.l  (a1),a2
-        lea     chunky_buf+74*320+88,a3
+        lea     chunky_buf+74*320+76,a3
         jsr     fs2_draw_mini_text
 
         move.l  4(a1),a2
-        lea     chunky_buf+90*320+88,a3
+        lea     chunky_buf+90*320+76,a3
         jsr     fs2_draw_mini_text
 
         move.l  8(a1),a2
-        lea     chunky_buf+106*320+88,a3
+        lea     chunky_buf+106*320+76,a3
         jsr     fs2_draw_mini_text
 
         move.l  12(a1),a2
-        lea     chunky_buf+122*320+88,a3
+        lea     chunky_buf+122*320+76,a3
         jsr     fs2_draw_mini_text
 
         move.l  16(a1),a2
-        lea     chunky_buf+138*320+88,a3
+        lea     chunky_buf+138*320+76,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_cb_nxt,a2
@@ -587,15 +587,15 @@ fs2_stage_mis_briefing:
         addq.w  #1,cam_yaw
         jsr     fs2_render_space_skybox
 
-        lea     chunky_buf+36*320+20,a0
-        move.w  #279,d0
+        lea     chunky_buf+36*320+12,a0
+        move.w  #295,d0
 .mb_bh: move.b  #190,(a0,d0.w)
         move.b  #190,174*320(a0,d0.w)
         move.b  #186,24*320(a0,d0.w)
         dbf     d0,.mb_bh
         move.w  #174,d1
 .mb_bv: move.b  #190,(a0)
-        move.b  #190,279(a0)
+        move.b  #190,295(a0)
         adda.w  #320,a0
         dbf     d1,.mb_bv
 
@@ -604,23 +604,23 @@ fs2_stage_mis_briefing:
         jsr     fs2_draw_mini_text
 
         moveq   #1,d0                   ; Portret 1 = Skrzydlowy / Oficer Taktyczny
-        lea     chunky_buf+74*320+30,a3
+        lea     chunky_buf+74*320+20,a3
         bsr.w   af_draw_talking_head
 
         lea     fs2_mis_l0,a2
-        lea     chunky_buf+72*320+88,a3
+        lea     chunky_buf+72*320+76,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mis_l1,a2
-        lea     chunky_buf+86*320+88,a3
+        lea     chunky_buf+86*320+76,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mis_l2,a2
-        lea     chunky_buf+100*320+88,a3
+        lea     chunky_buf+100*320+76,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mis_l3,a2
-        lea     chunky_buf+114*320+88,a3
+        lea     chunky_buf+114*320+76,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_eqp,a2

@@ -2143,6 +2143,8 @@ af_jg_exit:     dc.b "FIRE OR ESC  ABORT JUMP",0
 ; Kinowy 45-klatkowy tunel skoku nadprzestrzennego (Brama Skokowa [G])
 ; ============================================================================
 af_play_hyperspace_tunnel:
+        ; Najpierw odtworz pelny filmik wektorowy skoku Eon (AFSC)!
+        jsr     af_play_vector_jump
         movem.l d0-d7/a0-a3,-(sp)
         jsr     fs2_play_laser_sfx
         moveq   #44,d7
@@ -2194,8 +2196,51 @@ af_play_hyperspace_tunnel:
         move.b  #159,320(a0,d2.l)
 .ht_nx: dbf     d6,.ht_st
 
+        ; Zblizajaca sie 3D Brama Skokowa z wirujacym pierscieniem plazmowym (Z: 1350 -> 270)!
+        lea     zbuf_3d,a0
+        move.w  #40959,d0
+        move.l  #$7fff7fff,d1
+.ht_zb: move.l  d1,(a0)+
+        dbf     d0,.ht_zb
+
+        lea     sin_tab_1024,a0
+        move.w  d5,d0
+        lsl.w   #4,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d3
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d1
+        lea     rot_m00,a2
+        move.w  d1,(a2)
+        move.w  d3,2(a2)
+        clr.w   4(a2)
+        neg.w   d3
+        move.w  d3,6(a2)
+        move.w  d1,8(a2)
+        clr.w   10(a2)
+        clr.w   12(a2)
+        clr.w   14(a2)
+        move.w  #256,16(a2)
+
+        move.w  d5,d6
+        muls.w  #24,d6
+        neg.w   d6
+        add.w   #1350,d6                ; Z: 1350 -> 270 (przelot przez portal!)
+        lea     af_jumpgate_verts,a0
+        move.w  #af_jumpgate_vert_count,d7
+        lea     fs2_proj_verts,a1
+        clr.w   d4
+        clr.w   d5
+        jsr     transform_and_project_verts
+
+        lea     af_jumpgate_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
         lea     af_ht_txt,a2
-        lea     chunky_buf+118*320+74,a3
+        lea     chunky_buf+206*320+74,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
