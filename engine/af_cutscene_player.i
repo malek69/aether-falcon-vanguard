@@ -1,19 +1,28 @@
         section code,code
 ; ============================================================================
-; AETHER FALCON: VANGUARD - Wektorowy Odtwarzacz Intra Cel-Shaded (AFSC)
+; AETHER FALCON: VANGUARD - Wektorowy Odtwarzacz Przerywnikow Eon (AFSC)
+; Pelna zgodnosc z silnikiem 3D AGA (-m68040), ciagla muzyka .MOD, 32-bit fill
 ; ============================================================================
 
 AF_SCN_H        equ     256
 
 af_play_vector_intro:
+        lea     af_builtin_scene_intro,a0
+        bra.w   af_play_scene_from_ptr
+
+af_play_vector_jump:
+        lea     af_builtin_scene_jump,a0
+        bra.w   af_play_scene_from_ptr
+
+af_play_scene_from_ptr:
         movem.l d0-d7/a0-a6,-(sp)
-        lea     af_builtin_scene_intro,a4
+        move.l  a0,a4
         cmp.l   #$41465343,(a4)+        ; "AFSC"
         bne.w   .vi_done
         move.w  (a4)+,d7                ; num_acts
         ble.w   .vi_done
 
-        ; Zachowaj oryginalne 16 kolorow (240..255) z aga_pal256 przed nadpisaniem paleta sceny
+        ; Zachowaj kolory 240..255 z aga_pal256 przed nadpisaniem paleta sceny
         lea     aga_pal256+240*4,a0
         lea     af_pal_bak,a1
         moveq   #15,d0
@@ -51,15 +60,14 @@ af_play_vector_intro:
         ble.w   .vi_rest
         move.l  d3,af_total_dur
 
-        move.w  #28,cine_bar_h
-        move.b  #$ff,kbd_last_press
-        clr.b   mouse_lmb_click
-        moveq   #0,d5                   ; biezaca klatka intra
+        move.b  #$ff,kbd_held_raw
+        moveq   #0,d5                   ; biezaca klatka sceny
 
 .vi_lp: move.l  d5,-(sp)
         jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
+        jsr     pt_music
         move.l  (sp)+,d5
 
         move.l  af_acts_start,a4
@@ -68,38 +76,39 @@ af_play_vector_intro:
         bsr.w   af_render_frame
         move.l  (sp)+,d5
 
-        jsr     cine_draw_letterbox
+        ; Rysuj gorny i dolny pas kinowy letterbox (Y=0..25 oraz Y=228..255)
+        lea     chunky_buf,a0
+        move.w  #25*80-1,d0
+        moveq   #0,d1
+.lb_t:  move.l  d1,(a0)+
+        dbf     d0,.lb_t
+        lea     chunky_buf+228*320,a0
+        move.w  #28*80-1,d0
+.lb_b:  move.l  d1,(a0)+
+        dbf     d0,.lb_b
 
-        ; Wyrysuj napis aktu w dolnym pasie kinowym (Y=237)
+        ; Wyrysuj napis narratora w dolnym pasie kinowym (Y=238)
         lea     af_sub_buf,a2
-        lea     chunky_buf+237*320+16,a3
-        jsr     exo_hud_str
+        lea     chunky_buf+238*320+16,a3
+        jsr     fs2_draw_mini_text
 
-        clr.w   bbox_x1
-        move.w  #319,bbox_x2
-        clr.w   bbox_y1
-        move.w  #255,bbox_y2
         jsr     c2p_160x128_to_aga
 
         addq.l  #1,d5
         cmp.l   af_total_dur,d5
         bge.s   .vi_rest
 
-        ; Po pierwszych 25 klatkach (0.5s) pozwol pominac intro Spacja/Enter/ESC/LMB
-        cmp.l   #25,d5
+        ; Po pierwszych 20 klatkach pozwol pominac Spacja/Enter/ESC/LMB
+        cmp.l   #20,d5
         blt.s   .vi_lp
-        bne.s   .vi_chk
-        move.b  #$ff,kbd_last_press
-        clr.b   mouse_lmb_click
-.vi_chk:move.b  kbd_last_press,d0
-        cmp.b   #$40,d0                 ; Spacja
+        btst    #6,CIAAPRA
         beq.s   .vi_rest
-        cmp.b   #$44,d0                 ; Enter
+        cmp.b   #$40,kbd_held_raw
         beq.s   .vi_rest
-        cmp.b   #$45,d0                 ; ESC
+        cmp.b   #$44,kbd_held_raw
         beq.s   .vi_rest
-        tst.b   mouse_lmb_click
-        bne.s   .vi_rest
+        cmp.b   #$45,kbd_held_raw
+        beq.s   .vi_rest
         bra.w   .vi_lp
 
 .vi_rest:
@@ -111,8 +120,9 @@ af_play_vector_intro:
         dbf     d0,.rs_lp
         lea     aga_pal256,a0
         jsr     load_aga_256_palette
-        move.b  #$ff,kbd_last_press
-        clr.b   mouse_lmb_click
+        move.b  #$ff,kbd_held_raw
+.vi_rel:btst    #6,CIAAPRA
+        beq.s   .vi_rel
 .vi_done:
         movem.l (sp)+,d0-d7/a0-a6
         rts
@@ -149,7 +159,6 @@ af_render_frame:
         rts
 
 .render_act:
-        ; Skopiuj napis aktu do bufora z terminatorem NUL
         lea     af_sub_buf,a0
         move.w  d4,d0
         cmp.w   #50,d0
@@ -280,6 +289,7 @@ af_aw_fill_tri:
 
 .ylp:   move.w  a2,d3
         sub.w   a0,d3
+        beq.w   .nxt_y
         move.l  a0,d0
         swap    d0
         move.l  a2,d4
@@ -288,7 +298,8 @@ af_aw_fill_tri:
         move.w  d6,d2
         sub.w   a0,d2
         muls.w  d2,d4
-        divs.w  d3,d4
+        ext.l   d3
+        divs.l  d3,d4
         add.w   d0,d4
 
         move.w  a1,d3
@@ -301,7 +312,8 @@ af_aw_fill_tri:
         swap    d5
         sub.w   d0,d5
         muls.w  d2,d5
-        divs.w  d3,d5
+        ext.l   d3
+        divs.l  d3,d5
         add.w   d0,d5
         bra.s   .span
 .xb_eq0:move.w  d0,d5
@@ -318,7 +330,8 @@ af_aw_fill_tri:
         move.w  d6,d1
         sub.w   d3,d1
         muls.w  d1,d5
-        divs.w  d2,d5
+        ext.l   d2
+        divs.l  d2,d5
         add.w   d0,d5
         bra.s   .span
 .xb_eq1:move.l  a1,d5
@@ -337,7 +350,8 @@ af_aw_fill_tri:
         blt.s   .nxt_y
         move.w  d6,d0
         mulu.w  #320,d0
-        add.w   d4,d0
+        ext.l   d4
+        add.l   d4,d0
         lea     chunky_buf,a3
         add.l   d0,a3
         move.b  af_tri_col,d0
@@ -380,122 +394,14 @@ af_sub_buf:      ds.b 64
 
         section fastram_data,data
         even
-af_builtin_scene_intro: incbin "../data/scene_intro.bin"
+        IFD LANG_PL
+af_builtin_scene_intro: incbin "../assets/cine_intro_pl.bin"
+        even
+af_builtin_scene_jump:  incbin "../assets/mis_p1_a1_pl.bin"
+        ELSE
+af_builtin_scene_intro: incbin "../assets/cine_intro_en.bin"
+        even
+af_builtin_scene_jump:  incbin "../assets/mis_p1_a1_en.bin"
+        ENDC
         section code,code
-
-; ============================================================================
-; Wczytuje z dysku dowolny film wektorowy AFSC (sciezka w a0) do story_buf i odtwarza
-; ============================================================================
-af_play_disk_cutscene:
-        movem.l d0-d7/a0-a6,-(sp)
-        move.l  a0,d1
-        jsr     exo_open_dos
-        beq.w   .dc_end
-        move.l  #1005,d2
-        jsr     -30(a6)
-        move.l  d0,d4
-        beq.s   .dc_cls
-        move.l  d4,d1
-        move.l  #story_buf,d2
-        move.l  #2048,d3
-        jsr     -42(a6)
-        move.l  d4,d1
-        jsr     -36(a6)
-.dc_cls:jsr     exo_close_dos
-        lea     story_buf,a0
-        cmp.l   #$41465343,(a0)
-        bne.s   .dc_end
-        bsr.w   af_play_scene_from_ptr
-.dc_end:movem.l (sp)+,d0-d7/a0-a6
-        rts
-
-af_play_scene_from_ptr:
-        movem.l d0-d7/a0-a6,-(sp)
-        move.l  a0,a4
-        cmp.l   #$41465343,(a4)+
-        bne.w   .sp_done
-        move.w  (a4)+,d7
-        ble.w   .sp_done
-        lea     aga_pal256+240*4,a0
-        lea     af_pal_bak,a1
-        moveq   #15,d0
-.bk2:   move.l  (a0),(a1)+
-        move.l  (a4)+,(a0)+
-        dbf     d0,.bk2
-        lea     aga_pal256,a0
-        jsr     load_aga_256_palette
-        move.l  a4,af_acts_start
-        move.w  d7,af_num_acts
-        move.l  a4,a0
-        move.w  d7,d1
-        subq.w  #1,d1
-        moveq   #0,d3
-.sm2:   moveq   #0,d0
-        move.w  (a0)+,d0
-        add.l   d0,d3
-        addq.l  #2,a0
-        move.w  (a0)+,d0
-        add.w   d0,a0
-        move.w  (a0)+,d2
-        subq.w  #1,d2
-        blt.s   .sn2
-.sp2:   moveq   #0,d0
-        move.b  1(a0),d0
-        addq.l  #2,a0
-        lsl.w   #3,d0
-        add.w   d0,a0
-        dbf     d2,.sp2
-.sn2:   dbf     d1,.sm2
-        tst.l   d3
-        ble.w   .rs2
-        move.l  d3,af_total_dur
-        move.w  #28,cine_bar_h
-        move.b  #$ff,kbd_last_press
-        clr.b   mouse_lmb_click
-        moveq   #0,d5
-.lp2:   move.l  d5,-(sp)
-        jsr     wait_vbl
-        jsr     input_update_controls
-        jsr     thea1200_read_peripherals
-        move.l  (sp)+,d5
-        move.l  af_acts_start,a4
-        move.w  af_num_acts,d7
-        move.l  d5,-(sp)
-        bsr.w   af_render_frame
-        move.l  (sp)+,d5
-        jsr     cine_draw_letterbox
-        lea     af_sub_buf,a2
-        lea     chunky_buf+237*320+16,a3
-        jsr     exo_hud_str
-        clr.w   bbox_x1
-        move.w  #319,bbox_x2
-        clr.w   bbox_y1
-        move.w  #255,bbox_y2
-        jsr     c2p_160x128_to_aga
-        addq.l  #1,d5
-        cmp.l   af_total_dur,d5
-        bge.s   .rs2
-        cmp.l   #20,d5
-        blt.s   .lp2
-        move.b  kbd_last_press,d0
-        cmp.b   #$40,d0
-        beq.s   .rs2
-        cmp.b   #$44,d0
-        beq.s   .rs2
-        cmp.b   #$45,d0
-        beq.s   .rs2
-        tst.b   mouse_lmb_click
-        bne.s   .rs2
-        bra.w   .lp2
-.rs2:   lea     af_pal_bak,a0
-        lea     aga_pal256+240*4,a1
-        moveq   #15,d0
-.rl2:   move.l  (a0)+,(a1)+
-        dbf     d0,.rl2
-        lea     aga_pal256,a0
-        jsr     load_aga_256_palette
-        move.b  #$ff,kbd_last_press
-        clr.b   mouse_lmb_click
-.sp_done:
-        movem.l (sp)+,d0-d7/a0-a6
-        rts
+        even

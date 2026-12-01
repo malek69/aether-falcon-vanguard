@@ -3,13 +3,13 @@
 <p align="right"><a href="README.md">Polski</a> | <strong>English</strong> | <a href="CHANGELOG_EN.md">Changelog</a> | <a href="archive_proto/">Archive v0.3.x</a></p>
 
 <div align="center">
-  <h1>AETHER FALCON: VANGUARD — v0.4.0.1</h1>
+  <h1>AETHER FALCON: VANGUARD — v0.4.1.0</h1>
   <p><strong>MC68040 Assembly 3D Space Combat Simulator for THEA1200 / Amiga 1200 AGA (320×256, 256 Colors)</strong></p>
 </div>
 
 ---
 
-## Downloads (`v0.4.0.1` — THEA1200)
+## Downloads (`v0.4.1.0` — THEA1200)
 
 | Build Profile (`--profile`) | Target Hardware | Release Packages |
 | :--- | :--- | :--- |
@@ -30,7 +30,7 @@ This project targets **THEA1200 (`MC68040 + Fast RAM + AGA`, full PAL `320×256`
 
 ---
 
-## What's New in `v0.4.0.1`
+## What's New in `v0.4.1.0`
 
 - **Unified `-m68040` 3D AGA Engine (`game/main.s`, `engine/aura3d_v2.i`):**
   - Full 3-act 3D cinematic intro (*Year 2384 — **TCS Aether** carrying 40,000 souls under attack by **Kaelen Vane** corsairs*).
@@ -66,6 +66,8 @@ This project targets **THEA1200 (`MC68040 + Fast RAM + AGA`, full PAL `320×256`
 | **`R`** / **RMB** | Launch guided missile |
 | **`E`** | Auto-target nearest hostile fighter |
 | **`T`** | Cycle through all ships on the 3D radar |
+| **`D`** | Dock at Coriolis Orbital Station (service & upgrades) |
+| **`G`** | Hyperspace jump to next star system (vector cutscene) |
 | **`P`** | Toggle *Frontier*-style shaded AGA planetary horizon |
 | **`V`** | Call *TCS Support* (restores shields, weapon energy & missiles to 100%) |
 | **`+` / `-`** (Numpad) | Adjust engine throttle (`THR`) |

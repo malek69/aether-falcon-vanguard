@@ -4,6 +4,15 @@
 
 ---
 
+## [v0.4.1.0] — 2026-12-01 (Eon Vector Prolog AFSC, 3D Coriolis Station, Docking Terminal [D] & Jump Gate [G])
+### Added
+- **Eon Vector Prolog (`engine/af_cutscene_player.i`, `assets/cine_intro_*.bin`):** full 4-act N-gon vector cutscene with 32-bit polygon fill, letterbox framing, and narrator captions at game start and during hyperspace jumps (`[G]`).
+- **14-Vertex 3D Coriolis Orbital Station (`game/fs2_models.i`, `game/fs2_world.i`):** rotating orbital station mapped with lit-window titanium and gold solar array textures.
+- **Coriolis Orbital Port Terminal (`[D]`):** in-flight docking menu offering full service, *Pulse Mk-IV* cannon upgrade, and `160`-capacity shield booster.
+- **3 Distinct Campaign Missions & *Cdr. Elena Vance* Briefings (`game/fs2_prologue.i`, `game/main.s`):** escalating *Kaelen Vane* fleets across **Solis Prime**, **Kharak-IV**, and **Tartarus** with automatic campaign progression.
+
+---
+
 ## [v0.4.0.1] — 2026-12-01 (THEA1200 `-m68040` 3D Combat Engine, Multi-Color 64×64 Textures, 3 Star Systems & Frontier AGA Horizon)
 ### Added
 - **Unified `-m68040` 3D AGA Core (`game/main.s`, `game/fs2_world.i`, `engine/aura3d_v2.i`):** seamless 3-act 3D intro (*TCS Aether* vs *Kaelen Vane* corsairs), Vanguard Flight Deck, *Cdr. Elena Vance* briefings (`PL` & `EN`), and 50 FPS space dogfights with full Z-buffering (`8190`) and *Z-near guard (`$ffff`)*.

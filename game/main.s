@@ -23,7 +23,33 @@ start:
     move.b  #1,in_space_mode
     move.b  #1,cam_3d_active
 
+    jsr     af_play_vector_intro
     jsr     fs2_run_full_prologue
+    lea     fs2_ships+5*32,a0
+    move.l  #-420<<16,(a0)
+    move.l  #60<<16,4(a0)
+    move.l  #1050<<16,8(a0)
+    clr.l   12(a0)
+    clr.w   16(a0)
+    clr.l   18(a0)
+    clr.w   22(a0)
+    move.w  #9999,24(a0)
+    move.w  #9999,26(a0)
+    move.b  #4,28(a0)
+    move.b  #2,29(a0)
+    clr.w   30(a0)
+    move.w  #90,d1
+    move.b  af_sys_idx,d0
+    cmp.b   #1,d0
+    bne.s   .st_hp2
+    move.w  #140,d1
+    bra.s   .st_set
+.st_hp2:cmp.b   #2,d0
+    bne.s   .st_set
+    move.w  #180,d1
+.st_set:lea     fs2_ships,a0
+    move.w  d1,24(a0)
+    move.w  d1,2*32+24(a0)
     clr.w   user_yaw
     clr.w   user_pitch
     clr.l   cam_x
@@ -82,7 +108,7 @@ fs2_show_title_screen:
         ; Rysuj gwiazdy w tle
         jsr     fs2_render_space_skybox
 
-        ; Ramka odprawy GTVA (X=24..296, Y=48..196)
+        ; Ramka odprawy VANGUARD (X=24..296, Y=48..196)
         lea     chunky_buf+48*320+24,a0
         move.w  #271,d0
 .bx_h:  move.b  #158,(a0,d0.w)
@@ -134,7 +160,7 @@ fs2_show_title_screen:
         rts
 
 fs2_ttl_1:      dc.b "FREESPACE DWA EDYCJA AGA",0
-fs2_ttl_2:      dc.b "SEKTOR CAPELLA  OBRONA GTVA",0
+fs2_ttl_2:      dc.b "SEKTOR SOLIS  OBRONA VANGUARD",0
 fs2_ttl_3:      dc.b "UZBROJENIE  DZIALKA SUBACH HL",0
 fs2_ttl_4:      dc.b "RAKIETY  GLOWICE MX PIECDZIESIAT",0
 fs2_ttl_5:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY START",0
@@ -142,7 +168,7 @@ fs2_ttl_5:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY START",0
 
 
 ; ============================================================================
-; EKRAN ZWYCIESTWA / PODSUMOWANIA MISJI GTVA (PO ZNISZCZENIU ESKADRY SHIVAN)
+; EKRAN ZWYCIESTWA / PODSUMOWANIA MISJI VANGUARD (PO ZNISZCZENIU ESKADRY VANE)
 ; ============================================================================
 fs2_check_victory:
         cmp.w   #2,fs2_stage
@@ -164,7 +190,7 @@ fs2_check_victory:
 
         jsr     fs2_render_space_skybox
 
-        ; Ramka podsumowania misji GTVA (X=24..296, Y=48..196)
+        ; Ramka podsumowania misji VANGUARD (X=24..296, Y=48..196)
         lea     chunky_buf+48*320+24,a0
         move.w  #271,d0
 .vh_lp: move.b  #158,(a0,d0.w)
@@ -216,30 +242,46 @@ fs2_check_victory:
 
 .vc_rst:clr.w   fs2_kills
         clr.w   fs2_stage
-        lea     fs2_ships,a0
-        move.w  #90,24(a0)
+        addq.b  #1,af_sys_idx
+        cmp.b   #3,af_sys_idx
+        blt.s   .vc_s_ok
+        clr.b   af_sys_idx
+.vc_s_ok:
+        move.w  #90,d1
+        move.b  af_sys_idx,d0
+        cmp.b   #1,d0
+        bne.s   .vc_hp2
+        move.w  #140,d1
+        bra.s   .vc_set
+.vc_hp2:cmp.b   #2,d0
+        bne.s   .vc_set
+        move.w  #180,d1
+.vc_set:lea     fs2_ships,a0
+        move.w  d1,24(a0)
         move.w  #600,1*32+24(a0)
-        move.w  #90,2*32+24(a0)
+        move.w  d1,2*32+24(a0)
         clr.w   4*32+24(a0)
-        move.w  #100,player_shield
+        move.w  af_max_shield,player_shield
         move.w  #1,fs2_msg_id
         move.w  #180,fs2_msg_timer
         move.b  #$ff,kbd_held_raw
 .rel_v: btst    #6,CIAAPRA
         beq.s   .rel_v
+        jsr     fs2_stage_cmd_briefing
+        jsr     fs2_stage_mis_briefing
         movem.l (sp)+,d0-d7/a0-a3
 .cv_dn: rts
 
-fs2_vic_1:      dc.b "MISJA GTVA ZAKONCZONA SUKCESEM",0
-fs2_vic_2:      dc.b "SEKTOR CAPELLA ZABEZPIECZONY",0
-fs2_vic_3:      dc.b "FLOTA SHIVAN LUCIFER ODPERA",0
+fs2_vic_1:      dc.b "MISJA VANGUARD ZAKONCZONA SUKCESEM",0
+fs2_vic_2:      dc.b "UKLAD SEKTORA SOLIS ZABEZPIECZONY",0
+fs2_vic_3:      dc.b "FLOTA KAELENA VANE ROZBITA",0
 fs2_vic_4:      dc.b "POTWIERDZONE ZESTRZELENIA",0
 fs2_vic_5:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY GRAC",0
         even
 
 
 ; ============================================================================
-; EKRAN PORAZKI / KATAPULTOWANIA GTVA (GDY TARCZE GRACZA SPADNA DO ZERA)
+; EKRAN PORAZKI / KATAPULTOWANIA VANGUARD (GDY TARCZE GRACZA SPADNA DO ZERA)
 ; ============================================================================
 fs2_check_defeat:
         tst.w   player_shield
@@ -302,7 +344,7 @@ fs2_check_defeat:
 
 .df_rst:clr.w   fs2_kills
         clr.w   fs2_stage
-        move.w  #100,player_shield
+        move.w  af_max_shield,player_shield
         move.w  #1,fs2_msg_id
         move.w  #180,fs2_msg_timer
         lea     fs2_ships,a0
@@ -318,9 +360,10 @@ fs2_check_defeat:
 
 fs2_def_1:      dc.b "KADLUB PRZEBITY  KATAPULTOWANIE",0
 fs2_def_2:      dc.b "MYSLIWIEC GTF HERCULES ZNISZCZONY",0
-fs2_def_3:      dc.b "SEKTOR CAPELLA UTRACONY",0
+fs2_def_3:      dc.b "SEKTOR SOLIS UTRACONY",0
 fs2_def_4:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY PONOWIC",0
         even
+    include "af_cutscene_player.i"
     include "fs2_prologue.i"
     include "fs2_story_data.i"
 

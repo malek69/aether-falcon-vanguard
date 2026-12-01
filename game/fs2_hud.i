@@ -818,7 +818,7 @@ fs2_draw_radio_comms:
         bsr.w   fs2_draw_mini_text
 .cm_dn: rts
 
-fs2_msg_1:      dc.b "DOWODZTWO ATAKOWAC ESKADRY KORSARZY VANE",0
+fs2_msg_1:      dc.b "VANCE ATAKOWAC KORSARZY VANE",0
 fs2_msg_2:      dc.b "ALFA JEDEN RAKIETA ODPALONA",0
 fs2_msg_3:      dc.b "ALFA DWA CEL ZNISZCZONY",0
 fs2_msg_4:      dc.b "ALARM KRYTYCZNY STAN TARCZ",0

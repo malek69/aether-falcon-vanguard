@@ -4,6 +4,15 @@
 
 ---
 
+## [v0.4.1.0] — 2026-12-01 (Prolog Wektorowy Eon AFSC, Stacja Orbitalna Coriolis 3D, Dokowanie [D] & Skok Nadprzestrzenny [G])
+### Dodano
+- **Wektorowy Prolog Eon (`engine/af_cutscene_player.i`, `assets/cine_intro_*.bin`):** pełny 4-aktowy prolog wektorowy z 32-bitowym wypełnianiem wielokątów N-gon, pasami kinowymi letterbox i narratorem na starcie gry oraz przy skoku nadprzestrzennym (`[G]`).
+- **14-wierzchołkowa Stacja Orbitalna Coriolis 3D (`game/fs2_models.i`, `game/fs2_world.i`):** obracająca się wokół własnej osi stacja na orbicie z teksturami iluminatorów i złotych ogniw solarnych.
+- **Terminal Portu Orbitalnego Coriolis (`[D]`):** dokowanie w locie z możliwością pełnego serwisu, ulepszenia działek do *Pulse Mk-IV* oraz wzmocnienia generatora tarcz do `160` punktów.
+- **3 unikalne misje kampanii z dedykowanymi odprawami Kmd. Eleny Vance (`game/fs2_prologue.i`, `game/main.s`):** rosnąca siła floty *Kaelena Vane'a* w układach **Solis Prime**, **Kharak-IV** i **Tartarus** oraz automatyczny awans po zwycięstwie.
+
+---
+
 ## [v0.4.0.1] — 2026-12-01 (THEA1200 `-m68040` 3D Combat Engine, Wielokolorowe Tekstury 64×64, 3 Układy & Horyzont Planety Frontier AGA)
 ### Dodano
 - **Zunifikowany rdzeń 3D AGA `-m68040` (`game/main.s`, `game/fs2_world.i`, `engine/aura3d_v2.i`):** bezszwowe 3-aktowe intro 3D (*TCS Aether* kontra korsarze *Kaelena Vane'a*), Hala Eskadry Vanguard, odprawy *Kmd. Eleny Vance* (`PL` i `EN`) oraz walka w przestrzeni 50 FPS z pełnym Z-buforem (`8190`) i zabezpieczeniem *Z-near guard (`$ffff`)*.

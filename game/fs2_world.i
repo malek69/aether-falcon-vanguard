@@ -136,17 +136,41 @@ fs2_update_and_draw_world:
         bne.s   .chk_sup
         move.b  #$ff,kbd_held_raw
         eor.b   #1,af_planet_vis
-        bra.s   .chk_e
+        bra.w   .chk_e
 
         ; Klawisz V ($34) = wezwanie statku wsparcia TCS Support (tarcze + rakiety 100%)
 .chk_sup:
         cmp.b   #$34,kbd_held_raw
+        bne.s   .chk_dock
+        move.b  #$ff,kbd_held_raw
+        move.w  af_max_shield,player_shield
+        move.w  #256,weapon_energy
+        clr.w   fs2_msl_cd
+        move.w  #1,fs2_msg_id
+        move.w  #150,fs2_msg_timer
+        jsr     fs2_play_laser_sfx
+        bra.w   .chk_e
+
+        ; Klawisz G ($24) = Skok Nadprzestrzenny (przerywnik wektorowy Eon + zmiana ukladu!)
+.chk_jump:
+        cmp.b   #$24,kbd_held_raw
+        bne.s   .chk_dock
+        move.b  #$ff,kbd_held_raw
+        jsr     af_play_vector_jump
+        addq.b  #1,af_sys_idx
+        cmp.b   #3,af_sys_idx
+        blt.s   .jmp_ok
+        clr.b   af_sys_idx
+.jmp_ok:move.w  #1,fs2_msg_id
+        move.w  #150,fs2_msg_timer
+        bra.w   .chk_e
+
+        ; Klawisz D ($22) = dokowanie w Stacji Orbitalnej Coriolis
+.chk_dock:
+        cmp.b   #$22,kbd_held_raw
         bne.s   .chk_e
         move.b  #$ff,kbd_held_raw
-        move.w  #100,player_shield
-        move.w  #256,weapon_energy
-        move.b  #8,fs2_draw_mission_obj
-        jsr     fs2_play_laser_sfx
+        bsr.w   af_dock_station_terminal
 
 .chk_e:
         ; Klawisz E ($12) = auto-namierzanie najblizszego wroga
@@ -268,7 +292,14 @@ fs2_update_and_draw_world:
         asr.l   #6,d6
 
         move.b  28(a4),d0
-        cmp.b   #3,d0
+        cmp.b   #4,d0
+        bne.s   .m_ncor
+        addq.w  #2,22(a4)               ; powolny obrot osiowy stacji Coriolis
+        lea     af_coriolis_verts,a0
+        move.w  #af_coriolis_vert_count,d0
+        lea     af_coriolis_mesh,a3
+        bra.s   .m_go
+.m_ncor:cmp.b   #3,d0
         beq.s   .m_cap
         cmp.b   #2,d0
         beq.s   .m_fen
@@ -1787,8 +1818,17 @@ fs2_mission_director:
 
         ; Obaj zwiadowcy zniszczeni! Aktywuj Etap 1: Skok niszczyciela SD LUCIFER (slot 4)
         move.w  #1,fs2_stage
-        move.w  #220,4*FS2_SHIP_SIZE+24(a0)
-        move.w  #220,4*FS2_SHIP_SIZE+26(a0)
+        move.w  #220,d1
+        move.b  af_sys_idx,d0
+        cmp.b   #1,d0
+        bne.s   .bs_hp2
+        move.w  #320,d1
+        bra.s   .bs_set
+.bs_hp2:cmp.b   #2,d0
+        bne.s   .bs_set
+        move.w  #450,d1
+.bs_set:move.w  d1,4*FS2_SHIP_SIZE+24(a0)
+        move.w  d1,4*FS2_SHIP_SIZE+26(a0)
         move.l  cam_x,d1
         add.l   #420<<16,d1
         move.l  d1,4*FS2_SHIP_SIZE(a0)
@@ -1815,3 +1855,133 @@ fs2_mission_director:
         move.w  #2,fs2_stage            ; Etap 2 -> wyzwala ekran zwyciestwa misji!
 .md_dn: movem.l (sp)+,d0-d2/a0
         rts
+
+
+; ============================================================================
+; TERMINAL PORTU ORBITALNEGO CORIOLIS ([D]) — SERWIS & ULEPSZENIA
+; ============================================================================
+af_dock_station_terminal:
+        movem.l d0-d7/a0-a3,-(sp)
+        jsr     fs2_play_laser_sfx
+.dk_lp: jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     pt_music
+
+        lea     chunky_buf,a0
+        move.w  #20479,d0
+        moveq   #0,d1
+.dk_cl: move.l  d1,(a0)+
+        dbf     d0,.dk_cl
+
+        addq.w  #1,cam_yaw
+        jsr     fs2_render_space_skybox
+
+        ; Ramka Terminala Coriolis (X=20..300, Y=36..210)
+        lea     chunky_buf+36*320+20,a0
+        move.w  #279,d0
+.dk_bh: move.b  #190,(a0,d0.w)
+        move.b  #190,174*320(a0,d0.w)
+        move.b  #186,24*320(a0,d0.w)
+        dbf     d0,.dk_bh
+        move.w  #174,d1
+.dk_bv: move.b  #190,(a0)
+        move.b  #190,279(a0)
+        adda.w  #320,a0
+        dbf     d1,.dk_bv
+
+        lea     af_dk_hdr,a2
+        lea     chunky_buf+46*320+52,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_dk_opt1,a2
+        lea     chunky_buf+74*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_dk_opt2,a2
+        lea     chunky_buf+96*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_dk_opt3,a2
+        lea     chunky_buf+118*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_dk_stat,a2
+        tst.b   af_wpn_level
+        beq.s   .dk_st
+        lea     af_dk_stat2,a2
+.dk_st: lea     chunky_buf+148*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_dk_exit,a2
+        lea     chunky_buf+184*320+44,a3
+        jsr     fs2_draw_mini_text
+
+        jsr     c2p_160x128_to_aga
+
+        ; [1] ($01) = Pelny serwis (tarcze + bron + rakiety)
+        cmp.b   #$01,kbd_held_raw
+        bne.s   .dk_k2
+        move.b  #$ff,kbd_held_raw
+        move.w  af_max_shield,player_shield
+        move.w  #256,weapon_energy
+        clr.w   fs2_msl_cd
+        jsr     fs2_play_laser_sfx
+        bra.w   .dk_lp
+
+        ; [2] ($02) = Ulepszenie dzialek Pulse Mk-IV
+.dk_k2: cmp.b   #$02,kbd_held_raw
+        bne.s   .dk_k3
+        move.b  #$ff,kbd_held_raw
+        move.b  #1,af_wpn_level
+        move.w  #256,weapon_energy
+        jsr     fs2_play_laser_sfx
+        bra.w   .dk_lp
+
+        ; [3] ($03) = Wzmocnienie tarcz do 160
+.dk_k3: cmp.b   #$03,kbd_held_raw
+        bne.s   .dk_kex
+        move.b  #$ff,kbd_held_raw
+        move.w  #160,af_max_shield
+        move.w  #160,player_shield
+        jsr     fs2_play_laser_sfx
+        bra.w   .dk_lp
+
+.dk_kex:btst    #6,CIAAPRA
+        beq.s   .dk_out
+        cmp.b   #$40,kbd_held_raw
+        beq.s   .dk_out
+        cmp.b   #$44,kbd_held_raw
+        beq.s   .dk_out
+        cmp.b   #$45,kbd_held_raw
+        bne.w   .dk_lp
+
+.dk_out:move.b  #$ff,kbd_held_raw
+.dk_rel:btst    #6,CIAAPRA
+        beq.s   .dk_rel
+        movem.l (sp)+,d0-d7/a0-a3
+        rts
+
+        section fastram_data,data
+        even
+af_max_shield:  dc.w 100
+af_wpn_level:   dc.b 0,0
+        IFD LANG_PL
+af_dk_hdr:      dc.b "STACJA ORBITALNA CORIOLIS  PORT",0
+af_dk_opt1:     dc.b "1  SERWIS TARCZE BRON RAKIETY 100",0
+af_dk_opt2:     dc.b "2  STOCZNIA DZIALKA PULSE MK4",0
+af_dk_opt3:     dc.b "3  GENERATOR TARCZ WZMOCNIONY 160",0
+af_dk_stat:     dc.b "STAN  UZBROJENIE STANDARD MK2",0
+af_dk_stat2:    dc.b "STAN  DZIALKA PULSE MK4 AKTYWNE",0
+af_dk_exit:     dc.b "OGIEN LUB SPACJA  ODLOT ZE STACJI",0
+        ELSE
+af_dk_hdr:      dc.b "CORIOLIS ORBITAL STATION  DOCK",0
+af_dk_opt1:     dc.b "1  FULL SERVICE SHIELDS AND AMMO",0
+af_dk_opt2:     dc.b "2  SHIPYARD UPGRADE PULSE MK4",0
+af_dk_opt3:     dc.b "3  SHIELD BOOSTER CAPACITY 160",0
+af_dk_stat:     dc.b "STATUS  STANDARD PULSE MK2 GUNS",0
+af_dk_stat2:    dc.b "STATUS  HEAVY PULSE MK4 ONLINE",0
+af_dk_exit:     dc.b "FIRE OR SPACE  LAUNCH FROM DOCK",0
+        ENDC
+        section code,code
+        even

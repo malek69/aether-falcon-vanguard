@@ -460,23 +460,33 @@ fs2_stage_cmd_briefing:
         lea     chunky_buf+46*320+76,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_cmd_l0,a2
+        lea     af_br_m1_0,a1
+        move.b  af_sys_idx,d0
+        cmp.b   #1,d0
+        bne.s   .cb_s2
+        lea     af_br_m2_0,a1
+        bra.s   .cb_drw
+.cb_s2: cmp.b   #2,d0
+        bne.s   .cb_drw
+        lea     af_br_m3_0,a1
+.cb_drw:
+        move.l  (a1),a2
         lea     chunky_buf+74*320+32,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_cmd_l1,a2
+        move.l  4(a1),a2
         lea     chunky_buf+90*320+32,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_cmd_l2,a2
+        move.l  8(a1),a2
         lea     chunky_buf+106*320+32,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_cmd_l3,a2
+        move.l  12(a1),a2
         lea     chunky_buf+122*320+32,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_cmd_l4,a2
+        move.l  16(a1),a2
         lea     chunky_buf+138*320+32,a3
         jsr     fs2_draw_mini_text
 
@@ -634,4 +644,48 @@ fs2_mb_go:      dc.b "PRESS FIRE TO LAUNCH FIGHTER",0
 
         even
 af_sys_idx:     dc.b 0
-af_planet_vis:  dc.b 1
+af_planet_vis:  dc.b 0
+
+        even
+af_br_m1_0: dc.l af_b1_0,af_b1_1,af_b1_2,af_b1_3,af_b1_4
+af_br_m2_0: dc.l af_b2_0,af_b2_1,af_b2_2,af_b2_3,af_b2_4
+af_br_m3_0: dc.l af_b3_0,af_b3_1,af_b3_2,af_b3_3,af_b3_4
+
+        IFD LANG_PL
+af_b1_0: dc.b "MISJA 1  SOLIS PRIME  ORBITA AETHER",0
+af_b1_1: dc.b "KORSARZE VANE ATAKUJA NASZ REAKTOR",0
+af_b1_2: dc.b "OSLON KRAZOWNIK TCS AETHER NA ORBICIE",0
+af_b1_3: dc.b "ZESTRZEL ZWIADOWCOW I KORWETE WROGA",0
+af_b1_4: dc.b "POWODZENIA PILOCIE ESKADRY VANGUARD",0
+
+af_b2_0: dc.b "MISJA 2  KHARAK IV  BRAMA SKOKOWA",0
+af_b2_1: dc.b "PIRACI ZABLOKOWALI WEZEL SKOKU SOLIS",0
+af_b2_2: dc.b "PRZELAM OBRONE CIEZKICH MYSLIWCOW",0
+af_b2_3: dc.b "I ZNISZCZ KRAZOWNIK OBLĘZNICZY VANE",0
+af_b2_4: dc.b "UZYJ KLAWISZA V ABY WEZWAC WSPARCIE",0
+
+af_b3_0: dc.b "MISJA 3  TARTARUS  FINALNE STARCIE",0
+af_b3_1: dc.b "WYKRYTO OKRET FLAGOWY KAELENA VANE",0
+af_b3_2: dc.b "JEGO PANCERZ CHRONIA CIEZKIE TARCZE",0
+af_b3_3: dc.b "ZNISZCZ ESKORTE I ZATOP OKRET VANE",0
+af_b3_4: dc.b "LOS 40 000 KOLONISTOW W TWOICH REKACH",0
+        ELSE
+af_b1_0: dc.b "MISSION 1  SOLIS PRIME  AETHER ORBIT",0
+af_b1_1: dc.b "VANE CORSAIRS STRIKE OUR REACTOR CORE",0
+af_b1_2: dc.b "PROTECT CRUISER TCS AETHER IN ORBIT",0
+af_b1_3: dc.b "DESTROY SCOUTS AND ASSAULT CORVETTE",0
+af_b1_4: dc.b "GOOD LUCK VANGUARD SQUADRON PILOT",0
+
+af_b2_0: dc.b "MISSION 2  KHARAK IV  JUMP GATE SIEGE",0
+af_b2_1: dc.b "PIRATES BLOCKADED THE SOLIS JUMP GATE",0
+af_b2_2: dc.b "BREAK THROUGH HEAVY INTERCEPTOR WING",0
+af_b2_3: dc.b "AND DESTROY VANE SIEGE CRUISER",0
+af_b2_4: dc.b "PRESS V ANYTIME FOR TCS SUPPORT",0
+
+af_b3_0: dc.b "MISSION 3  TARTARUS  FINAL SHOWDOWN",0
+af_b3_1: dc.b "KAELEN VANE FLAGSHIP DETECTED AHEAD",0
+af_b3_2: dc.b "HEAVY ARMOR AND ESCORTS GUARD THE HULL",0
+af_b3_3: dc.b "CLEAR ESCORTS AND SINK VANE FLAGSHIP",0
+af_b3_4: dc.b "40000 COLONISTS DEPEND ON YOUR AIM",0
+        ENDC
+        even
