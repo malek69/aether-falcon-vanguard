@@ -48,6 +48,19 @@ This project targets **THEA1200 (`MC68040 + Fast RAM + AGA`, full PAL `320×256`
 
 ---
 
+## Gallery `v0.4.0.2` (Custom 3D AGA Meshes, Coriolis Station & Jump Gate)
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/v0402_01.png" width="420"><br><b>1. Eon Vector Intro — Solis Prime</b></td>
+    <td align="center"><img src="docs/screenshots/v0402_02.png" width="420"><br><b>2. 3D Intro — Coriolis Station & Jump Gate</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/v0402_03.png" width="420"><br><b>3. 3D Combat Cockpit — Custom 64×64 Textured Ships</b></td>
+    <td align="center"><img src="docs/screenshots/v0402_04.png" width="420"><br><b>4. Orbital Engagement — 3D Radar & Mission Debrief</b></td>
+  </tr>
+</table>
+
 ## Controls
 
 ### 1. *TCS Aether* Flight Deck & Briefings
