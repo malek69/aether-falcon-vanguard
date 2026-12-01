@@ -141,7 +141,7 @@ fs2_update_and_draw_world:
         ; Klawisz V ($34) = wezwanie statku wsparcia TCS Support (tarcze + rakiety 100%)
 .chk_sup:
         cmp.b   #$34,kbd_held_raw
-        bne.s   .chk_dock
+        bne.s   .chk_jump
         move.b  #$ff,kbd_held_raw
         move.w  af_max_shield,player_shield
         move.w  #256,weapon_energy
@@ -342,9 +342,11 @@ fs2_update_and_draw_world:
         muls.w  16(a2),d2
         add.l   d2,d0
         asr.l   #8,d0
-        move.w  #460,d1
+        move.w  #420,d1
         cmp.b   #2,28(a4)
         blt.s   .chk_rz
+        cmp.b   #4,28(a4)
+        bge.s   .chk_rz                 ; Stacja Coriolis (4) i Brama Skokowa (5) widoczne z bliska (Z >= 420)!
         move.w  #1250,d1                ; duze okrety liniowe (Fenris/Lucifer) przycinane przy 1250
 .chk_rz:cmp.w   d1,d0
         blt.s   .rej_m
