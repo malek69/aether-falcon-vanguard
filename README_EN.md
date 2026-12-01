@@ -1,22 +1,89 @@
-<p align="right"><a href="README.md">Polski</a> | <strong>English</strong> | <a href="CHANGELOG_EN.md">Changelog</a> | <a href="docs/archive/">Archive v0.1.x</a></p>
+<p align="center"><img src="docs/logo_vanguard_v3.png" alt="AETHER FALCON: VANGUARD"></p>
 
-![AETHER FALCON: VANGUARD](docs/logo_vanguard_v3.png)
+<p align="right"><a href="README.md">Polski</a> | <strong>English</strong> | <a href="CHANGELOG_EN.md">Changelog</a> | <a href="archive_proto/">Archive v0.3.x</a></p>
 
-# AETHER FALCON: VANGUARD / EXOPLANET FRONTIER — v0.4.0.1
+<div align="center">
+  <h1>AETHER FALCON: VANGUARD — v0.4.0.1</h1>
+  <p><strong>MC68040 Assembly 3D Space Combat Simulator for THEA1200 / Amiga 1200 AGA (320×256, 256 Colors)</strong></p>
+</div>
 
-**MC68040 Assembly 3D Space & Planetary Sim for THEA1200 / Amiga 1200 AGA (320×256, 256 Colors)**
-
-
-### Recommended THEA1200 Menu Settings
-
-THEA1200 Menu Option | Recommended Value | Benefit in 3D AGA Combat
----|---|---
-**CPU Speed / Profile** | **Maximum / Turbo (`MC68040` / Max)** | Smooth 50 FPS during multi-ship 3D dogfights and capital ship engagements
-**Fast RAM** | **8 MB – 16 MB+** | Enables full WHDLoad **Preload** into fast memory with zero disk stutter
-**Display Mode** | **PAL `320×256` (256 AGA Colors)** | Native resolution for the 32-bit C2P pipeline and shaded planetary horizon
-
-### Flight & Combat Controls (`v0.4.0.1`)
-- ***TCS Aether* Flight Deck:** `[1]` / `Fire` = launch mission, `[2]` = replay 3D intro, `[3]` = switch target star system (**Solis Prime**, **Kharak-IV**, **Tartarus**).
-- **In Space:** `Mouse / Arrows` = flight control, `LMB / F` = *Pulse Mk-II* lasers, `R` = missiles, `E / T` = target lock, `P` = toggle *Frontier*-style shaded AGA planetary horizon, `V` = call *TCS Support* (restores shields and missiles to 100%).
+---
 
 ## Downloads (`v0.4.0.1` — THEA1200)
+
+| Build Profile (`--profile`) | Target Hardware | Release Packages |
+| :--- | :--- | :--- |
+| **THEA1200 English (`--profile thea1200_en`)** | **THEA1200**, **Amiberry**, **FS-UAE** — full English edition (`320×256` AGA, 256 colors, `-m68040`) | [.LHA (WHDLoad)](docs/AetherFalcon_AGA_THEA1200_EN.lha) · [.ZIP (FS-UAE / WinUAE)](docs/AetherFalcon_AGA_THEA1200_EN_FSUAE.zip) |
+| **THEA1200 Polski (`--profile thea1200_pl`)** | **THEA1200**, **Amiberry**, **FS-UAE** — Polish edition (`320×256` AGA, 256 colors, `-m68040`) | [.LHA (WHDLoad)](docs/AetherFalcon_AGA_THEA1200_PL.lha) · [.ZIP (FS-UAE / WinUAE)](docs/AetherFalcon_AGA_THEA1200_PL_FSUAE.zip) |
+
+---
+
+## Recommended THEA1200 Menu Configuration
+
+This project targets **THEA1200 (`MC68040 + Fast RAM + AGA`, full PAL `320×256`, 256 colors)** exclusively. For locked 50 FPS 3D space combat, configure the title settings on your **THEA1200** (or emulator) as follows:
+
+| THEA1200 Menu Option | Recommended Value | Benefit in 3D AGA Combat |
+| :--- | :--- | :--- |
+| **CPU Speed / Profile** | **Maximum / Turbo (`MC68040` / Max)** | Smooth 50 FPS during multi-ship 3D dogfights and capital ship engagements |
+| **Fast RAM** | **8 MB – 16 MB+** | Enables full WHDLoad **Preload** into fast memory with zero disk stutter |
+| **Display Mode** | **PAL `320×256` (256 AGA Colors)** | Native resolution for the 32-bit C2P pipeline and shaded planetary horizon |
+
+---
+
+## What's New in `v0.4.0.1`
+
+- **Unified `-m68040` 3D AGA Engine (`game/main.s`, `engine/aura3d_v2.i`):**
+  - Full 3-act 3D cinematic intro (*Year 2384 — **TCS Aether** carrying 40,000 souls under attack by **Kaelen Vane** corsairs*).
+  - Interactive **Vanguard Flight Deck** aboard *TCS Aether* and **Cdr. Elena Vance** briefings (dedicated `EN` & `PL` builds).
+  - Full 16-bit **Z-Buffer (`8190`)**, *Z-near guard (`$ffff`)* clipping protection, 32-bit **68040 C2P**, ProTracker `.MOD` soundtrack, and Paula DMA sound effects.
+- **Multi-Color 64×64 Windowed Hull Textures (`game/fs2_texgen.i`, `archive_proto/data/exo_textures.bin`):**
+  - 4 texture banks mapped onto closed 3D ship meshes: titanium hull plating with illuminated windows (*TCS Aether*), gold solar arrays (*Vanguard Mk-II*), red thermal armor (*Vane Corsairs*), and cyan plasma rings.
+- **3-System Campaign Selector on *TCS Aether* (`[3]`):**
+  - **1. Solis Prime** (blue-cyan ocean world — defending *TCS Aether* in orbit),
+  - **2. Kharak-IV** (amber desert world — breaking the Jump Gate blockade),
+  - **3. Tartarus** (crimson volcanic system — final showdown with *Kaelen Vane's* flagship).
+- **Shaded Parabolic AGA Planetary Horizon (`[P]`) & Support Ship (`[V]`):**
+  - *Frontier: Elite II*-inspired curved planet horizon below the flight path reacting to ship pitch and active star system palette.
+  - On-demand *TCS Support* resupply (`[V]`) restoring shields, weapon energy, and missiles to 100%.
+
+---
+
+## Controls
+
+### 1. *TCS Aether* Flight Deck & Briefings
+| Key / Input | Action |
+| :--- | :--- |
+| **`1`** / **`LMB`** / **`Space`** / **`Enter`** | Proceed to Cdr. Elena Vance's briefing / Launch fighter |
+| **`2`** | Replay the 3-act 3D cinematic intro |
+| **`3`** | Switch target star system (**Solis Prime** → **Kharak-IV** → **Tartarus**) |
+| **`Esc`** | Exit cleanly back to AmigaOS / WHDLoad |
+
+### 2. 3D Combat Cockpit
+| Key / Input | Action |
+| :--- | :--- |
+| **Mouse / Arrow Keys / Joystick** | Pitch and yaw flight control |
+| **`LMB`** / **`F`** / **Fire** | Fire *Pulse Mk-II* laser cannons |
+| **`R`** / **RMB** | Launch guided missile |
+| **`E`** | Auto-target nearest hostile fighter |
+| **`T`** | Cycle through all ships on the 3D radar |
+| **`P`** | Toggle *Frontier*-style shaded AGA planetary horizon |
+| **`V`** | Call *TCS Support* (restores shields, weapon energy & missiles to 100%) |
+| **`+` / `-`** (Numpad) | Adjust engine throttle (`THR`) |
+
+---
+
+## Project Architecture & Building
+
+| Directory / File | Purpose |
+| :--- | :--- |
+| `game/main.s` | Main 50 FPS loop, AGA/Paula hardware takeover, 3D camera, and game state machine |
+| `game/fs2_prologue.i`, `fs2_story_data.i` | 3-act 3D intro, *TCS Aether* Flight Deck (3-system selector), and *Cdr. Vance* briefings |
+| `game/fs2_world.i`, `fs2_flight.i` | 3D flight physics, fighter/cruiser AI, lasers/missiles, planetary arc `[P]`, and support `[V]` |
+| `game/fs2_hud.i`, `fs2_texgen.i`, `fs2_models.i` | FPP 3D cockpit with radar & lead indicator, 64×64 windowed textures, and closed 3D meshes |
+| `engine/aura3d_v2.i`, `c2p_chunky.i`, `gfx_engine.i` | 3D rasterizer with `8190` Z-buffer, *Z-near guard `$ffff`*, 32-bit 68040 C2P, and AGA Copper |
+| `tools/build_release.py` | Builds WHDLoad `.LHA` and `_FSUAE.zip` releases (`--profile thea1200_en` / `thea1200_pl`) |
+| `archive_proto/` & branch `v0.3-privateer` | Preserved archive of earlier `v0.2.x` – `v0.3.2.0` voxel terrain & trading prototypes |
+
+### Building from Source (Linux / macOS + `vasmm68k_mot` + `lha`)
+- English THEA1200 release: `python3 tools/build_release.py --profile thea1200_en`
+- Polish THEA1200 release: `python3 tools/build_release.py --profile thea1200_pl`
