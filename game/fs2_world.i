@@ -2057,11 +2057,12 @@ af_jumpgate_computer:
 
         jsr     c2p_160x128_to_aga
 
+        moveq   #0,d0
         move.b  kbd_held_raw,d0
         cmp.b   #$01,d0
-        blt.s   .jg_chk_ex
+        blo.s   .jg_chk_ex
         cmp.b   #$06,d0
-        bgt.s   .jg_chk_ex
+        bhi.s   .jg_chk_ex
 
         ; Wybrano uklad 1..6 ($01..$06)!
         subq.b  #1,d0
