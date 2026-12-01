@@ -725,6 +725,8 @@ af_sys_idx:     dc.b 0
 af_planet_vis:  dc.b 0
 
         even
+        section fastram_data,data
+        even
 af_br_m1_0: dc.l af_b1_0,af_b1_1,af_b1_2,af_b1_3,af_b1_4
 af_br_m2_0: dc.l af_b2_0,af_b2_1,af_b2_2,af_b2_3,af_b2_4
 af_br_m3_0: dc.l af_b3_0,af_b3_1,af_b3_2,af_b3_3,af_b3_4
