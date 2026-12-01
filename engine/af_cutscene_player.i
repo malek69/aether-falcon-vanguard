@@ -397,11 +397,11 @@ af_sub_buf:      ds.b 64
         IFD LANG_PL
 af_builtin_scene_intro: incbin "../archive_proto/data/scene_intro.bin"
         even
-af_builtin_scene_jump:  incbin "../assets/mis_p1_a1_pl.bin"
+af_builtin_scene_jump:  incbin "../assets/af_jump_gate_pl.bin"
         ELSE
 af_builtin_scene_intro: incbin "../archive_proto/data/scene_intro.bin"
         even
-af_builtin_scene_jump:  incbin "../assets/mis_p1_a1_en.bin"
+af_builtin_scene_jump:  incbin "../assets/af_jump_gate_en.bin"
         ENDC
         section code,code
         even
