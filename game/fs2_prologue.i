@@ -216,6 +216,33 @@ fs2_stage_intro_video:
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
+
+        ; W tle Aktu 2: Stacja Orbitalna Coriolis 3D po lewej oraz Brama Skokowa 3D po prawej!
+        lea     af_coriolis_verts,a0
+        move.w  #af_coriolis_vert_count,d7
+        lea     fs2_proj_verts,a1
+        move.w  #-720,d4
+        move.w  #-260,d5
+        move.w  #2600,d6
+        jsr     transform_and_project_verts
+
+        lea     af_coriolis_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        lea     af_jumpgate_verts,a0
+        move.w  #af_jumpgate_vert_count,d7
+        lea     fs2_proj_verts,a1
+        move.w  #740,d4
+        move.w  #-220,d5
+        move.w  #2800,d6
+        jsr     transform_and_project_verts
+
+        lea     af_jumpgate_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
         bra.w   .sub_box
 
 .act3_scene:
