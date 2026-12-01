@@ -11,15 +11,6 @@ af_play_vector_intro:
         bra.w   af_play_scene_from_ptr
 
 af_play_vector_jump:
-        movem.l d0/a0-a1,-(sp)
-        lea     af_disk_jump_path,a0
-        lea     af_disk_scn_buf,a1
-        move.l  #4096,d0
-        jsr     disk_load_file
-        movem.l (sp)+,d0/a0-a1
-        lea     af_disk_scn_buf,a0
-        cmp.l   #$41465343,(a0)
-        beq.w   af_play_scene_from_ptr
         lea     af_builtin_scene_jump,a0
         bra.w   af_play_scene_from_ptr
 

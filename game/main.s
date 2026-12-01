@@ -4,13 +4,6 @@ BPL_SIZE equ 40*256
 
 start:
     movem.l d0-a6,-(sp)
-    clr.b   ds_sys_taken
-    lea     af_disk_jump_path,a0
-    lea     af_disk_scn_buf,a1
-    move.l  #4096,d0
-    jsr     disk_load_file
-    jsr     af_load_progress_disk
-    move.b  #1,ds_sys_taken
     jsr     sys_takeover
     tst.l   d0
     bne.s   .ok_sys
