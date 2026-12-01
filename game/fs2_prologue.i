@@ -480,6 +480,13 @@ fs2_stage_main_hall:
         clr.b   af_sys_idx
         bra.w   .mh_lp
 
+.mh_chk_load:
+        cmp.b   #$28,kbd_held_raw
+        bne.s   .mh_chk_fire
+        bsr.w   fs2_wait_release
+        jsr     af_load_progress_disk
+        bra.w   .mh_lp
+
 .mh_chk_fire:
         btst    #6,CIAAPRA
         beq.s   .mh_go
