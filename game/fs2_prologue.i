@@ -785,6 +785,8 @@ af_mh_cls2:     dc.b "4  CLASS ENGINEER  5  RANDOM SECTOR",0
 ; ============================================================================
 ; Rysuje "gadajaca glowe" 48x48 z assets/portraits.bin pod adres a3 (numer w d0)
 ; ============================================================================
+        section code,code
+        even
 af_draw_talking_head:
         movem.l d0-d3/a0-a2,-(sp)
         and.w   #3,d0
