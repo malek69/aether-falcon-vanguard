@@ -13,8 +13,8 @@
 
 | Build Profile (`--profile`) | Target Hardware | Release Packages |
 | :--- | :--- | :--- |
-| **THEA1200 English (`--profile thea1200_en`)** | **THEA1200**, **Amiberry**, **FS-UAE** — full English edition (`320×256` AGA, 256 colors, `-m68040`) | [.LHA (WHDLoad)](docs/AetherFalcon_AGA_THEA1200_EN.lha) · [.ZIP (FS-UAE / WinUAE)](docs/AetherFalcon_AGA_THEA1200_EN_FSUAE.zip) |
-| **THEA1200 Polski (`--profile thea1200_pl`)** | **THEA1200**, **Amiberry**, **FS-UAE** — Polish edition (`320×256` AGA, 256 colors, `-m68040`) | [.LHA (WHDLoad)](docs/AetherFalcon_AGA_THEA1200_PL.lha) · [.ZIP (FS-UAE / WinUAE)](docs/AetherFalcon_AGA_THEA1200_PL_FSUAE.zip) |
+| **THEA1200 English (`--profile thea1200_en`)** | **THEA1200**, **Amiberry**, **FS-UAE** — full English edition (`320×256` AGA, 256 colors, `-m68040`) | [.LHA (WHDLoad)](https://github.com/malek69/aether-falcon-vanguard/raw/main/docs/AetherFalcon_AGA_THEA1200_EN.lha) · [.ZIP (FS-UAE / WinUAE)](https://github.com/malek69/aether-falcon-vanguard/raw/main/docs/AetherFalcon_AGA_THEA1200_EN_FSUAE.zip) |
+| **THEA1200 Polski (`--profile thea1200_pl`)** | **THEA1200**, **Amiberry**, **FS-UAE** — Polish edition (`320×256` AGA, 256 colors, `-m68040`) | [.LHA (WHDLoad)](https://github.com/malek69/aether-falcon-vanguard/raw/main/docs/AetherFalcon_AGA_THEA1200_PL.lha) · [.ZIP (FS-UAE / WinUAE)](https://github.com/malek69/aether-falcon-vanguard/raw/main/docs/AetherFalcon_AGA_THEA1200_PL_FSUAE.zip) |
 
 ---
 
