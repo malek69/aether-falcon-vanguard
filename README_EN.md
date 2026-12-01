@@ -87,6 +87,17 @@ This project targets **THEA1200 (`MC68040 + Fast RAM + AGA`, full PAL `320×256`
 
 ---
 
+## Custom Engines (`MC68040` / AGA)
+
+Powered by two custom pure **MC68040** assembly engines:
+
+<table>
+  <tr>
+    <td align="center" width="50%"><a href="https://github.com"><img src="docs/logo_aura3d.png" width="320" alt="AURA-3D AGA Engine"></a><br><b><a href="https://github.com">AURA-3D AGA Engine</a></b> (<code>v1.16.1</code>)<br>Textured 3D meshes, 16-bit Z-Buffer (<code>8190</code>), <em>Z-near guard</em>, and 32-bit 68040 C2P.</td>
+    <td align="center" width="50%"><a href="https://github.com"><img src="docs/logo_vector.png" width="320" alt="Amiga 1200 Vector Engine"></a><br><b><a href="https://github.com">Amiga 1200 Vector Engine</a></b> (<code>v1.2.0</code>)<br>N-gon vector cutscene player (<code>AFSC</code>) with letterbox framing and narrator captions.</td>
+  </tr>
+</table>
+
 ## Project Architecture & Building
 
 | Directory / File | Purpose |

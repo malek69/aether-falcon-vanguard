@@ -87,6 +87,17 @@ Projekt jest rozwijany **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast
 
 ---
 
+## Autorskie Silniki (`MC68040` / AGA)
+
+Gra napędzana jest dwoma autorskimi silnikami napisanymi w czystym asemblerze **MC68040**:
+
+<table>
+  <tr>
+    <td align="center" width="50%"><a href="https://github.com"><img src="docs/logo_aura3d.png" width="320" alt="AURA-3D AGA Engine"></a><br><b><a href="https://github.com">AURA-3D AGA Engine</a></b> (<code>v1.16.1</code>)<br>Teksturowane bryły 3D, 16-bitowy Z-Buffer (<code>8190</code>), <em>Z-near guard</em> oraz 32-bitowy C2P 68040.</td>
+    <td align="center" width="50%"><a href="https://github.com"><img src="docs/logo_vector.png" width="320" alt="Amiga 1200 Vector Engine"></a><br><b><a href="https://github.com">Amiga 1200 Vector Engine</a></b> (<code>v1.2.0</code>)<br>Odtwarzacz przerywników wektorowych N-gon <code>AFSC</code> oraz narrator kinowy z pasami <em>letterbox</em>.</td>
+  </tr>
+</table>
+
 ## Architektura projektu i kompilacja
 
 | Katalog / Plik | Rola w projekcie |
