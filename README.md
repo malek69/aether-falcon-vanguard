@@ -48,6 +48,19 @@ Projekt jest rozwijany **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast
 
 ---
 
+## Galeria `v0.4.0.2` (Autorskie Modele 3D AGA, Stacja Coriolis & Brama Skokowa)
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/v0402_01.png" width="420"><br><b>1. Intro Wektorowe Eon — Solis Prime</b></td>
+    <td align="center"><img src="docs/screenshots/v0402_02.png" width="420"><br><b>2. Intro 3D — Stacja Coriolis & Brama Skokowa</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/v0402_03.png" width="420"><br><b>3. Kokpit Bojowy 3D — Autorskie Statki z Teksturami 64×64</b></td>
+    <td align="center"><img src="docs/screenshots/v0402_04.png" width="420"><br><b>4. Walka na Orbicie — Radar 3D i Podsumowanie Misji</b></td>
+  </tr>
+</table>
+
 ## Sterowanie
 
 ### 1. Hala Eskadry *TCS Aether* & Odprawa
