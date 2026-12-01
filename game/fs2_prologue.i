@@ -90,17 +90,17 @@ fs2_stage_intro_video:
         clr.w   14(a2)
         move.w  d1,16(a2)
 
-        ; SD Lucifer po prawej (Z: 4600 -> 3900)
+        ; Brama Skokowa 3D po prawej na bliskiej orbicie (Z: 2100 -> 1500)
         move.w  d2,d6
-        muls.w  #6,d6
+        muls.w  #5,d6
         neg.w   d6
-        add.w   #4600,d6
+        add.w   #2100,d6
 
         lea     af_jumpgate_verts,a0
         move.w  #af_jumpgate_vert_count,d7
         lea     fs2_proj_verts,a1
-        move.w  #1020,d4
-        move.w  #-310,d5
+        move.w  #440,d4
+        move.w  #-150,d5
         jsr     transform_and_project_verts
 
         lea     af_jumpgate_mesh,a0
@@ -108,23 +108,24 @@ fs2_stage_intro_video:
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
 
-        ; GTC Fenris po lewej (Z: 3900 -> 3500)
+        ; Stacja Orbitalna Coriolis 3D po lewej na bliskiej orbicie (Z: 1900 -> 1400)
         move.w  d2,d6
-        muls.w  #3,d6
+        muls.w  #4,d6
         neg.w   d6
-        add.w   #3900,d6
+        add.w   #1900,d6
 
         lea     af_coriolis_verts,a0
         move.w  #af_coriolis_vert_count,d7
         lea     fs2_proj_verts,a1
-        move.w  #-960,d4
-        move.w  #-270,d5
+        move.w  #-420,d4
+        move.w  #-140,d5
         jsr     transform_and_project_verts
 
         lea     af_coriolis_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
+        bra.w   .sub_box
 
         ; Lecace impulsy laserowe i plazmowe (cykl 24-klatkowy -> wyrazny ruch pociskow!)
         moveq   #0,d0
