@@ -395,11 +395,11 @@ af_sub_buf:      ds.b 64
         section fastram_data,data
         even
         IFD LANG_PL
-af_builtin_scene_intro: incbin "../assets/cine_intro_pl.bin"
+af_builtin_scene_intro: incbin "../archive_proto/data/scene_intro.bin"
         even
 af_builtin_scene_jump:  incbin "../assets/mis_p1_a1_pl.bin"
         ELSE
-af_builtin_scene_intro: incbin "../assets/cine_intro_en.bin"
+af_builtin_scene_intro: incbin "../archive_proto/data/scene_intro.bin"
         even
 af_builtin_scene_jump:  incbin "../assets/mis_p1_a1_en.bin"
         ENDC
