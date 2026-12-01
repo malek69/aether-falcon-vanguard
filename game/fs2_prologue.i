@@ -480,13 +480,6 @@ fs2_stage_main_hall:
         clr.b   af_sys_idx
         bra.w   .mh_lp
 
-.mh_chk_load:
-        cmp.b   #$28,kbd_held_raw
-        bne.s   .mh_chk_fire
-        bsr.w   fs2_wait_release
-        jsr     af_load_progress_disk
-        bra.w   .mh_lp
-
 .mh_chk_fire:
         btst    #6,CIAAPRA
         beq.s   .mh_go
@@ -725,8 +718,6 @@ af_sys_idx:     dc.b 0
 af_planet_vis:  dc.b 0
 
         even
-        section fastram_data,data
-        even
 af_br_m1_0: dc.l af_b1_0,af_b1_1,af_b1_2,af_b1_3,af_b1_4
 af_br_m2_0: dc.l af_b2_0,af_b2_1,af_b2_2,af_b2_3,af_b2_4
 af_br_m3_0: dc.l af_b3_0,af_b3_1,af_b3_2,af_b3_3,af_b3_4
@@ -787,8 +778,6 @@ af_mh_cls2:     dc.b "4  CLASS ENGINEER  5  RANDOM SECTOR",0
 ; ============================================================================
 ; Rysuje "gadajaca glowe" 48x48 z assets/portraits.bin pod adres a3 (numer w d0)
 ; ============================================================================
-        section code,code
-        even
 af_draw_talking_head:
         movem.l d0-d3/a0-a2,-(sp)
         and.w   #3,d0

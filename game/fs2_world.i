@@ -1965,8 +1965,7 @@ af_dock_station_terminal:
         cmp.b   #$45,kbd_held_raw
         bne.w   .dk_lp
 
-.dk_out:jsr     af_save_progress_disk
-        move.b  #$ff,kbd_held_raw
+.dk_out:move.b  #$ff,kbd_held_raw
 .dk_rel:btst    #6,CIAAPRA
         beq.s   .dk_rel
         movem.l (sp)+,d0-d7/a0-a3
@@ -2144,8 +2143,8 @@ af_jg_exit:     dc.b "FIRE OR ESC  ABORT JUMP",0
 ; Kinowy 45-klatkowy tunel skoku nadprzestrzennego (Brama Skokowa [G])
 ; ============================================================================
 af_play_hyperspace_tunnel:
+        ; Najpierw odtworz pelny filmik wektorowy skoku Eon (AFSC)!
         jsr     af_play_vector_jump
-        jsr     af_save_progress_disk
         movem.l d0-d7/a0-a3,-(sp)
         jsr     fs2_play_laser_sfx
         moveq   #44,d7

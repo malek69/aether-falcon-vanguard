@@ -14,55 +14,6 @@ af_play_vector_jump:
         lea     af_builtin_scene_jump,a0
         bra.w   af_play_scene_from_ptr
 
-; ============================================================================
-; Trwaly zapis i odczyt postepu kampanii na dysk (data/vanguard.sav)
-; ============================================================================
-af_save_progress_disk:
-        movem.l d0/a0-a1,-(sp)
-        lea     af_sav_buf,a0
-        move.l  #$56475356,(a0)+        ; "VGSV"
-        move.b  player_role,(a0)+
-        move.b  af_sys_idx,(a0)+
-        move.b  af_wpn_level,(a0)+
-        clr.b   (a0)+
-        move.w  af_max_shield,(a0)+
-        move.w  fs2_kills,(a0)+
-        move.w  af_world_seed,(a0)+
-        clr.w   (a0)+
-
-        lea     af_sav_path,a0
-        lea     af_sav_buf,a1
-        moveq   #16,d0
-        jsr     disk_save_file
-        movem.l (sp)+,d0/a0-a1
-        rts
-
-af_load_progress_disk:
-        movem.l d1/a0-a1,-(sp)
-        lea     af_sav_path,a0
-        lea     af_sav_buf,a1
-        moveq   #16,d0
-        jsr     disk_load_file
-        cmp.l   #16,d0
-        bne.s   .ld_fail
-        lea     af_sav_buf,a0
-        cmp.l   #$56475356,(a0)+
-        bne.s   .ld_fail
-        move.b  (a0)+,player_role
-        move.b  (a0)+,af_sys_idx
-        move.b  (a0)+,af_wpn_level
-        addq.l  #1,a0
-        move.w  (a0)+,af_max_shield
-        move.w  (a0)+,fs2_kills
-        move.w  (a0)+,af_world_seed
-        moveq   #1,d0
-        movem.l (sp)+,d1/a0-a1
-        rts
-.ld_fail:
-        moveq   #0,d0
-        movem.l (sp)+,d1/a0-a1
-        rts
-
 af_play_scene_from_ptr:
         movem.l d0-d7/a0-a6,-(sp)
         move.l  a0,a4
@@ -435,7 +386,7 @@ af_total_dur:   dc.l 0
 af_num_acts:    dc.w 0
 af_scn_cur_dur: dc.w 0
 
-        section fastram_bss,bss_p
+        section fastram_bss,bss
         even
 af_pal_bak:      ds.l 16
 af_scn_poly_tmp: ds.w 40
@@ -451,23 +402,6 @@ af_builtin_scene_jump:  incbin "../assets/af_jump_gate_pl.bin"
 af_builtin_scene_intro: incbin "../archive_proto/data/scene_intro.bin"
         even
 af_builtin_scene_jump:  incbin "../assets/af_jump_gate_en.bin"
-        ENDC
-        section code,code
-        even
-
-
-        section fastram_bss,bss_p
-        even
-af_disk_scn_buf: ds.b 4096
-af_sav_buf:      ds.b 32
-
-        section fastram_data,data
-        even
-af_sav_path:     dc.b "data/vanguard.sav",0
-        IFD LANG_PL
-af_disk_jump_path: dc.b "data/af_jump_gate_pl.bin",0
-        ELSE
-af_disk_jump_path: dc.b "data/af_jump_gate_en.bin",0
         ENDC
         section code,code
         even

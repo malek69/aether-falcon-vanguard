@@ -386,7 +386,6 @@ fs2_def_2:      dc.b "MYSLIWIEC GTF HERCULES ZNISZCZONY",0
 fs2_def_3:      dc.b "SEKTOR SOLIS UTRACONY",0
 fs2_def_4:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY PONOWIC",0
         even
-    include "disk_stream.i"
     include "af_cutscene_player.i"
     include "fs2_prologue.i"
     include "fs2_story_data.i"
