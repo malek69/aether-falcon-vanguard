@@ -3,13 +3,13 @@
 <p align="right"><strong>Polski</strong> | <a href="README_EN.md">English</a> | <a href="CHANGELOG.md">Changelog</a> | <a href="docs/archive/">Archiwum v0.1.x</a></p>
 
 <div align="center">
-  <h1>AETHER FALCON: VANGUARD / EXOPLANET FRONTIER — v0.3.2.0</h1>
+  <h1>AETHER FALCON: VANGUARD / EXOPLANET FRONTIER — v0.4.0.1</h1>
   <p><strong>Kosmiczno-planetarny symulator 3D w asemblerze MC68040 dla THEA1200 / Amiga 1200 AGA (320×256, 256 kolorów)</strong></p>
 </div>
 
 ---
 
-## Pobieranie (`v0.3.2.0` — THEA1200)
+## Pobieranie (`v0.4.0.1` — THEA1200)
 
 | Profil (`--profile`) | Platforma docelowa | Paczki do pobrania |
 | :--- | :--- | :--- |
@@ -29,7 +29,20 @@ Obecna generacja projektu (`v0.3.x`) jest rozwijana **wyłącznie pod architektu
   - **Amiberry**, **FS-UAE** oraz **WinUAE** skonfigurowane jako `A1200 + 68040 + Fast RAM + AGA` (gotowa paczka `_FSUAE.zip`).
 - **Platformy niewspierane:** bazowa Amiga 1200 (`68EC020` bez Fast RAM), Amiga 500/600 (`OCS/ECS`) oraz okrojony tryb `320×128` z linii `v0.1.x` nie są już rozwijane (archiwalne wydania znajdują się w `docs/archive/`).
 
-## Galeria `v0.3.2.0` (Kokpit 3D FPP, 6 Układów Gwiezdnych i Port Kosmiczny)
+
+### Zalecana konfiguracja w menu THEA1200
+
+Parametr w menu THEA1200 | Zalecane ustawienie | Korzyść w grze 3D AGA
+---|---|---
+**Taktowanie procesora (CPU)** | **Maksymalne / Turbo (`MC68040` / Max)** | Płynne 50 FPS w walkach 3D z wieloma myśliwcami i okrętami liniowymi
+**Pamięć Fast RAM** | **8 MB – 16 MB+** | Pełny **Preload** paczki WHDLoad do szybkiego RAM-u bez doczytywania
+**Tryb obrazu** | **PAL `320×256` (256 kolorów AGA)** | Natywna rozdzielczość 32-bitowego potoku C2P oraz cieniowanego horyzontu planety
+
+### Sterowanie bojowe i nawigacja (`v0.4.0.1`)
+- **Hala Eskadry *TCS Aether*:** `[1]` / `Ogień` = start misji, `[2]` = powtórz intro 3D, `[3]` = wybór układu gwiezdnego (**Solis Prime**, **Kharak-IV**, **Tartarus**).
+- **W kosmosie:** `Mysz / Kursor` = sterowanie lotem, `LPM / F` = lasery *Pulse Mk-II*, `R` = rakiety, `E / T` = namierzanie celu, `P` = włącz/wyłącz cieniowaną krzywiznę planety AGA (*Frontier style*), `V` = wezwij wsparcie *TCS Support* (odnowienie tarcz i rakiet do 100%).
+
+## Galeria `v0.4.0.1` (Kokpit 3D FPP, 6 Układów Gwiezdnych i Port Kosmiczny)
 
 <table>
   <tr>
@@ -46,12 +59,12 @@ Obecna generacja projektu (`v0.3.x`) jest rozwijana **wyłącznie pod architektu
   </tr>
 </table>
 
-## Nowości w `v0.3.2.0` (*Elite / Frontier / Privateer*)
+## Nowości w `v0.4.0.1` (*Elite / Frontier / Privateer*)
 - **Kokpit 3D / HUD FPP (`src/exo_ship_hud.i`):** boczne rozpórki owiewki ze złotymi nitami, frezowane ramki monitorów MFD, celownik bojowy z lock-onem i **Hit-Markerem**, podwójne wiązki laserowe, wskaźniki `SHD / WPN / THR / CRG / FUEL` oraz **eliptyczny radar 3D ze słupkami wysokości**.
 - **6 układów gwiezdnych i skoki nadprzestrzenne (`src/space_station_port.i`, `src/terrain_3d.i`):** *Solis Prime*, *Kharak-IV*, *Vespers Belt*, *Glacies-9*, *Aether-Ocean* i *Tartarus* z osobnym 24-bitowym oświetleniem AGA, obracającą się **Stacją Orbitalną Coriolis 3D**, otwartą **Bramą Skokową 3D** (`[G]`) oraz płynnym zejściem na wygładzony teren planetarny (`[P]`).
 - **Port Kosmiczny, Handel, Przemyt i Tablica Zadań (`[T]` przy stacji):** handel **8 towarami** z dynamicznymi cenami, kontrakty **Kurier / Łowca Nagród / Przemyt*** (z kontrolą celną, przed którą chroni dopalacz `Spacja`), **Stocznia** (`Mk-1` → `Mk-4`) i **Serwis**.
 
-## Co działa w `v0.3.2.0`
+## Co działa w `v0.4.0.1`
 - **Silnik terenu Voxel Space 3D 360° (`MC68040`):** pełna rozdzielczość `320×256 AGA`, mgła odległości (`Z-Fog`) oraz bufor głębokości terenu (`vx_ybuf`).
 - **Menu startowe i wybór kampanii (`src/exo_menu.i`):** Nowa Kampania z wyborem roli (**`1: PIONEER`**, **`2: GUARDIAN`**, **`3: ENGINEER`**) lub wczytanie zapisanej kolonii (**`4: LOAD SAVED COLONY`**).
 - **Trwały zapis i odczyt na dysk (`src/exo_save_load.i`):** zapis stanu świata do `data/colony.sav` (auto-save przy aktywacji bazy oraz ręcznie pod klawiszem `S`).

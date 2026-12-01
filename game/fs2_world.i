@@ -42,7 +42,88 @@ fs2_render_space_skybox:
         bne.s   .st_nx
         move.b  #156,1(a1,d1.l)
 .st_nx: dbf     d7,.st_lp
+        bsr.w   af_draw_frontier_planet
         movem.l (sp)+,d0-d7/a0-a1
+        rts
+
+; ============================================================================
+; Cieniowany horyzont i krzywizna planety AGA (styl Frontier: Elite II)
+; Kolor zalezy od wybranego ukladu af_sys_idx (Solis / Kharak-IV / Tartarus)
+; ============================================================================
+af_draw_frontier_planet:
+        tst.b   af_planet_vis
+        beq.w   .fp_done
+        movem.l d0-d6/a0,-(sp)
+
+        ; Wybierz bazowy indeks koloru palety AGA wg ukladu gwiezdnego
+        move.w  #144,d5                 ; Solis Prime (blekitno-turkusowy ocean)
+        move.b  af_sys_idx,d0
+        cmp.b   #1,d0
+        bne.s   .fp_s2
+        move.w  #176,d5                 ; Kharak-IV (zloto-bursztynowa pustynia)
+        bra.s   .fp_pos
+.fp_s2: cmp.b   #2,d0
+        bne.s   .fp_pos
+        moveq   #112,d5                 ; Tartarus (karmazynowo-wulkaniczny)
+
+.fp_pos:
+        ; Pozycja horyzontu planety zalezna od pochylenia dziobu (cam_pitch)
+        move.w  #138,d4
+        move.w  cam_pitch,d0
+        sub.w   #112,d0
+        asr.w   #1,d0
+        sub.w   d0,d4
+        cmp.w   #70,d4
+        bge.s   .fp_y1
+        moveq   #70,d4
+.fp_y1: cmp.w   #178,d4
+        ble.s   .fp_y2
+        move.w  #178,d4
+.fp_y2:
+        ; Rysuj pasma krzywizny planety od linii d4 do Y=183 (nad pulpitem kokpitu)
+        move.w  d4,d1
+.fp_ylp:cmp.w   #184,d1
+        bge.s   .fp_done_pop
+        move.w  d1,d2
+        sub.w   d4,d2                   ; glebokosc od krawedzi horyzontu (0..114)
+
+        ; Krzywizna sfery Frontier: paraboliczny luk horyzontu (im blizej szczytu, tym wezszy)
+        moveq   #48,d3
+        sub.w   d2,d3
+        ble.s   .fp_zero
+        mulu.w  d3,d3
+        lsr.w   #5,d3
+        bra.s   .fp_xok
+.fp_zero:
+        moveq   #0,d3
+.fp_xok:
+        ; Odcien cieniowania atmosfery -> powierzchnia
+        move.w  d2,d6
+        lsr.w   #3,d6
+        cmp.w   #13,d6
+        ble.s   .fp_cok
+        moveq   #13,d6
+.fp_cok:add.w   d5,d6                   ; finalny kolor w rampie 16-kolorowej AGA
+
+        move.w  d1,d0
+        mulu.w  #320,d0
+        lea     chunky_buf,a0
+        add.l   d0,a0
+        add.w   d3,a0
+
+        move.w  #319,d0
+        sub.w   d3,d0
+        sub.w   d3,d0                   ; szerokosc pasma = 320 - 2*x0
+        ble.s   .fp_ynx
+.fp_xlp:move.b  d6,(a0)+
+        dbf     d0,.fp_xlp
+
+.fp_ynx:addq.w  #1,d1
+        bra.s   .fp_ylp
+
+.fp_done_pop:
+        movem.l (sp)+,d0-d6/a0
+.fp_done:
         rts
 
 fs2_update_and_draw_world:
@@ -50,7 +131,25 @@ fs2_update_and_draw_world:
         jsr     clear_zbuffer_v2
         clr.b   target_locked
 
-        ; Klawisz E ($12) = auto-namierzanie najblizszego wroga (Shivan)
+        ; Klawisz P ($19) = przelacz widok horyzontu planety AGA (Frontier: Elite II)
+        cmp.b   #$19,kbd_held_raw
+        bne.s   .chk_sup
+        move.b  #$ff,kbd_held_raw
+        eor.b   #1,af_planet_vis
+        bra.s   .chk_e
+
+        ; Klawisz V ($34) = wezwanie statku wsparcia TCS Support (tarcze + rakiety 100%)
+.chk_sup:
+        cmp.b   #$34,kbd_held_raw
+        bne.s   .chk_e
+        move.b  #$ff,kbd_held_raw
+        move.w  #100,player_shield
+        move.w  #256,weapon_energy
+        move.b  #8,fs2_draw_mission_obj
+        jsr     fs2_play_laser_sfx
+
+.chk_e:
+        ; Klawisz E ($12) = auto-namierzanie najblizszego wroga
         cmp.b   #$12,kbd_held_raw
         bne.s   .chk_tk
         move.b  #$ff,kbd_held_raw

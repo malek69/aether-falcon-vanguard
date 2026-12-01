@@ -379,8 +379,20 @@ fs2_stage_main_hall:
         lea     chunky_buf+98*320+36,a3
         jsr     fs2_draw_mini_text
 
+        lea     fs2_mh_sys0,a2
+        move.b  af_sys_idx,d0
+        cmp.b   #1,d0
+        bne.s   .mh_s2
+        lea     fs2_mh_sys1,a2
+        bra.s   .mh_sd
+.mh_s2: cmp.b   #2,d0
+        bne.s   .mh_sd
+        lea     fs2_mh_sys2,a2
+.mh_sd: lea     chunky_buf+120*320+36,a3
+        jsr     fs2_draw_mini_text
+
         lea     fs2_mh_t4,a2
-        lea     chunky_buf+120*320+36,a3
+        lea     chunky_buf+142*320+36,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t5,a2
@@ -396,6 +408,16 @@ fs2_stage_main_hall:
         rts
 
 .mh_chk1:
+        cmp.b   #$03,kbd_held_raw
+        bne.s   .mh_chk_go
+        bsr.w   fs2_wait_release
+        addq.b  #1,af_sys_idx
+        cmp.b   #3,af_sys_idx
+        blt.w   .mh_lp
+        clr.b   af_sys_idx
+        bra.w   .mh_lp
+
+.mh_chk_go:
         btst    #6,CIAAPRA
         beq.s   .mh_go
         cmp.b   #$40,kbd_held_raw
@@ -565,7 +587,10 @@ fs2_pr_skip:    dc.b "OGIEN LUB SPACJA POMIN INTRO",0
 fs2_mh_t1:      dc.b "TCS AETHER  HALA ESKADRY VANGUARD",0
 fs2_mh_t2:      dc.b "1  KAMPANIA SOLIS  ODPRAWA MISJI",0
 fs2_mh_t3:      dc.b "2  POWTORZ INTRO FILMOWE",0
-fs2_mh_t4:      dc.b "SEKTOR SOLIS  MYSLIWIEC VANGUARD",0
+fs2_mh_t4:      dc.b "3  ZMIEN UKLAD GWIEZDNY KAMPANII",0
+fs2_mh_sys0:    dc.b "CEL  1 SOLIS PRIME  ORBITA AETHER",0
+fs2_mh_sys1:    dc.b "CEL  2 KHARAK IV  BRAMA SKOKOWA",0
+fs2_mh_sys2:    dc.b "CEL  3 TARTARUS  OKRET KAELENA VANE",0
 fs2_mh_t5:      dc.b "WCISNIJ OGIEN ABY PRZEJSC DALEJ",0
 
 fs2_cb_hdr:     dc.b "ODPRAWA KMD ELENY VANCE",0
@@ -592,7 +617,10 @@ fs2_pr_skip:    dc.b "FIRE OR SPACE TO SKIP INTRO",0
 fs2_mh_t1:      dc.b "TCS AETHER  VANGUARD FLIGHT DECK",0
 fs2_mh_t2:      dc.b "1  SOLIS CAMPAIGN  BRIEFING",0
 fs2_mh_t3:      dc.b "2  REPLAY CINEMATIC INTRO",0
-fs2_mh_t4:      dc.b "SOLIS SECTOR  VANGUARD FIGHTER",0
+fs2_mh_t4:      dc.b "3  SWITCH TARGET STAR SYSTEM",0
+fs2_mh_sys0:    dc.b "SYS  1 SOLIS PRIME  AETHER ORBIT",0
+fs2_mh_sys1:    dc.b "SYS  2 KHARAK IV  JUMP GATE SIEGE",0
+fs2_mh_sys2:    dc.b "SYS  3 TARTARUS  VANE FLAGSHIP",0
 fs2_mh_t5:      dc.b "PRESS FIRE TO CONTINUE",0
 
 fs2_cb_hdr:     dc.b "CDR ELENA VANCE BRIEFING",0
@@ -603,3 +631,7 @@ fs2_mb_eqp:     dc.b "LOADOUT PULSE MK2 PLUS MISSILES",0
 fs2_mb_go:      dc.b "PRESS FIRE TO LAUNCH FIGHTER",0
         ENDC
         even
+
+        even
+af_sys_idx:     dc.b 0
+af_planet_vis:  dc.b 1
