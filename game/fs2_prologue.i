@@ -533,24 +533,28 @@ fs2_stage_cmd_briefing:
         bne.s   .cb_drw
         lea     af_br_m3_0,a1
 .cb_drw:
+        moveq   #0,d0                   ; Portret 0 = Kmd. Elena Vance
+        lea     chunky_buf+76*320+30,a3
+        bsr.w   af_draw_talking_head
+
         move.l  (a1),a2
-        lea     chunky_buf+74*320+32,a3
+        lea     chunky_buf+74*320+88,a3
         jsr     fs2_draw_mini_text
 
         move.l  4(a1),a2
-        lea     chunky_buf+90*320+32,a3
+        lea     chunky_buf+90*320+88,a3
         jsr     fs2_draw_mini_text
 
         move.l  8(a1),a2
-        lea     chunky_buf+106*320+32,a3
+        lea     chunky_buf+106*320+88,a3
         jsr     fs2_draw_mini_text
 
         move.l  12(a1),a2
-        lea     chunky_buf+122*320+32,a3
+        lea     chunky_buf+122*320+88,a3
         jsr     fs2_draw_mini_text
 
         move.l  16(a1),a2
-        lea     chunky_buf+138*320+32,a3
+        lea     chunky_buf+138*320+88,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_cb_nxt,a2
@@ -599,20 +603,24 @@ fs2_stage_mis_briefing:
         lea     chunky_buf+46*320+58,a3
         jsr     fs2_draw_mini_text
 
+        moveq   #1,d0                   ; Portret 1 = Skrzydlowy / Oficer Taktyczny
+        lea     chunky_buf+74*320+30,a3
+        bsr.w   af_draw_talking_head
+
         lea     fs2_mis_l0,a2
-        lea     chunky_buf+72*320+32,a3
+        lea     chunky_buf+72*320+88,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mis_l1,a2
-        lea     chunky_buf+86*320+32,a3
+        lea     chunky_buf+86*320+88,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mis_l2,a2
-        lea     chunky_buf+100*320+32,a3
+        lea     chunky_buf+100*320+88,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mis_l3,a2
-        lea     chunky_buf+114*320+32,a3
+        lea     chunky_buf+114*320+88,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_eqp,a2
@@ -764,4 +772,63 @@ af_mh_cls0:     dc.b "4  CLASS PIONEER  5  RANDOM SECTOR",0
 af_mh_cls1:     dc.b "4  CLASS GUARDIAN  5  RANDOM SECTOR",0
 af_mh_cls2:     dc.b "4  CLASS ENGINEER  5  RANDOM SECTOR",0
         ENDC
+        even
+
+
+; ============================================================================
+; Rysuje "gadajaca glowe" 48x48 z assets/portraits.bin pod adres a3 (numer w d0)
+; ============================================================================
+af_draw_talking_head:
+        movem.l d0-d3/a0-a2,-(sp)
+        and.w   #3,d0
+        mulu.w  #2304,d0
+        lea     af_portraits_gfx,a2
+        add.l   d0,a2
+
+        ; Ramka portretu (50x50 px wokol a3 - 321)
+        lea     -321(a3),a0
+        moveq   #49,d0
+.hb_h:  move.b  #158,(a0,d0.w)
+        move.b  #158,49*320(a0,d0.w)
+        dbf     d0,.hb_h
+        moveq   #49,d1
+.hb_v:  move.b  #158,(a0)
+        move.b  #158,49(a0)
+        adda.w  #320,a0
+        dbf     d1,.hb_v
+
+        ; Kopiuj 48x48 pikseli portretu
+        move.l  a3,a1
+        moveq   #47,d1
+.hp_y:  moveq   #11,d0
+        move.l  a1,a0
+.hp_x:  move.l  (a2)+,(a0)+
+        dbf     d0,.hp_x
+        adda.w  #320,a1
+        dbf     d1,.hp_y
+
+        ; Animacja mowienia ustami co 8 klatek VBL
+        move.w  vbl_tick+2,d0
+        and.w   #8,d0
+        beq.s   .hp_dn
+        lea     34*320+19(a3),a0
+        move.b  #240,(a0)+
+        move.b  #240,(a0)+
+        move.b  #240,(a0)+
+        move.b  #240,(a0)+
+        move.b  #240,(a0)+
+        move.b  #240,(a0)+
+        lea     35*320+20(a3),a0
+        move.b  #190,(a0)+
+        move.b  #190,(a0)+
+        move.b  #190,(a0)+
+        move.b  #190,(a0)+
+.hp_dn: movem.l (sp)+,d0-d3/a0-a2
+        rts
+
+        section fastram_data,data
+        even
+af_portraits_gfx:
+        incbin  "../assets/portraits.bin"
+        section code,code
         even

@@ -416,6 +416,12 @@ fs2_update_and_draw_world:
         bsr.w   fs2_update_and_draw_bolts
         bsr.w   fs2_draw_explosion_3d
         bsr.w   fs2_mission_director
+        tst.w   fs2_msg_timer
+        ble.s   .no_rad_hd
+        moveq   #0,d0
+        lea     chunky_buf+34*320+14,a3
+        jsr     af_draw_talking_head
+.no_rad_hd:
         movem.l (sp)+,d0-d7/a0-a5
         rts
 
@@ -2060,24 +2066,36 @@ af_jumpgate_computer:
         moveq   #0,d0
         move.b  kbd_held_raw,d0
         cmp.b   #$01,d0
-        blo.s   .jg_chk_ex
+        blo.w   .jg_chk_ex
         cmp.b   #$06,d0
-        bhi.s   .jg_chk_ex
+        bhi.w   .jg_chk_ex
 
         ; Wybrano uklad 1..6 ($01..$06)!
         subq.b  #1,d0
         move.b  d0,af_sys_idx
         move.b  #$ff,kbd_held_raw
-        jsr     af_play_vector_jump
+        bsr.w   af_play_hyperspace_tunnel
 
-        ; Odswiez eskadre korsarzy po skoku do nowego ukladu
+        ; Odswiez eskadre korsarzy oraz ustaw Brame i Stacje na nowej orbicie przed graczem!
         lea     fs2_ships,a0
         move.w  #120,24(a0)
         move.w  #120,2*32+24(a0)
+        move.l  cam_x,d1
+        sub.l   #420<<16,d1
+        move.l  d1,5*32(a0)
+        move.l  cam_z,d1
+        add.l   #1100<<16,d1
+        move.l  d1,5*32+8(a0)
+        move.l  cam_x,d1
+        add.l   #460<<16,d1
+        move.l  d1,6*32(a0)
+        move.l  cam_z,d1
+        add.l   #1250<<16,d1
+        move.l  d1,6*32+8(a0)
         clr.w   fs2_stage
         move.w  #1,fs2_msg_id
-        move.w  #180,fs2_msg_timer
-        bra.s   .jg_done
+        move.w  #200,fs2_msg_timer
+        bra.w   .jg_done
 
 .jg_chk_ex:
         btst    #6,CIAAPRA
@@ -2116,6 +2134,81 @@ af_jg_s4:       dc.b "4  GLACIES 9  FROZEN MOON",0
 af_jg_s5:       dc.b "5  AETHER OCEAN  WATER COLONY",0
 af_jg_s6:       dc.b "6  TARTARUS  KAELEN VANE FORTRESS",0
 af_jg_exit:     dc.b "FIRE OR ESC  ABORT JUMP",0
+        ENDC
+        section code,code
+        even
+
+
+; ============================================================================
+; Kinowy 45-klatkowy tunel skoku nadprzestrzennego (Brama Skokowa [G])
+; ============================================================================
+af_play_hyperspace_tunnel:
+        movem.l d0-d7/a0-a3,-(sp)
+        jsr     fs2_play_laser_sfx
+        moveq   #44,d7
+.ht_lp: movem.l d7,-(sp)
+        jsr     wait_vbl
+        jsr     pt_music
+        movem.l (sp)+,d7
+
+        lea     chunky_buf,a0
+        move.w  #20479,d0
+        moveq   #0,d1
+.ht_cl: move.l  d1,(a0)+
+        dbf     d0,.ht_cl
+
+        ; Rysuj koncentryczne pierscienie skoku i pedzace smugi gwiazd
+        move.w  #45,d5
+        sub.w   d7,d5                   ; klatka 1..45
+        moveq   #15,d6
+.ht_st: move.w  d6,d0
+        mulu.w  #23,d0
+        add.w   d5,d0
+        and.w   #63,d0
+        addq.w  #4,d0                   ; promien 4..67
+        move.w  #160,d1
+        move.w  #128,d2
+        btst    #0,d6
+        beq.s   .ht_rx
+        add.w   d0,d1
+        bra.s   .ht_ry
+.ht_rx: sub.w   d0,d1
+.ht_ry: btst    #1,d6
+        beq.s   .ht_ry2
+        add.w   d0,d2
+        bra.s   .ht_px
+.ht_ry2:sub.w   d0,d2
+.ht_px: cmp.w   #2,d1
+        blt.s   .ht_nx
+        cmp.w   #316,d1
+        bge.s   .ht_nx
+        cmp.w   #2,d2
+        blt.s   .ht_nx
+        cmp.w   #252,d2
+        bge.s   .ht_nx
+        mulu.w  #320,d2
+        add.w   d1,d2
+        lea     chunky_buf,a0
+        move.b  #159,(a0,d2.l)
+        move.b  #255,1(a0,d2.l)
+        move.b  #159,320(a0,d2.l)
+.ht_nx: dbf     d6,.ht_st
+
+        lea     af_ht_txt,a2
+        lea     chunky_buf+118*320+74,a3
+        jsr     fs2_draw_mini_text
+
+        jsr     c2p_160x128_to_aga
+        dbf     d7,.ht_lp
+        movem.l (sp)+,d0-d7/a0-a3
+        rts
+
+        section fastram_data,data
+        even
+        IFD LANG_PL
+af_ht_txt:      dc.b "SKOK NADPRZESTRZENNY AKTYWNY",0
+        ELSE
+af_ht_txt:      dc.b "HYPERSPACE JUMP ENGAGED",0
         ENDC
         section code,code
         even
