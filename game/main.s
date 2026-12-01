@@ -38,6 +38,16 @@ start:
     move.b  #2,29(a0)
     clr.w   30(a0)
     jsr     fs2_run_full_prologue
+    move.b  player_role,d0
+    cmp.b   #1,d0
+    bne.s   .rl_eng
+    move.b  #1,af_wpn_level
+    bra.s   .rl_dn
+.rl_eng:cmp.b   #2,d0
+    bne.s   .rl_dn
+    move.w  #160,af_max_shield
+    move.w  #160,player_shield
+.rl_dn:
     lea     fs2_ships+5*32,a0
     move.l  #-420<<16,(a0)
     move.l  #60<<16,4(a0)

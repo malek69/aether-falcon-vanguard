@@ -96,14 +96,14 @@ fs2_stage_intro_video:
         neg.w   d6
         add.w   #4600,d6
 
-        lea     fs2_capital_verts,a0
-        move.w  #fs2_capital_vert_count,d7
+        lea     af_jumpgate_verts,a0
+        move.w  #af_jumpgate_vert_count,d7
         lea     fs2_proj_verts,a1
         move.w  #1020,d4
         move.w  #-310,d5
         jsr     transform_and_project_verts
 
-        lea     fs2_capital_mesh,a0
+        lea     af_jumpgate_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
@@ -114,14 +114,14 @@ fs2_stage_intro_video:
         neg.w   d6
         add.w   #3900,d6
 
-        lea     fs2_fenris_verts,a0
-        move.w  #fs2_fenris_vert_count,d7
+        lea     af_coriolis_verts,a0
+        move.w  #af_coriolis_vert_count,d7
         lea     fs2_proj_verts,a1
         move.w  #-960,d4
         move.w  #-270,d5
         jsr     transform_and_project_verts
 
-        lea     fs2_fenris_mesh,a0
+        lea     af_coriolis_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
@@ -276,14 +276,14 @@ fs2_stage_intro_video:
         neg.w   d6
         add.w   #3400,d6
 
-        lea     fs2_fenris_verts,a0
-        move.w  #fs2_fenris_vert_count,d7
+        lea     af_coriolis_verts,a0
+        move.w  #af_coriolis_vert_count,d7
         lea     fs2_proj_verts,a1
         clr.w   d4
         move.w  #-240,d5
         jsr     transform_and_project_verts
 
-        lea     fs2_fenris_mesh,a0
+        lea     af_coriolis_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
@@ -419,11 +419,23 @@ fs2_stage_main_hall:
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t4,a2
-        lea     chunky_buf+142*320+36,a3
+        lea     chunky_buf+138*320+36,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_mh_cls0,a2
+        move.b  player_role,d0
+        cmp.b   #1,d0
+        bne.s   .mh_c2
+        lea     af_mh_cls1,a2
+        bra.s   .mh_cd
+.mh_c2: cmp.b   #2,d0
+        bne.s   .mh_cd
+        lea     af_mh_cls2,a2
+.mh_cd: lea     chunky_buf+156*320+36,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t5,a2
-        lea     chunky_buf+184*320+52,a3
+        lea     chunky_buf+188*320+52,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
@@ -445,6 +457,29 @@ fs2_stage_main_hall:
         bra.w   .mh_lp
 
 .mh_chk_go:
+        cmp.b   #$04,kbd_held_raw
+        bne.s   .mh_chk_seed
+        bsr.w   fs2_wait_release
+        addq.b  #1,player_role
+        cmp.b   #3,player_role
+        blt.w   .mh_lp
+        clr.b   player_role
+        bra.w   .mh_lp
+
+.mh_chk_seed:
+        cmp.b   #$05,kbd_held_raw
+        bne.s   .mh_chk_fire
+        bsr.w   fs2_wait_release
+        move.w  vbl_tick+2,d0
+        eor.w   #$5a3c,d0
+        move.w  d0,af_world_seed
+        addq.b  #1,af_sys_idx
+        cmp.b   #6,af_sys_idx
+        blt.w   .mh_lp
+        clr.b   af_sys_idx
+        bra.w   .mh_lp
+
+.mh_chk_fire:
         btst    #6,CIAAPRA
         beq.s   .mh_go
         cmp.b   #$40,kbd_held_raw
@@ -714,5 +749,18 @@ af_b3_1: dc.b "KAELEN VANE FLAGSHIP DETECTED AHEAD",0
 af_b3_2: dc.b "HEAVY ARMOR AND ESCORTS GUARD THE HULL",0
 af_b3_3: dc.b "CLEAR ESCORTS AND SINK VANE FLAGSHIP",0
 af_b3_4: dc.b "40000 COLONISTS DEPEND ON YOUR AIM",0
+        ENDC
+        even
+
+        even
+af_world_seed:  dc.w 2384
+        IFD LANG_PL
+af_mh_cls0:     dc.b "4  KLASA PIONIER  5  LOSUJ SEKTOR",0
+af_mh_cls1:     dc.b "4  KLASA STRAZNIK  5  LOSUJ SEKTOR",0
+af_mh_cls2:     dc.b "4  KLASA INZYNIER  5  LOSUJ SEKTOR",0
+        ELSE
+af_mh_cls0:     dc.b "4  CLASS PIONEER  5  RANDOM SECTOR",0
+af_mh_cls1:     dc.b "4  CLASS GUARDIAN  5  RANDOM SECTOR",0
+af_mh_cls2:     dc.b "4  CLASS ENGINEER  5  RANDOM SECTOR",0
         ENDC
         even
