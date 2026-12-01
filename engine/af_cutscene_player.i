@@ -444,7 +444,7 @@ af_total_dur:   dc.l 0
 af_num_acts:    dc.w 0
 af_scn_cur_dur: dc.w 0
 
-        section fastram_bss,bss
+        section fastram_bss,bss_p
         even
 af_pal_bak:      ds.l 16
 af_scn_poly_tmp: ds.w 40
@@ -465,7 +465,7 @@ af_builtin_scene_jump:  incbin "../assets/af_jump_gate_en.bin"
         even
 
 
-        section fastram_bss,bss
+        section fastram_bss,bss_p
         even
 af_disk_scn_buf: ds.b 4096
 af_sav_buf:      ds.b 32
