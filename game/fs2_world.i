@@ -151,18 +151,12 @@ fs2_update_and_draw_world:
         jsr     fs2_play_laser_sfx
         bra.w   .chk_e
 
-        ; Klawisz G ($24) = Skok Nadprzestrzenny (przerywnik wektorowy Eon + zmiana ukladu!)
+        ; Klawisz G ($24) = Komputer Skokow Bramy Nadprzestrzennej (wybor 6 ukladow + przerywnik!)
 .chk_jump:
         cmp.b   #$24,kbd_held_raw
         bne.s   .chk_dock
         move.b  #$ff,kbd_held_raw
-        jsr     af_play_vector_jump
-        addq.b  #1,af_sys_idx
-        cmp.b   #3,af_sys_idx
-        blt.s   .jmp_ok
-        clr.b   af_sys_idx
-.jmp_ok:move.w  #1,fs2_msg_id
-        move.w  #150,fs2_msg_timer
+        bsr.w   af_jumpgate_computer
         bra.w   .chk_e
 
         ; Klawisz D ($22) = dokowanie w Stacji Orbitalnej Coriolis
@@ -292,7 +286,14 @@ fs2_update_and_draw_world:
         asr.l   #6,d6
 
         move.b  28(a4),d0
-        cmp.b   #4,d0
+        cmp.b   #5,d0
+        bne.s   .m_ngate
+        subq.w  #3,22(a4)               ; obrot pierścienia Bramy Skokowej
+        lea     af_jumpgate_verts,a0
+        move.w  #af_jumpgate_vert_count,d0
+        lea     af_jumpgate_mesh,a3
+        bra.s   .m_go
+.m_ngate:cmp.b  #4,d0
         bne.s   .m_ncor
         addq.w  #2,22(a4)               ; powolny obrot osiowy stacji Coriolis
         lea     af_coriolis_verts,a0
@@ -1982,6 +1983,136 @@ af_dk_opt3:     dc.b "3  SHIELD BOOSTER CAPACITY 160",0
 af_dk_stat:     dc.b "STATUS  STANDARD PULSE MK2 GUNS",0
 af_dk_stat2:    dc.b "STATUS  HEAVY PULSE MK4 ONLINE",0
 af_dk_exit:     dc.b "FIRE OR SPACE  LAUNCH FROM DOCK",0
+        ENDC
+        section code,code
+        even
+
+
+; ============================================================================
+; KOMPUTER SKOKOW BRAMY NADPRZESTRZENNEJ ([G]) — 6 UKLADOW GWIEZDNYCH
+; ============================================================================
+af_jumpgate_computer:
+        movem.l d0-d7/a0-a3,-(sp)
+        jsr     fs2_play_laser_sfx
+.jg_lp: jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     pt_music
+
+        lea     chunky_buf,a0
+        move.w  #20479,d0
+        moveq   #0,d1
+.jg_cl: move.l  d1,(a0)+
+        dbf     d0,.jg_cl
+
+        addq.w  #1,cam_yaw
+        jsr     fs2_render_space_skybox
+
+        ; Ramka Komputera Skokow (X=20..300, Y=28..224)
+        lea     chunky_buf+28*320+20,a0
+        move.w  #279,d0
+.jg_bh: move.b  #158,(a0,d0.w)
+        move.b  #158,196*320(a0,d0.w)
+        move.b  #148,22*320(a0,d0.w)
+        dbf     d0,.jg_bh
+        move.w  #196,d1
+.jg_bv: move.b  #158,(a0)
+        move.b  #158,279(a0)
+        adda.w  #320,a0
+        dbf     d1,.jg_bv
+
+        lea     af_jg_hdr,a2
+        lea     chunky_buf+36*320+46,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_jg_s1,a2
+        lea     chunky_buf+60*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_jg_s2,a2
+        lea     chunky_buf+78*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_jg_s3,a2
+        lea     chunky_buf+96*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_jg_s4,a2
+        lea     chunky_buf+114*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_jg_s5,a2
+        lea     chunky_buf+132*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_jg_s6,a2
+        lea     chunky_buf+150*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_jg_exit,a2
+        lea     chunky_buf+198*320+52,a3
+        jsr     fs2_draw_mini_text
+
+        jsr     c2p_160x128_to_aga
+
+        move.b  kbd_held_raw,d0
+        cmp.b   #$01,d0
+        blt.s   .jg_chk_ex
+        cmp.b   #$06,d0
+        bgt.s   .jg_chk_ex
+
+        ; Wybrano uklad 1..6 ($01..$06)!
+        subq.b  #1,d0
+        move.b  d0,af_sys_idx
+        move.b  #$ff,kbd_held_raw
+        jsr     af_play_vector_jump
+
+        ; Odswiez eskadre korsarzy po skoku do nowego ukladu
+        lea     fs2_ships,a0
+        move.w  #120,24(a0)
+        move.w  #120,2*32+24(a0)
+        clr.w   fs2_stage
+        move.w  #1,fs2_msg_id
+        move.w  #180,fs2_msg_timer
+        bra.s   .jg_done
+
+.jg_chk_ex:
+        btst    #6,CIAAPRA
+        beq.s   .jg_out
+        cmp.b   #$40,kbd_held_raw
+        beq.s   .jg_out
+        cmp.b   #$44,kbd_held_raw
+        beq.s   .jg_out
+        cmp.b   #$45,kbd_held_raw
+        bne.w   .jg_lp
+
+.jg_out:move.b  #$ff,kbd_held_raw
+.jg_rel:btst    #6,CIAAPRA
+        beq.s   .jg_rel
+.jg_done:
+        movem.l (sp)+,d0-d7/a0-a3
+        rts
+
+        section fastram_data,data
+        even
+        IFD LANG_PL
+af_jg_hdr:      dc.b "BRAMA SKOKOWA  WYBIERZ CEL SKOKU",0
+af_jg_s1:       dc.b "1  SOLIS PRIME  ORBITA TCS AETHER",0
+af_jg_s2:       dc.b "2  KHARAK IV  WEZEL GORNICZY",0
+af_jg_s3:       dc.b "3  VESPERS BELT  PAS ASTEROID",0
+af_jg_s4:       dc.b "4  GLACIES 9  LODOWY KSIEZYC",0
+af_jg_s5:       dc.b "5  AETHER OCEAN  KOLONIA WODNA",0
+af_jg_s6:       dc.b "6  TARTARUS  TWIERDZA KAELENA VANE",0
+af_jg_exit:     dc.b "OGIEN LUB ESC  ANULUJ SKOK",0
+        ELSE
+af_jg_hdr:      dc.b "JUMP GATE COMPUTER  SELECT SECTOR",0
+af_jg_s1:       dc.b "1  SOLIS PRIME  TCS AETHER ORBIT",0
+af_jg_s2:       dc.b "2  KHARAK IV  MINING OUTPOST",0
+af_jg_s3:       dc.b "3  VESPERS BELT  ASTEROID FIELD",0
+af_jg_s4:       dc.b "4  GLACIES 9  FROZEN MOON",0
+af_jg_s5:       dc.b "5  AETHER OCEAN  WATER COLONY",0
+af_jg_s6:       dc.b "6  TARTARUS  KAELEN VANE FORTRESS",0
+af_jg_exit:     dc.b "FIRE OR ESC  ABORT JUMP",0
         ENDC
         section code,code
         even

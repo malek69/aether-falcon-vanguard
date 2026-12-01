@@ -3,13 +3,13 @@
 <p align="right"><strong>Polski</strong> | <a href="README_EN.md">English</a> | <a href="CHANGELOG.md">Changelog</a> | <a href="archive_proto/">Archiwum v0.3.x</a></p>
 
 <div align="center">
-  <h1>AETHER FALCON: VANGUARD — v0.4.1.0</h1>
+  <h1>AETHER FALCON: VANGUARD — v0.4.0.2</h1>
   <p><strong>Kosmiczny symulator bojowy 3D w asemblerze MC68040 dla THEA1200 / Amiga 1200 AGA (320×256, 256 kolorów)</strong></p>
 </div>
 
 ---
 
-## Pobieranie (`v0.4.1.0` — THEA1200)
+## Pobieranie (`v0.4.0.2` — THEA1200)
 
 | Profil (`--profile`) | Platforma docelowa | Paczki do pobrania |
 | :--- | :--- | :--- |
@@ -30,7 +30,7 @@ Projekt jest rozwijany **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast
 
 ---
 
-## Co nowego w generacji `v0.4.1.0`
+## Co nowego w generacji `v0.4.0.2`
 
 - **Zunifikowany silnik 3D AGA `-m68040` (`game/main.s`, `engine/aura3d_v2.i`):**
   - 3-aktowe intro filmowe w pełnym 3D (*Rok 2384 — krążownik **TCS Aether** z 40 000 kolonistów kontra piraci **Kaelena Vane'a***).
@@ -67,7 +67,7 @@ Projekt jest rozwijany **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast
 | **`E`** | Automatyczne namierzenie najbliższego wrogiego myśliwca |
 | **`T`** | Ręczne przełączanie celu na radarze 3D |
 | **`D`** | Dokowanie w Stacji Orbitalnej Coriolis (serwis i ulepszenia) |
-| **`G`** | Skok nadprzestrzenny do kolejnego układu (przerywnik wektorowy) |
+| **`G`** | Komputer Skoków Nadprzestrzennych — wybór 6 układów + przerywnik wektorowy |
 | **`P`** | Włączenie / wyłączenie cieniowanego horyzontu planety AGA (*Frontier style*) |
 | **`V`** | Wezwanie wsparcia *TCS Support* (tarcze, energia broni i rakiety = 100%) |
 | **`+` / `-`** (klawiatura numeryczna) | Regulacja przepustnicy ciągu (`THR`) |

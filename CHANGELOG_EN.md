@@ -4,6 +4,13 @@
 
 ---
 
+## [v0.4.0.2] — 2026-12-01 (3D Jump Gate with Plasma Ring & Hyperspace Jump Computer [G] — 6 Star Systems)
+### Added
+- **16-Vertex 3D Jump Gate (`game/fs2_models.i`, `game/fs2_world.i`):** octagonal titanium-and-gold structural ring with a rotating cyan plasma energy portal in orbit.
+- **Hyperspace Jump Computer (`[G]`):** full-screen navigation console enabling direct jumps across **6 star systems** (*Solis Prime*, *Kharak-IV*, *Vespers Belt*, *Glacies-9*, *Aether-Ocean*, *Tartarus*) with Eon vector cutscene playback and sector encounter refresh.
+
+---
+
 ## [v0.4.1.0] — 2026-12-01 (Eon Vector Prolog AFSC, 3D Coriolis Station, Docking Terminal [D] & Jump Gate [G])
 ### Added
 - **Eon Vector Prolog (`engine/af_cutscene_player.i`, `assets/cine_intro_*.bin`):** full 4-act N-gon vector cutscene with 32-bit polygon fill, letterbox framing, and narrator captions at game start and during hyperspace jumps (`[G]`).

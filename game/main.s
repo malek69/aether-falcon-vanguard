@@ -24,6 +24,19 @@ start:
     move.b  #1,cam_3d_active
 
     jsr     af_play_vector_intro
+    lea     fs2_ships+6*32,a0
+    move.l  #480<<16,(a0)
+    move.l  #-50<<16,4(a0)
+    move.l  #1280<<16,8(a0)
+    clr.l   12(a0)
+    clr.w   16(a0)
+    clr.l   18(a0)
+    clr.w   22(a0)
+    move.w  #9999,24(a0)
+    move.w  #9999,26(a0)
+    move.b  #5,28(a0)
+    move.b  #2,29(a0)
+    clr.w   30(a0)
     jsr     fs2_run_full_prologue
     lea     fs2_ships+5*32,a0
     move.l  #-420<<16,(a0)

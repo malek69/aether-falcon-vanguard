@@ -4,6 +4,13 @@
 
 ---
 
+## [v0.4.0.2] — 2026-12-01 (Brama Skokowa 3D z Pierścieniem Plazmowym & Komputer Skoków Nadprzestrzennych [G] — 6 Układów)
+### Dodano
+- **16-wierzchołkowa Brama Skokowa 3D (`game/fs2_models.i`, `game/fs2_world.i`):** ośmiokątny pierścień konstrukcyjny z tytanowym pancerzem i złotymi pylonami oraz wewnętrznym turkusowym wirem energii plazmowej obracającym się na orbicie.
+- **Komputer Skoków Nadprzestrzennych (`[G]`):** pełnoekranowy interfejs nawigacyjny umożliwiający bezpośredni skok między **6 układami gwiezdnymi** (*Solis Prime*, *Kharak-IV*, *Vespers Belt*, *Glacies-9*, *AETHER-OCEAN*, *Tartarus*) z odtworzeniem przerywnika wektorowego Eon i odświeżeniem sił wroga w nowym sektorze.
+
+---
+
 ## [v0.4.1.0] — 2026-12-01 (Prolog Wektorowy Eon AFSC, Stacja Orbitalna Coriolis 3D, Dokowanie [D] & Skok Nadprzestrzenny [G])
 ### Dodano
 - **Wektorowy Prolog Eon (`engine/af_cutscene_player.i`, `assets/cine_intro_*.bin`):** pełny 4-aktowy prolog wektorowy z 32-bitowym wypełnianiem wielokątów N-gon, pasami kinowymi letterbox i narratorem na starcie gry oraz przy skoku nadprzestrzennym (`[G]`).
