@@ -1,23 +1,23 @@
 ; ============================================================================
-; ENGINE/AUDIO_SFX.I — Pelna obsluga dzwiekow SFX DMA na ukladzie Paula (kanal 3)
+; ENGINE/AUDIO_SFX.I — Lekkie, nieblokujace SFX DMA na ukladzie Paula (kanal 3)
 ; ============================================================================
         section code,code
 
 audio_play_sfx:
-        movem.l d0-d1/a0-a1,-(sp)
+        movem.l d0/a0-a1,-(sp)
         and.w   #7,d0
         lsl.w   #8,d0
         add.w   d0,d0
         lea     sfx_bank_chip,a1
-        add.w   d0,a1
+        adda.w  d0,a1
         lea     $dff000,a0
-        move.w  #$0008,$96(a0)
-        move.l  a1,$d0(a0)
-        move.w  #256,$d4(a0)
-        move.w  d1,$d6(a0)
-        move.w  #64,$d8(a0)
-        move.w  #$8008,$96(a0)
-        movem.l (sp)+,d0-d1/a0-a1
+        move.w  #$0008,$96(a0)          ; Zatrzymaj DMA kanalu 3
+        move.l  a1,$d0(a0)              ; AUD3LCH/L
+        move.w  #256,$d4(a0)            ; AUD3LEN
+        move.w  d1,$d6(a0)              ; AUD3PER
+        move.w  #64,$d8(a0)             ; AUD3VOL
+        move.w  #$8008,$96(a0)          ; Wlacz DMA kanalu 3
+        movem.l (sp)+,d0/a0-a1
         rts
 
 audio_sfx_ui:     moveq #0,d0; move.w #160,d1; bra.s audio_play_sfx

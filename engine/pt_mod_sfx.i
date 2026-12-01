@@ -18,11 +18,11 @@ pt_init:
     lsl.l   #8,d1
     lsl.l   #2,d1
     lea     1084(a0,d1.l),a3        ; start of PCM sample data
-    lea     pt_smp_ptrs(pc),a1
-    lea     pt_smp_lens(pc),a2
-    lea     pt_smp_rpts(pc),a4
-    lea     pt_smp_rlns(pc),a5
-    lea     pt_smp_vols(pc),a6
+    lea     pt_smp_ptrs,a1
+    lea     pt_smp_lens,a2
+    lea     pt_smp_rpts,a4
+    lea     pt_smp_rlns,a5
+    lea     pt_smp_vols,a6
     lea     20(a0),a0
     moveq   #30,d0
 .si_lp:
@@ -65,20 +65,20 @@ pt_music:
     move.w  #1,$d4(a5)
 .sfx_idle:
     addq.w  #1,pt_tick_cnt
-    move.w  pt_tick_cnt(pc),d0
-    cmp.w   pt_speed(pc),d0
+    move.w  pt_tick_cnt,d0
+    cmp.w   pt_speed,d0
     blo.w   .pt_done
     clr.w   pt_tick_cnt
 
     lea     mod_data,a0
     moveq   #0,d0
-    move.w  pt_song_pos(pc),d0
+    move.w  pt_song_pos,d0
     moveq   #0,d1
     move.b  952(a0,d0.w),d1
     lsl.l   #8,d1
     lsl.l   #2,d1
     lea     1084(a0,d1.l),a1
-    move.w  pt_pat_row(pc),d0
+    move.w  pt_pat_row,d0
     lsl.w   #4,d0
     add.w   d0,a1
 
@@ -122,7 +122,7 @@ pt_music:
     bgt.w   .no_trig
 .ch_sfx_ok:
     subq.w  #1,d2
-    lea     pt_cur_smp(pc),a2
+    lea     pt_cur_smp,a2
     move.w  d2,(a2,d5.w*2)
     tst.w   d6
     beq.s   .no_trig
@@ -135,12 +135,12 @@ pt_music:
     move.w  d1,$96(a5)
     or.w    d1,d4
 
-    lea     pt_smp_ptrs(pc),a2
+    lea     pt_smp_ptrs,a2
     move.l  (a2,d2.w*4),(a4)
-    lea     pt_smp_lens(pc),a2
+    lea     pt_smp_lens,a2
     move.w  (a2,d2.w*2),4(a4)
     move.w  d6,6(a4)
-    lea     pt_smp_vols(pc),a2
+    lea     pt_smp_vols,a2
     moveq   #0,d1
     move.b  (a2,d2.w),d1
     cmp.w   #$0c,d7
@@ -151,7 +151,7 @@ pt_music:
     ble.s   .v_ok
     moveq   #64,d1
 .v_ok:
-    mulu.w  pt_master_vol(pc),d1
+    mulu.w  pt_master_vol,d1
     lsr.w   #6,d1
     move.w  d1,8(a4)
 
@@ -170,14 +170,14 @@ pt_music:
 .lp_set:
     btst    d5,d4
     beq.s   .lp_nx
-    lea     pt_cur_smp(pc),a2
+    lea     pt_cur_smp,a2
     move.w  (a2,d5.w*2),d2
     move.w  d5,d1
     lsl.w   #4,d1
     lea     $a0(a5,d1.w),a4
-    lea     pt_smp_rpts(pc),a2
+    lea     pt_smp_rpts,a2
     move.l  (a2,d2.w*4),(a4)
-    lea     pt_smp_rlns(pc),a2
+    lea     pt_smp_rlns,a2
     move.w  (a2,d2.w*2),4(a4)
 .lp_nx: addq.w #1,d5
     cmp.w   #4,d5
@@ -189,9 +189,9 @@ pt_music:
     blo.s   .pt_done
     clr.w   pt_pat_row
     addq.w  #1,pt_song_pos
-    move.w  pt_song_pos(pc),d0
+    move.w  pt_song_pos,d0
     moveq   #0,d1
-    move.b  pt_song_len(pc),d1
+    move.b  pt_song_len,d1
     cmp.w   d1,d0
     blo.s   .pt_done
     clr.w   pt_song_pos

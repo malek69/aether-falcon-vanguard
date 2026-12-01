@@ -1,0 +1,26 @@
+        section fastram_data,data
+        even
+        IFD LANG_PL
+fs2_cmd_l0: dc.b "KMD VANCE  KORSARZE KAELENA VANE",0
+fs2_cmd_l1: dc.b "ZABLOKOWALI BRAME SKOKOWA SOLIS",0
+fs2_cmd_l2: dc.b "I ATAKUJA KRAZOWNIK TCS AETHER",0
+fs2_cmd_l3: dc.b "MUSISZ OSLONIC NASZ REAKTOR",0
+fs2_cmd_l4: dc.b "I ZNISZCZYC OKRET FLAGOWY WROGA",0
+
+fs2_mis_l0: dc.b "1 OSLANIAJ KRAZOWNIK TCS AETHER",0
+fs2_mis_l1: dc.b "2 ZESTRZEL MYSLIWCE KORSARZY",0
+fs2_mis_l2: dc.b "3 ZNISZCZ KRAZOWNIK KAELENA VANE",0
+fs2_mis_l3: dc.b "4 POWODZENIA PILOCIE VANGUARD",0
+        ELSE
+fs2_cmd_l0: dc.b "CDR VANCE  KAELEN VANE CORSAIRS",0
+fs2_cmd_l1: dc.b "BLOCKADED THE SOLIS JUMP GATE",0
+fs2_cmd_l2: dc.b "AND ARE STRIKING TCS AETHER",0
+fs2_cmd_l3: dc.b "PROTECT OUR MAIN REACTOR CORE",0
+fs2_cmd_l4: dc.b "AND DESTROY ENEMY FLAGSHIP",0
+
+fs2_mis_l0: dc.b "1 ESCORT CRUISER TCS AETHER",0
+fs2_mis_l1: dc.b "2 DESTROY CORSAIR INTERCEPTORS",0
+fs2_mis_l2: dc.b "3 SINK KAELEN VANE FLAGSHIP",0
+fs2_mis_l3: dc.b "4 GOOD LUCK VANGUARD PILOT",0
+        ENDC
+        even

@@ -12,7 +12,7 @@ mission_start_career:
         move.b  #1,hero_rank_lvl
         move.b  #1,briefing_visible
 
-        move.b  player_role(pc),d0
+        move.b  player_role,d0
         cmp.b   #2,d0
         beq.s   .ms_p2
         cmp.b   #3,d0
@@ -29,7 +29,7 @@ mission_start_career:
         move.w  #125,player_shield
         move.b  #12,cargo_cap
 
-.ms_ld: move.b  current_system(pc),nav_target_sys
+.ms_ld: move.b  current_system,nav_target_sys
         bsr.w   mission_load_from_disk
         jsr     world_apply_system_palette
         movem.l (sp)+,d0-d2/a0
@@ -37,15 +37,15 @@ mission_start_career:
 
 mission_load_role_music:
         movem.l d0-d2/a0-a1,-(sp)
-        lea     mod_path_p1(pc),a0
-        move.b  player_role(pc),d0
+        lea     mod_path_p1,a0
+        move.b  player_role,d0
         cmp.b   #2,d0
         bne.s   .mm3
-        lea     mod_path_p2(pc),a0
+        lea     mod_path_p2,a0
         bra.s   .mmg
 .mm3:   cmp.b   #3,d0
         bne.s   .mmg
-        lea     mod_path_p3(pc),a0
+        lea     mod_path_p3,a0
 .mmg:   move.w  #30000,pt_speed
         move.w  #$000f,$dff096
         lea     mod_data,a1
@@ -60,13 +60,13 @@ mission_load_role_music:
 
 mission_play_act_cine:
         movem.l d0-d1/a0,-(sp)
-        move.b  player_role(pc),d0
+        move.b  player_role,d0
         add.b   #"0",d0
         move.b  d0,cine_act_path+13
-        move.b  camp_act_num(pc),d0
+        move.b  camp_act_num,d0
         add.b   #"0",d0
         move.b  d0,cine_act_path+16
-        lea     cine_act_path(pc),a0
+        lea     cine_act_path,a0
         jsr     vcine_play_from_disk
         bsr.w   mission_load_from_disk
         move.b  #1,briefing_visible
@@ -75,14 +75,14 @@ mission_play_act_cine:
 
 mission_load_from_disk:
         movem.l d0-d7/a0-a6,-(sp)
-        move.b  player_role(pc),d0
+        move.b  player_role,d0
         add.b   #"0",d0
         move.b  d0,mis_disk_path+12
-        move.b  camp_act_num(pc),d0
+        move.b  camp_act_num,d0
         add.b   #"0",d0
         move.b  d0,mis_disk_path+15
 
-        lea     mis_disk_path(pc),a0
+        lea     mis_disk_path,a0
         lea     mission_buf,a1
         move.l  #2048,d0
         jsr     disk_load_file
@@ -148,22 +148,22 @@ mission_load_from_disk:
 
 mission_tick_update:
         movem.l d0-d3/a0,-(sp)
-        move.b  camp_obj_type(pc),d0
+        move.b  camp_obj_type,d0
         moveq   #0,d2
-        move.b  camp_target_param(pc),d2
+        move.b  camp_target_param,d2
         cmp.b   #5,d0
         beq.w   .mt_end
 
         cmp.b   #1,d0
         bne.s   .t2
-        cmp.w   role_contracts_done(pc),d2
+        cmp.w   role_contracts_done,d2
         ble.s   .next_act
         bra.w   .mt_end
 
 .t2:    cmp.b   #2,d0
         bne.s   .t3
-        move.b  camp_target_sys(pc),d1
-        cmp.b   current_system(pc),d1
+        move.b  camp_target_sys,d1
+        cmp.b   current_system,d1
         bne.w   .mt_end
         tst.b   in_space_mode
         bne.w   .mt_end
@@ -174,20 +174,20 @@ mission_tick_update:
 .t3:    cmp.b   #3,d0
         bne.s   .t4
         mulu.w  #12,d2
-        cmp.w   terraform_pct(pc),d2
+        cmp.w   terraform_pct,d2
         ble.s   .next_act
         bra.w   .mt_end
 
 .t4:    cmp.b   #4,d0
         bne.w   .mt_end
         mulu.w  #100,d2
-        cmp.l   colony_credits(pc),d2
+        cmp.l   colony_credits,d2
         ble.s   .next_act
         bra.w   .mt_end
 
 .next_act:
         moveq   #0,d2
-        move.w  camp_reward_d10(pc),d2
+        move.w  camp_reward_d10,d2
         mulu.w  #10,d2
         add.l   d2,colony_credits
         addq.b  #1,hero_rank_lvl
@@ -219,7 +219,7 @@ mission_save_game:
         move.w  cam_yaw,(a0)+
         move.l  colony_credits,(a0)+
         move.w  role_contracts_done,(a0)+
-        lea     save_file_path(pc),a0
+        lea     save_file_path,a0
         lea     save_buf,a1
         moveq   #28,d0
         jsr     disk_save_file
@@ -228,7 +228,7 @@ mission_save_game:
 
 mission_load_savegame:
         movem.l d1-d2/a0-a1,-(sp)
-        lea     save_file_path(pc),a0
+        lea     save_file_path,a0
         lea     save_buf,a1
         moveq   #28,d0
         jsr     disk_load_file

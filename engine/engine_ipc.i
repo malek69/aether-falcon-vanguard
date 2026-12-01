@@ -56,7 +56,7 @@ vec_ipc_validate:
     rts
 
 vec_ipc_commit_out:
-    move.l  vec_ipc_active_ptr(pc),d3
+    move.l  vec_ipc_active_ptr,d3
     beq.s   .no_ipc
     move.l  d3,a0
     move.w  d0,IPC_STATUS_OUT(a0)

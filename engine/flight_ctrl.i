@@ -5,8 +5,8 @@ flight_update_360:
         bne.w   .skip_m
 
         ; Plynne celowanie mysza z akumulatorem ulamkowym (precyzja przy wolnym ruchu, brak szarpania)
-        move.w  mouse_dx(pc),d0
-        add.w   mouse_acc_x(pc),d0
+        move.w  mouse_dx,d0
+        add.w   mouse_acc_x,d0
         move.w  d0,d1
         asr.w   #3,d0
         and.w   #7,d1
@@ -25,8 +25,8 @@ flight_update_360:
         add.w   d0,d1
         move.w  d1,mouse_x
 
-.chk_my:move.w  mouse_dy(pc),d0
-        add.w   mouse_acc_y(pc),d0
+.chk_my:move.w  mouse_dy,d0
+        add.w   mouse_acc_y,d0
         move.w  d0,d1
         asr.w   #2,d0
         and.w   #3,d1
@@ -51,12 +51,12 @@ flight_update_360:
 
 .skip_m: clr.w  mouse_dx
         clr.w   mouse_dy
-        move.w  user_yaw(pc),d0
+        move.w  user_yaw,d0
         and.w   #255,d0
         move.w  d0,user_yaw
         move.w  d0,cam_yaw
 
-        move.w  user_pitch(pc),d0
+        move.w  user_pitch,d0
         cmp.w   #-72,d0
         bge.s   .pt1
         move.w  #-72,d0
@@ -69,7 +69,7 @@ flight_update_360:
         move.w  d1,cam_pitch
 
         lea     sin_tab,a0
-        move.w  cam_yaw(pc),d0
+        move.w  cam_yaw,d0
         and.w   #255,d0
         add.w   d0,d0
         move.w  (a0,d0.w),d1
@@ -77,11 +77,11 @@ flight_update_360:
         and.w   #510,d0
         move.w  (a0,d0.w),d2
 
-        move.w  user_pitch(pc),d4
+        move.w  user_pitch,d4
         asl.w   #2,d4
 
         moveq   #0,d3
-        move.b  ship_throttle(pc),d3
+        move.b  ship_throttle,d3
         tst.b   boost_held
         beq.s   .sp_ok
         addq.w  #4,d3
@@ -107,7 +107,7 @@ flight_update_360:
 
 .no_mv: tst.b   in_space_mode
         bne.s   .fl_dn
-        move.l  cam_z(pc),d1
+        move.l  cam_z,d1
         asr.l   #8,d1
         add.w   #130,d1
         move.b  cam_y+2(pc),d2

@@ -58,8 +58,8 @@ vcine_play_from_disk:
         move.l  (sp)+,d5
 
         ; Wybierz aktualny tekst aktu z dysku
-        move.l  vc_acts_ptr(pc),a4
-        move.w  vc_acts_cnt(pc),d7
+        move.l  vc_acts_ptr,a4
+        move.w  vc_acts_cnt,d7
         move.l  d5,-(sp)
         bsr.w   vc_extract_act_text
         move.l  (sp)+,d5
@@ -135,12 +135,12 @@ vcine_play_from_disk:
         jsr     c2p_160x128_to_aga
 
         addq.l  #1,d5
-        cmp.l   vc_total_frames(pc),d5
+        cmp.l   vc_total_frames,d5
         bge.s   .vc_done
 
         cmp.l   #24,d5
         blt.w   .vc_lp
-        move.b  kbd_last_press(pc),d0
+        move.b  kbd_last_press,d0
         cmp.b   #$40,d0
         beq.s   .vc_done
         cmp.b   #$44,d0

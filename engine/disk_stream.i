@@ -16,7 +16,7 @@ disk_load_file:
         move.l  4.w,a6
         jsr     -138(a6)                ; Permit()
         move.w  #$c038,$dff09a          ; Wlacz przerwania dla handlera dysku
-        lea     ds_dos_lib(pc),a1
+        lea     ds_dos_lib,a1
         moveq   #0,d0
         jsr     -552(a6)                ; OpenLibrary("dos.library", 0)
         move.l  d0,a6
@@ -66,7 +66,7 @@ disk_save_file:
         move.l  4.w,a6
         jsr     -138(a6)
         move.w  #$c038,$dff09a
-        lea     ds_dos_lib(pc),a1
+        lea     ds_dos_lib,a1
         moveq   #0,d0
         jsr     -552(a6)
         move.l  d0,a6

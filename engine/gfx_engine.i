@@ -106,7 +106,7 @@ sys_takeover:
     lea     mod_data,a0
     bsr.w   pt_init
     move.l  a5,-(sp)
-    lea     .get_vbr(pc),a5
+    lea     .get_vbr,a5
     jsr     _LVOSupervisor(a6)
     move.l  (sp)+,a5
     move.l  d0,a0
@@ -132,8 +132,8 @@ clear_draw_bpl:
     rts
 
 swap_buffers:
-    lea     disp_bpl1(pc),a1
-    lea     cop_bpl1_ptr(pc),a2
+    lea     disp_bpl1,a1
+    lea     cop_bpl1_ptr,a2
     lea     $0e0(a5),a3
     moveq   #7,d2
 .sw_lp:
@@ -245,8 +245,8 @@ build_copper:
     move.l  #(COLOR00<<16)|$0000,(a0)+
     move.l  #$2b07fffe,(a0)+
     move.l  #(COLOR00<<16)|$0000,(a0)+
-    lea     disp_bpl1(pc),a1
-    lea     cop_bpl1_ptr(pc),a2
+    lea     disp_bpl1,a1
+    lea     cop_bpl1_ptr,a2
     move.w  #$00e0,d2
     moveq   #7,d3
 .cp_bp:

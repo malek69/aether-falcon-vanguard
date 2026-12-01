@@ -31,7 +31,7 @@ recruit_run_dialogue:
         adda.w  #320-48,a1
         dbf     d1,.py
 
-        lea     .t_hdr(pc),a2
+        lea     .t_hdr,a2
         lea     chunky_buf+28*320+20,a3
         move.b  #60,d6
         jsr     ui_draw_str
@@ -40,28 +40,28 @@ recruit_run_dialogue:
         bne.w   .s1
 
         ; ETAP 0: Rozmowa z Oficerem — wybor zawodu z dialogu
-        lea     .t_q1(pc),a2
+        lea     .t_q1,a2
         lea     chunky_buf+48*320+76,a3
         move.b  #255,d6
         jsr     ui_draw_str
-        lea     .t_q2(pc),a2
+        lea     .t_q2,a2
         lea     chunky_buf+64*320+76,a3
         move.b  #156,d6
         jsr     ui_draw_str
 
-        lea     .t_o1(pc),a2
+        lea     .t_o1,a2
         lea     chunky_buf+104*320+24,a3
         move.b  #62,d6
         jsr     ui_draw_str
-        lea     .t_o2(pc),a2
+        lea     .t_o2,a2
         lea     chunky_buf+126*320+24,a3
         move.b  #188,d6
         jsr     ui_draw_str
-        lea     .t_o3(pc),a2
+        lea     .t_o3,a2
         lea     chunky_buf+148*320+24,a3
         move.b  #92,d6
         jsr     ui_draw_str
-        lea     .t_o4(pc),a2
+        lea     .t_o4,a2
         lea     chunky_buf+178*320+24,a3
         move.b  #154,d6
         jsr     ui_draw_str
@@ -69,7 +69,7 @@ recruit_run_dialogue:
 
 .s1:    ; ETAP 1: Pelna odprawa wybranej profesji + portret pilota
         moveq   #0,d0
-        move.b  player_role(pc),d0
+        move.b  player_role,d0
         mulu.w  #2304,d0
         lea     portraits_gfx,a0
         add.l   d0,a0
@@ -81,28 +81,28 @@ recruit_run_dialogue:
         adda.w  #320-48,a1
         dbf     d1,.hy
 
-        move.b  player_role(pc),d0
+        move.b  player_role,d0
         cmp.b   #2,d0
         beq.s   .b2
         cmp.b   #3,d0
         beq.s   .b3
-        lea     .b1_1(pc),a2; lea chunky_buf+102*320+24,a3; move.b #62,d6; jsr ui_draw_str
-        lea     .b1_2(pc),a2; lea chunky_buf+116*320+24,a3; move.b #255,d6; jsr ui_draw_str
-        lea     .b1_3(pc),a2; lea chunky_buf+130*320+24,a3; move.b #158,d6; jsr ui_draw_str
+        lea     .b1_1,a2; lea chunky_buf+102*320+24,a3; move.b #62,d6; jsr ui_draw_str
+        lea     .b1_2,a2; lea chunky_buf+116*320+24,a3; move.b #255,d6; jsr ui_draw_str
+        lea     .b1_3,a2; lea chunky_buf+130*320+24,a3; move.b #158,d6; jsr ui_draw_str
         bra.s   .bgo
-.b2:    lea     .b2_1(pc),a2; lea chunky_buf+102*320+24,a3; move.b #188,d6; jsr ui_draw_str
-        lea     .b2_2(pc),a2; lea chunky_buf+116*320+24,a3; move.b #255,d6; jsr ui_draw_str
-        lea     .b2_3(pc),a2; lea chunky_buf+130*320+24,a3; move.b #158,d6; jsr ui_draw_str
+.b2:    lea     .b2_1,a2; lea chunky_buf+102*320+24,a3; move.b #188,d6; jsr ui_draw_str
+        lea     .b2_2,a2; lea chunky_buf+116*320+24,a3; move.b #255,d6; jsr ui_draw_str
+        lea     .b2_3,a2; lea chunky_buf+130*320+24,a3; move.b #158,d6; jsr ui_draw_str
         bra.s   .bgo
-.b3:    lea     .b3_1(pc),a2; lea chunky_buf+102*320+24,a3; move.b #92,d6; jsr ui_draw_str
-        lea     .b3_2(pc),a2; lea chunky_buf+116*320+24,a3; move.b #255,d6; jsr ui_draw_str
-        lea     .b3_3(pc),a2; lea chunky_buf+130*320+24,a3; move.b #158,d6; jsr ui_draw_str
+.b3:    lea     .b3_1,a2; lea chunky_buf+102*320+24,a3; move.b #92,d6; jsr ui_draw_str
+        lea     .b3_2,a2; lea chunky_buf+116*320+24,a3; move.b #255,d6; jsr ui_draw_str
+        lea     .b3_3,a2; lea chunky_buf+130*320+24,a3; move.b #158,d6; jsr ui_draw_str
 
-.bgo:   lea     .t_go(pc),a2
+.bgo:   lea     .t_go,a2
         lea     chunky_buf+154*320+24,a3
         move.b  #62,d6
         jsr     ui_draw_str
-        lea     .t_bk(pc),a2
+        lea     .t_bk,a2
         lea     chunky_buf+176*320+24,a3
         move.b  #152,d6
         jsr     ui_draw_str
@@ -117,7 +117,7 @@ recruit_run_dialogue:
         move.w  #255,bbox_y2
         jsr     c2p_160x128_to_aga
 
-        move.b  kbd_last_press(pc),d0
+        move.b  kbd_last_press,d0
         cmp.b   #$ff,d0
         beq.w   .ms
         move.b  #$ff,kbd_last_press
@@ -165,7 +165,7 @@ recruit_run_dialogue:
         clr.b   mouse_lmb_click
         tst.b   .stage
         bne.s   .new
-        move.w  mouse_y(pc),d1
+        move.w  mouse_y,d1
         cmp.w   #122,d1
         bge.s   .m2
         move.b  #1,player_role

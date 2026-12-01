@@ -62,8 +62,8 @@ af_play_vector_intro:
         jsr     thea1200_read_peripherals
         move.l  (sp)+,d5
 
-        move.l  af_acts_start(pc),a4
-        move.w  af_num_acts(pc),d7
+        move.l  af_acts_start,a4
+        move.w  af_num_acts,d7
         move.l  d5,-(sp)
         bsr.w   af_render_frame
         move.l  (sp)+,d5
@@ -82,7 +82,7 @@ af_play_vector_intro:
         jsr     c2p_160x128_to_aga
 
         addq.l  #1,d5
-        cmp.l   af_total_dur(pc),d5
+        cmp.l   af_total_dur,d5
         bge.s   .vi_rest
 
         ; Po pierwszych 25 klatkach (0.5s) pozwol pominac intro Spacja/Enter/ESC/LMB
@@ -91,7 +91,7 @@ af_play_vector_intro:
         bne.s   .vi_chk
         move.b  #$ff,kbd_last_press
         clr.b   mouse_lmb_click
-.vi_chk:move.b  kbd_last_press(pc),d0
+.vi_chk:move.b  kbd_last_press,d0
         cmp.b   #$40,d0                 ; Spacja
         beq.s   .vi_rest
         cmp.b   #$44,d0                 ; Enter
@@ -340,7 +340,7 @@ af_aw_fill_tri:
         add.w   d4,d0
         lea     chunky_buf,a3
         add.l   d0,a3
-        move.b  af_tri_col(pc),d0
+        move.b  af_tri_col,d0
         move.b  d0,d1
         lsl.w   #8,d0
         move.b  d1,d0
@@ -458,8 +458,8 @@ af_play_scene_from_ptr:
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         move.l  (sp)+,d5
-        move.l  af_acts_start(pc),a4
-        move.w  af_num_acts(pc),d7
+        move.l  af_acts_start,a4
+        move.w  af_num_acts,d7
         move.l  d5,-(sp)
         bsr.w   af_render_frame
         move.l  (sp)+,d5
@@ -473,11 +473,11 @@ af_play_scene_from_ptr:
         move.w  #255,bbox_y2
         jsr     c2p_160x128_to_aga
         addq.l  #1,d5
-        cmp.l   af_total_dur(pc),d5
+        cmp.l   af_total_dur,d5
         bge.s   .rs2
         cmp.l   #20,d5
         blt.s   .lp2
-        move.b  kbd_last_press(pc),d0
+        move.b  kbd_last_press,d0
         cmp.b   #$40,d0
         beq.s   .rs2
         cmp.b   #$44,d0

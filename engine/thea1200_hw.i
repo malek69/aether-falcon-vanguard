@@ -13,7 +13,7 @@ thea1200_read_peripherals:
 
         ; 1. Ruch myszy (Port 1 / Port 2)
         move.w  $dff00a,d0
-        move.w  mouse_prev_xy(pc),d1
+        move.w  mouse_prev_xy,d1
         move.w  d0,mouse_prev_xy
         move.b  d0,d2
         sub.b   d1,d2
@@ -105,8 +105,8 @@ thea1200_draw_mouse_cursor:
         beq.w   .mc_end
         subq.b  #1,mouse_active
         movem.l d0-d4/a0-a1,-(sp)
-        move.w  mouse_x(pc),d0
-        move.w  mouse_y(pc),d1
+        move.w  mouse_x,d0
+        move.w  mouse_y,d1
         cmp.w   #308,d0
         bls.s   .cx_ok
         move.w  #308,d0
@@ -117,7 +117,7 @@ thea1200_draw_mouse_cursor:
         mulu.w  #320,d1
         add.l   d1,a0
         add.w   d0,a0
-        lea     .cur_spr(pc),a1
+        lea     .cur_spr,a1
         moveq   #9,d3
 .mc_y:  moveq   #0,d2
 .mc_x:  move.b  (a1)+,d4
@@ -161,7 +161,7 @@ hit_marker_timer:   dc.w 0
 aga_apply_24bit_fade:
         movem.l d0-d7/a0-a2,-(sp)
         lea     $dff000,a1
-        move.w  aga_fade_lvl(pc),d6
+        move.w  aga_fade_lvl,d6
         moveq   #0,d7
 .bk_lp: move.w  d7,d5
         ror.w   #3,d5
@@ -241,7 +241,7 @@ aga_apply_24bit_tint:
         move.l  d0,d1
         swap    d1
         and.w   #$ff,d1
-        mulu.w  aga_tint_r(pc),d1
+        mulu.w  aga_tint_r,d1
         lsr.w   #8,d1
         cmp.w   #255,d1
         ble.s   .r1
@@ -249,14 +249,14 @@ aga_apply_24bit_tint:
 .r1:    move.w  d0,d2
         lsr.w   #8,d2
         and.w   #$ff,d2
-        mulu.w  aga_tint_g(pc),d2
+        mulu.w  aga_tint_g,d2
         lsr.w   #8,d2
         cmp.w   #255,d2
         ble.s   .g1
         move.w  #255,d2
 .g1:    move.w  d0,d3
         and.w   #$ff,d3
-        mulu.w  aga_tint_b(pc),d3
+        mulu.w  aga_tint_b,d3
         lsr.w   #8,d3
         cmp.w   #255,d3
         ble.s   .b1
@@ -279,7 +279,7 @@ aga_apply_24bit_tint:
         move.l  d0,d1
         swap    d1
         and.w   #$ff,d1
-        mulu.w  aga_tint_r(pc),d1
+        mulu.w  aga_tint_r,d1
         lsr.w   #8,d1
         cmp.w   #255,d1
         ble.s   .r2
@@ -287,14 +287,14 @@ aga_apply_24bit_tint:
 .r2:    move.w  d0,d2
         lsr.w   #8,d2
         and.w   #$ff,d2
-        mulu.w  aga_tint_g(pc),d2
+        mulu.w  aga_tint_g,d2
         lsr.w   #8,d2
         cmp.w   #255,d2
         ble.s   .g2
         move.w  #255,d2
 .g2:    move.w  d0,d3
         and.w   #$ff,d3
-        mulu.w  aga_tint_b(pc),d3
+        mulu.w  aga_tint_b,d3
         lsr.w   #8,d3
         cmp.w   #255,d3
         ble.s   .b2

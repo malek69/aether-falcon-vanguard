@@ -28,7 +28,7 @@ input_update_controls:
 .read_kbd:
         moveq   #1,d3
 .rk_lp: move.b  $bfec01,d0
-        cmp.b   kbd_last_sdr(pc),d0
+        cmp.b   kbd_last_sdr,d0
         beq.w   .rk_nx
         move.b  d0,kbd_last_sdr
         or.b    #$40,$bfee01
@@ -100,7 +100,7 @@ input_update_controls:
 
 .key_up:
         clr.b   (a0,d0.w)
-        cmp.b   kbd_held_raw(pc),d0
+        cmp.b   kbd_held_raw,d0
         bne.s   .rk_nx
         move.b  #$ff,kbd_held_raw
 .rk_nx: dbf     d3,.rk_lp
@@ -112,14 +112,14 @@ input_update_controls:
         tst.b   $20(a0)                 ; A
         beq.s   .chk_r
 .turn_l:moveq   #4,d2
-        add.b   ship_upg_lvl(pc),d2
+        add.b   ship_upg_lvl,d2
         add.w   d2,user_yaw
 .chk_r: tst.b   $4e(a0)                 ; Strzalka Prawo
         bne.s   .turn_r
         tst.b   $22(a0)                 ; D
         beq.s   .chk_u
 .turn_r:moveq   #4,d2
-        add.b   ship_upg_lvl(pc),d2
+        add.b   ship_upg_lvl,d2
         sub.w   d2,user_yaw
 .chk_u: tst.b   $4c(a0)                 ; Strzalka Gora
         bne.s   .pitch_u

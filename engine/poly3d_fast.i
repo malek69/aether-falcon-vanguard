@@ -44,37 +44,37 @@ poly3d_render_mesh:
 
         ; Obrot wokol osi Y: x' = x*cy + z*sy, z' = -x*sy + z*cy
         move.w  d0,d3
-        muls.w  p3d_cy(pc),d3
+        muls.w  p3d_cy,d3
         move.w  d2,d4
-        muls.w  p3d_sy(pc),d4
+        muls.w  p3d_sy,d4
         add.l   d4,d3
         asr.l   #8,d3                   ; d3 = x'
 
         move.w  d2,d4
-        muls.w  p3d_cy(pc),d4
+        muls.w  p3d_cy,d4
         move.w  d0,d5
-        muls.w  p3d_sy(pc),d5
+        muls.w  p3d_sy,d5
         sub.l   d5,d4
         asr.l   #8,d4                   ; d4 = z'
 
         ; Obrot wokol osi X: y'' = y*cx - z'*sx, z'' = y*sx + z'*cx
         move.w  d1,d5
-        muls.w  p3d_cx(pc),d5
+        muls.w  p3d_cx,d5
         move.w  d4,d6
-        muls.w  p3d_sx(pc),d6
+        muls.w  p3d_sx,d6
         sub.l   d6,d5
         asr.l   #8,d5                   ; d5 = y''
 
         move.w  d1,d6
-        muls.w  p3d_sx(pc),d6
+        muls.w  p3d_sx,d6
         move.w  d4,d0
-        muls.w  p3d_cx(pc),d0
+        muls.w  p3d_cx,d0
         add.l   d0,d6
         asr.l   #8,d6                   ; d6 = z''
 
-        add.w   p3d_ox(pc),d3
-        add.w   p3d_oy(pc),d5
-        add.w   p3d_oz(pc),d6
+        add.w   p3d_ox,d3
+        add.w   p3d_oy,d5
+        add.w   p3d_oz,d6
 
         ; Bezpieczny near-plane clamp (Z >= 28 — zero dzielenia przez zero i zero rozciagnietych trojkatow!)
         cmp.w   #28,d6
@@ -110,7 +110,7 @@ poly3d_render_mesh:
         dbf     d7,.vlp
 
         ; Rysuj wszystkie trojkaty modelu
-        move.l  p3d_faces_ptr(pc),a0
+        move.l  p3d_faces_ptr,a0
         move.w  (a0)+,d7
         subq.w  #1,d7
         blt.w   .p3_end
@@ -221,7 +221,8 @@ p3d_fill_flat_tri:
         move.w  d6,d2
         sub.w   a0,d2
         muls.w  d2,d4
-        divs.w  d3,d4
+        ext.l   d3
+        divs.l  d3,d4
         add.w   d0,d4
 
         move.w  a1,d3
@@ -233,7 +234,8 @@ p3d_fill_flat_tri:
         swap    d5
         sub.w   d0,d5
         muls.w  d2,d5
-        divs.w  d3,d5
+        ext.l   d3
+        divs.l  d3,d5
         add.w   d0,d5
         bra.s   .sp
 .x0:    move.w  d0,d5
@@ -250,7 +252,8 @@ p3d_fill_flat_tri:
         move.w  d6,d1
         sub.w   a1,d1
         muls.w  d1,d5
-        divs.w  d2,d5
+        ext.l   d2
+        divs.l  d2,d5
         add.w   d0,d5
         bra.s   .sp
 .x1:    move.l  a1,d5
@@ -270,9 +273,10 @@ p3d_fill_flat_tri:
         lea     chunky_buf,a3
         move.w  d6,d0
         mulu.w  #320,d0
-        add.w   d4,d0
+        ext.l   d4
+        add.l   d4,d0
         add.l   d0,a3
-        move.b  p3d_tcol(pc),d1
+        move.b  p3d_tcol,d1
 .fl:    move.b  d1,(a3)+
         dbf     d5,.fl
 .yn:    addq.w  #1,d6

@@ -15,8 +15,8 @@
 ; ----------------------------------------------------------------------------
 build_rot_matrix_3d:
     movem.l d0-d7/a0,-(sp)
-    add.w   user_yaw(pc),d0
-    add.w   user_pitch(pc),d1
+    add.w   user_yaw,d0
+    add.w   user_pitch,d1
     lea     sin_tab,a0
 
     and.w   #$ff,d0
@@ -132,7 +132,7 @@ transform_and_project_verts:
     movem.l d0-d7/a0-a2,-(sp)
     subq.w  #1,d7
     bmi.w   .tp_done
-    lea     rot_m00(pc),a2
+    lea     rot_m00,a2
 .tp_lp:
     move.w  (a0)+,d0                ; vx
     move.w  (a0)+,d1                ; vy
@@ -178,16 +178,16 @@ transform_and_project_verts:
     move.w  (sp)+,d0                ; d0 = wx
 
     ; Transformacja kamery (pelna 3D cam_m00..22 lub szybka Y cam_sin/cos)
-    sub.w   cam_ox(pc),d0
-    sub.w   cam_oy(pc),d1
-    sub.w   cam_oz(pc),d2
-    add.w   user_zoom(pc),d2
+    sub.w   cam_ox,d0
+    sub.w   cam_oy,d1
+    sub.w   cam_oz,d2
+    add.w   user_zoom,d2
 
     tst.b   cam_3d_active
     beq.s   .cam_y_only
 
     movem.l d4-d6/a2,-(sp)
-    lea     cam_m00(pc),a2
+    lea     cam_m00,a2
     ; rx = (dx*cm00 + dy*cm01 + dz*cm02) >> 8
     move.w  d0,d3
     muls.w  (a2),d3
@@ -224,31 +224,39 @@ transform_and_project_verts:
 
 .cam_y_only:
     move.w  d0,d3
-    muls.w  cam_cos(pc),d3
+    muls.w  cam_cos,d3
     move.l  d4,-(sp)
     move.w  d2,d4
-    muls.w  cam_sin(pc),d4
+    muls.w  cam_sin,d4
     sub.l   d4,d3
     asr.l   #8,d3                   ; rx
 
-    muls.w  cam_sin(pc),d0
-    muls.w  cam_cos(pc),d2
+    muls.w  cam_sin,d0
+    muls.w  cam_cos,d2
     add.l   d0,d2
     asr.l   #8,d2                   ; rz
     move.l  (sp)+,d4
 .cam_done:
 
-    cmp.w   #12,d2
+    cmp.w   #24,d2
     bge.s   .z_clip_ok
-    move.w  #12,d2
+    ; Wierzcholek za lub zbyt blisko kamery -> zapisz znacznik $ffff (odrzucany w draw_mesh_v2!)
+    clr.l   (a1)+                   ; sx = 0, sy = 0
+    move.w  #$ffff,(a1)+            ; sz = -1 (znacznik Z-near cull)
+    dbf     d7,.tp_lp
+    bra.w   .tp_done
+
 .z_clip_ok:
+    cmp.w   #8190,d2
+    ble.s   .z_max_ok
+    move.w  #8190,d2
+.z_max_ok:
     move.w  d2,-(sp)                ; zapisz sz (glebokosc Z do Z-Buffera)
     cmp.w   #2048,d2
-    ble.s   .pz_ok
-    move.w  #2048,d2
-.pz_ok:
+    bgt.s   .pz_far
+
     move.l  a0,-(sp)
-    lea     recip_table_32(pc),a0
+    lea     recip_table_32,a0
     move.l  (a0,d2.w*4),d2          ; d2 = 1/Z w formacie 16.16 (zero divs.l!)
     move.l  (sp)+,a0
     ext.l   d3
@@ -257,6 +265,18 @@ transform_and_project_verts:
     muls.l  d2,d1
     asr.l   #8,d3
     asr.l   #8,d1
+    bra.s   .pz_scr
+
+.pz_far:
+    ; Dokladna perspektywa dla dalekich obiektow (2049..8190) bez splaszczania na 2048!
+    ext.l   d3
+    asl.l   #8,d3
+    divs.w  d2,d3
+    ext.l   d1
+    asl.l   #8,d1
+    divs.w  d2,d1
+
+.pz_scr:
     ifd FULL_RES
     add.w   #160,d3
     add.w   #128,d1
@@ -268,8 +288,8 @@ transform_and_project_verts:
     move.w  d3,(a1)+                ; sx
     move.w  d1,(a1)+                ; sy
     move.w  (sp)+,d0
-    lsl.w   #4,d0
-    move.w  d0,(a1)+                ; sz (16x precyzja Z-Buffera)
+    lsl.w   #2,d0                   ; 4x precyzja Z-Buffera (zakres 0..32760 bez przepelnienia!)
+    move.w  d0,(a1)+                ; sz
 
     dbf     d7,.tp_lp
 .tp_done:
@@ -310,6 +330,29 @@ draw_mesh_v2:
     lea     (a1,d1.w),a4            ; v1
     lea     (a1,d2.w),a5            ; v2
 
+    ; Z-near guard: jesli ktorykolwiek wierzcholek jest za kamera ($ffff), pomin trojkat!
+    move.w  4(a3),d0
+    or.w    4(a4),d0
+    or.w    4(a5),d0
+    bmi.w   .dm_skip_tri
+
+    ; Guard-band screen cull: odrzuc trojkaty wychodzace daleko poza ekran (zero przepelnien rasteryzera!)
+    move.w  (a3),d0
+    cmp.w   #-480,d0
+    blt.w   .dm_skip_tri
+    cmp.w   #800,d0
+    bgt.w   .dm_skip_tri
+    move.w  (a4),d0
+    cmp.w   #-480,d0
+    blt.w   .dm_skip_tri
+    cmp.w   #800,d0
+    bgt.w   .dm_skip_tri
+    move.w  (a5),d0
+    cmp.w   #-480,d0
+    blt.w   .dm_skip_tri
+    cmp.w   #800,d0
+    bgt.w   .dm_skip_tri
+
     ; Backface culling + pole 2D: cross = (x1-x0)*(y2-y0) - (y1-y0)*(x2-x0)
     move.w  (a4),d0
     sub.w   (a3),d0                 ; x1 - x0
@@ -326,7 +369,7 @@ draw_mesh_v2:
     ble.w   .dm_skip_tri
 
     ; Zbuduj pakiet 3 wierzcholkow dla draw_uv_z_tri w v2_tri_pkt
-    lea     v2_tri_pkt(pc),a6
+    lea     v2_tri_pkt,a6
     move.w  (a3),(a6)+              ; sx0
     move.w  2(a3),(a6)+             ; sy0
     move.w  4(a3),(a6)+             ; sz0
@@ -371,8 +414,8 @@ draw_mesh_v2:
 .sh_ok:
     move.w  d7,-(sp)
     move.w  d0,d7                   ; poziom jasnosci 0..15
-    lea     v2_tri_pkt(pc),a4
-    bsr.w   draw_uv_z_tri
+    lea     v2_tri_pkt,a4
+    jsr     draw_uv_z_tri
     move.w  (sp)+,d7
 
     dbf     d7,.dm_tri_lp
@@ -401,14 +444,14 @@ draw_uv_z_tri:
     add.w   d7,a0
     move.l  a0,v2_shade_ptr
 
-    lea     v2_verts(pc),a0
+    lea     v2_verts,a0
     move.w  #14,d0
 .cp_v:
     move.w  (a4)+,(a0)+
     dbf     d0,.cp_v
 
-    lea     v2_verts(pc),a0
-    move.l  vbl_tick(pc),d0
+    lea     v2_verts,a0
+    move.l  vbl_tick,d0
     lsr.l   #2,d0
     and.w   #63,d0
     add.w   d0,6(a0)
@@ -468,18 +511,18 @@ draw_uv_z_tri:
     lea     32(a1),a1
     dbf     d1,.ie_lp
 
-    lea     v2_verts(pc),a0
+    lea     v2_verts,a0
     lea     10(a0),a1
-    bsr.w   scan_uvz_edge
-    lea     v2_verts+10(pc),a0
+    jsr     scan_uvz_edge
+    lea     v2_verts+10,a0
     lea     10(a0),a1
-    bsr.w   scan_uvz_edge
-    lea     v2_verts+20(pc),a0
-    lea     v2_verts(pc),a1
-    bsr.w   scan_uvz_edge
+    jsr     scan_uvz_edge
+    lea     v2_verts+20,a0
+    lea     v2_verts,a1
+    jsr     scan_uvz_edge
 
-    move.w  v2_ymin(pc),d6
-    move.w  v2_ymax(pc),d7
+    move.w  v2_ymin,d6
+    move.w  v2_ymax,d7
     lea     v2_edge_buf,a0
     move.w  d6,d0
     lsl.w   #5,d0
@@ -493,8 +536,8 @@ draw_uv_z_tri:
     add.l   d0,d0
     add.l   d0,a2
 
-    move.l  v2_tex_ptr(pc),a4
-    move.l  v2_shade_ptr(pc),a5
+    move.l  v2_tex_ptr,a4
+    move.l  v2_shade_ptr,a5
 
 .span_y:
     move.w  (a0),d0                 ; xl
@@ -509,7 +552,7 @@ draw_uv_z_tri:
     ble.s   .dx_ok
     move.w  #2048,d2
 .dx_ok:
-    lea     recip_table_32(pc),a6
+    lea     recip_table_32,a6
     move.l  (a6,d2.w*4),d2          ; d2 = 1/dx w formacie 16.16 (zero divs.l!)
 
     move.l  4(a0),d3                ; zl
@@ -541,10 +584,10 @@ draw_uv_z_tri:
     bpl.s   .xl_clip_ok
     neg.w   d0
     ext.l   d0
-    move.l  v2_dz(pc),d4
+    move.l  v2_dz,d4
     muls.l  d0,d4
     add.l   d4,d3
-    move.l  v2_du(pc),d4
+    move.l  v2_du,d4
     muls.l  d0,d4
     add.l   8(a0),d4
     move.l  d2,d6
@@ -554,11 +597,11 @@ draw_uv_z_tri:
     bra.s   .xr_clip
 .xl_clip_ok:
     move.l  8(a0),d4
-    move.w  v2_uv_anim_u(pc),d6
+    move.w  v2_uv_anim_u,d6
     swap    d6
     clr.w   d6
     add.l   d6,d4
-    move.w  v2_uv_anim_v(pc),d6
+    move.w  v2_uv_anim_v,d6
     swap    d6
     clr.w   d6
     add.l   d6,d5
@@ -573,8 +616,8 @@ draw_uv_z_tri:
     movem.l a0-a1,-(sp)
     lea     (a1,d0.w),a3
     lea     (a2,d0.w*2),a6
-    move.l  v2_du(pc),d7
-    move.l  v2_dz(pc),a0
+    move.l  v2_du,d7
+    move.l  v2_dz,a0
     move.l  d2,a1
 
 .px_lp:
@@ -606,8 +649,8 @@ draw_uv_z_tri:
     movem.l (sp)+,a0-a1
 
 .next_y:
-    move.w  v2_ymax(pc),d7
-    move.w  v2_cur_y(pc),d6
+    move.w  v2_ymax,d7
+    move.w  v2_cur_y,d6
     addq.w  #1,d6
     move.w  d6,v2_cur_y
     lea     32(a0),a0
@@ -640,7 +683,7 @@ scan_uvz_edge:
     ble.s   .edy_ok
     move.w  #2048,d6
 .edy_ok:
-    lea     recip_table_32(pc),a2
+    lea     recip_table_32,a2
     move.l  (a2,d6.w*4),d6          ; d6 = 1/dy w 16.16 (zero divs.l!)
 
     move.w  (a1),d7
@@ -734,7 +777,6 @@ scan_uvz_edge:
     rts
 
     even
-rot_m00: dc.w 256
 rot_m01: dc.w 0
 rot_m02: dc.w 0
 rot_m10: dc.w 0
@@ -764,7 +806,7 @@ transform_normals_envmap:
     movem.l d0-d7/a0-a2,-(sp)
     subq.w  #1,d7
     bmi.w   .tne_done
-    lea     rot_m00(pc),a2
+    lea     rot_m00,a2
 .tne_lp:
     move.w  (a0)+,d0                ; nx
     move.w  (a0)+,d1                ; ny
@@ -833,10 +875,10 @@ transform_normals_envmap:
     move.b  d3,(a1)+                ; v.b
 
     ; Oswietlenie kierunkowe N . L = (rx*lx + ry*ly + rz*lz) >> 12 + ambient(6)
-    muls.w  light_vx(pc),d0
-    muls.w  light_vy(pc),d1
+    muls.w  light_vx,d0
+    muls.w  light_vy,d1
     add.l   d1,d0
-    muls.w  light_vz(pc),d2
+    muls.w  light_vz,d2
     add.l   d2,d0
     asr.l   #8,d0
     asr.l   #4,d0
@@ -952,24 +994,24 @@ draw_env_mesh_v2:
 
     mulu.w  #21846,d3
     swap    d3                      ; szybkie d3 / 3 bez divs.w!
-    tst.b   phong_enabled(pc)
+    tst.b   phong_enabled
     beq.s   .no_phong
-    move.w  v2_tri_pkt+6(pc),d0
-    add.w   v2_tri_pkt+16(pc),d0
-    add.w   v2_tri_pkt+26(pc),d0
+    move.w  v2_tri_pkt+6,d0
+    add.w   v2_tri_pkt+16,d0
+    add.w   v2_tri_pkt+26,d0
     mulu.w  #21846,d0
     swap    d0
     and.w   #63,d0                  ; srednie u normalnej (0..63)
 
-    move.w  v2_tri_pkt+8(pc),d2
-    add.w   v2_tri_pkt+18(pc),d2
-    add.w   v2_tri_pkt+28(pc),d2
+    move.w  v2_tri_pkt+8,d2
+    add.w   v2_tri_pkt+18,d2
+    add.w   v2_tri_pkt+28,d2
     mulu.w  #21846,d2
     swap    d2
     and.w   #63,d2
     lsl.w   #6,d2
     or.w    d2,d0                   ; indeks 0..4095 w phong_norm_lut
-    lea     phong_norm_lut(pc),a6
+    lea     phong_norm_lut,a6
     move.b  (a6,d0.w),d3            ; jasnosc Phonga + Normal Map (0..15)
     ; Fresnel Rim-Edge Glow: podbicie jasnosci na krawedziach sylwetki 3D
     move.w  d0,d2
@@ -995,14 +1037,13 @@ draw_env_mesh_v2:
     lea     (a2,d1.w),a5
     lea     v2_tri_pkt,a4
     move.w  d3,d7
-    bsr.w   draw_uv_z_tri
+    jsr     draw_uv_z_tri
     movem.l (sp)+,d7/a0/a5
 
     dbf     d7,.dem_lp
     bra.s   .dem_done
 
 .dem_skip:
-    addq.l  #2,a0
     dbf     d7,.dem_lp
 
 .dem_done:
@@ -1147,14 +1188,13 @@ draw_gouraud_env_mesh_v2:
     movem.l d7/a0,-(sp)
     lea     (a2,d1.w),a5
     lea     v2_g_pkt,a4
-    bsr.w   draw_uv_gouraud_z_tri
+    jsr     draw_uv_gouraud_z_tri
     movem.l (sp)+,d7/a0
 
     dbf     d7,.dgem_lp
     bra.s   .dgem_done
 
 .dgem_skip:
-    addq.l  #2,a0
     dbf     d7,.dgem_lp
 
 .dgem_done:
@@ -1163,11 +1203,11 @@ draw_gouraud_env_mesh_v2:
 
 ; Z-Fog (Depth Cueing): d0.w = shade (0..15), d1.w = sz
 .apply_zfog:
-    tst.b   zfog_enabled(pc)
+    tst.b   zfog_enabled
     beq.s   .zf_ret
-    sub.w   zfog_start(pc),d1
+    sub.w   zfog_start,d1
     ble.s   .zf_ret
-    move.w  zfog_shift(pc),d2
+    move.w  zfog_shift,d2
     asr.w   d2,d1
     sub.w   d1,d0
     cmp.w   #5,d0
@@ -1253,16 +1293,16 @@ draw_uv_gouraud_z_tri:
 
     lea     g_verts,a0
     lea     12(a0),a1
-    bsr.w   scan_gouraud_edge
+    jsr     scan_gouraud_edge
     lea     g_verts+12,a0
     lea     12(a0),a1
-    bsr.w   scan_gouraud_edge
+    jsr     scan_gouraud_edge
     lea     g_verts+24,a0
     lea     g_verts,a1
-    bsr.w   scan_gouraud_edge
+    jsr     scan_gouraud_edge
 
-    move.w  g_ymin(pc),d6
-    move.w  g_ymax(pc),d7
+    move.w  g_ymin,d6
+    move.w  g_ymax,d7
     lea     v2_g_edge_buf,a0
     move.w  d6,d0
     mulu.w  #40,d0
@@ -1276,7 +1316,7 @@ draw_uv_gouraud_z_tri:
     add.l   d0,d0
     add.l   d0,a2
 
-    move.l  g_tex_ptr(pc),a4
+    move.l  g_tex_ptr,a4
     lea     shade_lut_v2,a5
 
 .gspan_y:
@@ -1291,7 +1331,7 @@ draw_uv_gouraud_z_tri:
     ble.s   .gdx_ok
     move.w  #2048,d2
 .gdx_ok:
-    lea     recip_table_32(pc),a6
+    lea     recip_table_32,a6
     move.l  (a6,d2.w*4),d2          ; d2 = 1/dx w 16.16 (zero divs.l!)
 
     move.l  4(a0),d3                ; zl
@@ -1332,16 +1372,16 @@ draw_uv_gouraud_z_tri:
     bpl.s   .gxl_ok
     neg.w   d0
     ext.l   d0
-    move.l  g_dz(pc),d6
+    move.l  g_dz,d6
     muls.l  d0,d6
     add.l   d6,d3
-    move.l  g_du(pc),d6
+    move.l  g_du,d6
     muls.l  d0,d6
     add.l   d6,d4
-    move.l  g_dv(pc),d6
+    move.l  g_dv,d6
     muls.l  d0,d6
     add.l   d6,d5
-    move.l  g_ds(pc),d6
+    move.l  g_ds,d6
     muls.l  d0,d6
     add.l   d6,d2
     moveq   #0,d0
@@ -1356,10 +1396,10 @@ draw_uv_gouraud_z_tri:
     movem.l a0-a2,-(sp)
     lea     (a1,d0.w),a3
     lea     (a2,d0.w*2),a6
-    move.l  g_dz(pc),d7
-    move.l  g_du(pc),a0
-    move.l  g_dv(pc),a1
-    move.l  g_ds(pc),a2
+    move.l  g_dz,d7
+    move.l  g_du,a0
+    move.l  g_dv,a1
+    move.l  g_ds,a2
 
 .gpx_lp:
     move.l  d3,d0
@@ -1394,8 +1434,8 @@ draw_uv_gouraud_z_tri:
     movem.l (sp)+,a0-a2
 
 .gnext_y:
-    move.w  g_ymax(pc),d7
-    move.w  g_cur_y(pc),d6
+    move.w  g_ymax,d7
+    move.w  g_cur_y,d6
     addq.w  #1,d6
     move.w  d6,g_cur_y
     lea     40(a0),a0
@@ -1428,7 +1468,7 @@ scan_gouraud_edge:
     ble.s   .gdy_ok
     move.w  #2048,d6
 .gdy_ok:
-    lea     recip_table_32(pc),a2
+    lea     recip_table_32,a2
     move.l  (a2,d6.w*4),d6          ; d6 = 1/dy w 16.16 (zero divs.l!)
 
     move.w  (a1),d0
@@ -1518,11 +1558,11 @@ scan_gouraud_edge:
     move.l  d0,36(a3)
 
 .gse_adv:
-    add.l   ge_dx(pc),d4
-    add.l   ge_dz(pc),d5
-    add.l   ge_du(pc),d6
-    add.l   ge_dv(pc),d7
-    add.l   ge_ds(pc),d0
+    add.l   ge_dx,d4
+    add.l   ge_dz,d5
+    add.l   ge_du,d6
+    add.l   ge_dv,d7
+    add.l   ge_ds,d0
     addq.w  #1,d1
     cmp.w   d3,d1
     ble.s   .gse_lp
@@ -1568,19 +1608,19 @@ draw_z_orb_v2:
     move.b  d4,orb_base_col
 
     ; Transformacja kamery (cam_ox, cam_oy, cam_oz, cam_sin, cam_cos)
-    sub.w   cam_ox(pc),d0
-    sub.w   cam_oy(pc),d1
-    sub.w   cam_oz(pc),d2
+    sub.w   cam_ox,d0
+    sub.w   cam_oy,d1
+    sub.w   cam_oz,d2
 
     move.w  d0,d4
-    muls.w  cam_cos(pc),d4
+    muls.w  cam_cos,d4
     move.w  d2,d5
-    muls.w  cam_sin(pc),d5
+    muls.w  cam_sin,d5
     sub.l   d5,d4
     asr.l   #8,d4                   ; rx
 
-    muls.w  cam_sin(pc),d0
-    muls.w  cam_cos(pc),d2
+    muls.w  cam_sin,d0
+    muls.w  cam_cos,d2
     add.l   d0,d2
     asr.l   #8,d2                   ; rz
 
@@ -1611,7 +1651,7 @@ draw_z_orb_v2:
 
     ; Perspektywiczny promien ekranowy r = d3 / rz (clamp 2..14)
     ext.l   d3
-    divs.w  orb_z(pc),d3
+    divs.w  orb_z,d3
     cmp.w   #2,d3
     bge.s   .r_min
     moveq   #2,d3
@@ -1630,17 +1670,17 @@ draw_z_orb_v2:
     ; Przygotuj kolory: rdzen (jasnosc 15) i poswiata (jasnosc 8)
     lea     shade_lut_v2,a0
     moveq   #0,d0
-    move.b  orb_base_col(pc),d0
+    move.b  orb_base_col,d0
     move.b  15*256(a0,d0.w),orb_core_col
     move.b  8*256(a0,d0.w),orb_halo_col
 
     ; Petla dy = -r .. +r
-    move.w  orb_r(pc),d7
+    move.w  orb_r,d7
     neg.w   d7                      ; dy = -r
 .oy_lp:
-    move.w  orb_cy(pc),d5
+    move.w  orb_cy,d5
     add.w   d7,d5                   ; py = cy + dy
-    bmi.s   .oy_next
+    bmi.w   .oy_next
     ifd FULL_RES
     cmp.w   #255,d5
     else
@@ -1659,14 +1699,14 @@ draw_z_orb_v2:
     add.l   d0,d0
     add.l   d0,a2
 
-    move.w  orb_r(pc),d6
+    move.w  orb_r,d6
     neg.w   d6                      ; dx = -r
-    move.w  orb_z(pc),d3
-    move.w  orb_r2(pc),d2
-    move.w  orb_core_r2(pc),a3
+    move.w  orb_z,d3
+    move.w  orb_r2,d2
+    move.w  orb_core_r2,a3
 
 .ox_lp:
-    move.w  orb_cx(pc),d5
+    move.w  orb_cx,d5
     add.w   d6,d5                   ; px = cx + dx
     bmi.s   .ox_next
     cmp.w   #319,d5
@@ -1686,19 +1726,19 @@ draw_z_orb_v2:
 
     cmp.w   a3,d0
     ble.s   .is_core
-    move.b  orb_halo_col(pc),(a1,d5.w)
+    move.b  orb_halo_col,(a1,d5.w)
     bra.s   .ox_next
 .is_core:
-    move.b  orb_core_col(pc),(a1,d5.w)
+    move.b  orb_core_col,(a1,d5.w)
 
 .ox_next:
     addq.w  #1,d6
-    cmp.w   orb_r(pc),d6
+    cmp.w   orb_r,d6
     ble.s   .ox_lp
 
 .oy_next:
     addq.w  #1,d7
-    cmp.w   orb_r(pc),d7
+    cmp.w   orb_r,d7
     ble.w   .oy_lp
 
 .orb_done:
@@ -1725,9 +1765,9 @@ orb_halo_col: dc.b 0
     even
 build_cam_matrix_3d:
     movem.l d0-d7/a0-a1,-(sp)
-    bsr.w   build_rot_matrix_3d
-    lea     rot_m00(pc),a0
-    lea     cam_m00(pc),a1
+    jsr     build_rot_matrix_3d
+    lea     rot_m00,a0
+    lea     cam_m00,a1
     ; Transpozycja macierzy obiektu = odwrotny obrot kamery!
     move.w  (a0),(a1)               ; cam_m00 = rot_m00
     move.w  6(a0),2(a1)             ; cam_m01 = rot_m10

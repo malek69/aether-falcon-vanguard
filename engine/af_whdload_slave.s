@@ -15,52 +15,52 @@ ws: moveq #-1,d0
     dc.w _n-ws,_c-ws,_i-ws,0
     dc.l 0
     dc.w 0,0
-_n: dc.b "AETHER FALCON: VANGUARD v0.2.0.2",0
-_c: dc.b "malek69 & Gemini AI (2026)",0
-_i: dc.b "Amiga 1200 AGA / THEA1200 3D Combat Sim",0
-_e: dc.b "AETHER_FALCON",0
+_n: dc.b "AURA-3D Demo 1.0",0
+_c: dc.b "malek69 {DEMO_CREDITS} Gemini AI (2026)",0
+_i: dc.b "AGA 320x256 Vector Engine + 16.5kHz Paula Audio",0
+_e: dc.b "AURA3D_DEMO",0
     even
 rl: dc.l 0
 hb: dcb.l 8,0
 _start:
-    lea rl(pc),a1
+    lea rl,a1
     move.l a0,(a1)
     move.l a0,a2
     lea $1000.w,a6
     move.l a6,4.w
     move.w #$0003,296(a6)
     move.w #$4ef9,-30(a6)
-    lea s_sup(pc),a0
+    lea s_sup,a0
     move.l a0,-28(a6)
     move.w #$4ef9,-132(a6)
-    lea s_rts(pc),a0
+    lea s_rts,a0
     move.l a0,-130(a6)
     move.w #$4ef9,-138(a6)
     move.l a0,-136(a6)
     move.w #$4ef9,-414(a6)
     move.l a0,-412(a6)
     move.w #$4ef9,-552(a6)
-    lea s_opn(pc),a0
+    lea s_opn,a0
     move.l a0,-550(a6)
     lea $1400.w,a3
-    lea s_cop(pc),a0
+    lea s_cop,a0
     move.l a0,38(a3)
     move.w #$4ef9,-222(a3)
-    lea s_rts(pc),a0
+    lea s_rts,a0
     move.l a0,-220(a3)
     move.w #$4ef9,-456(a3)
     move.l a0,-454(a3)
     move.w #$4ef9,-462(a3)
     move.l a0,-460(a3)
     move.w #$4ef9,-270(a3)
-    lea s_tof(pc),a0
+    lea s_tof,a0
     move.l a0,-268(a3)
-    lea _e(pc),a0
+    lea _e,a0
     move.l ws+$20(pc),a1
-    add.l #$00080000,a1
+    add.l #$00280000,a1
     jsr 8(a2)
     move.l ws+$20(pc),a0
-    add.l #$00080000,a0
+    add.l #$00280000,a0
     cmp.l #$000003f3,(a0)+
     bne.w .ex
     addq.l #4,a0
@@ -68,7 +68,7 @@ _start:
     addq.l #8,a0
     move.l #$00040000,d3
     move.l ws+$20(pc),d4
-    lea hb(pc),a3
+    lea hb,a3
     move.w d6,d7
     subq.w #1,d7
 .al: move.l (a0)+,d0
@@ -85,7 +85,7 @@ _start:
 .fa: move.l d4,(a3)+
     add.l d1,d4
 .an: dbf d7,.al
-    lea hb(pc),a3
+    lea hb,a3
     moveq #0,d5
 .hl: cmp.w d6,d5
     bhs.s .rn
@@ -137,10 +137,10 @@ _start:
     or.w #$0909,d0
     movec d0,cacr
     endif
-    move.l hb(pc),a0
+    move.l hb,a0
     jsr (a0)
 .ex: pea -1.w
-    move.l rl(pc),a0
+    move.l rl,a0
     jmp 4(a0)
 s_opn: move.l #$1400,d0
 s_rts: rts

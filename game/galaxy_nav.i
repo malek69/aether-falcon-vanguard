@@ -27,22 +27,22 @@ galaxy_open_map:
         adda.w  #32*320,a0
         dbf     d7,.gm_gh
 
-        lea     gm_title_txt(pc),a2
+        lea     gm_title_txt,a2
         lea     chunky_buf+28*320+20,a3
         move.b  #60,d6
         jsr     ui_draw_str
 
-        lea     gm_sys_coords(pc),a4
+        lea     gm_sys_coords,a4
         moveq   #0,d7
 .gm_sl: move.w  (a4)+,d4
         move.w  (a4)+,d5
         move.l  (a4)+,a2
 
         move.b  #156,d6
-        cmp.b   current_system(pc),d7
+        cmp.b   current_system,d7
         bne.s   .gm_c1
         move.b  #159,d6
-.gm_c1: cmp.b   nav_target_sys(pc),d7
+.gm_c1: cmp.b   nav_target_sys,d7
         bne.s   .gm_c2
         move.b  #62,d6
 .gm_c2:
@@ -79,7 +79,7 @@ galaxy_open_map:
         jsr     ui_draw_char
         jsr     ui_draw_str
 
-        cmp.b   camp_target_sys(pc),d7
+        cmp.b   camp_target_sys,d7
         bne.s   .gm_nx
         move.w  d5,d0
         sub.w   #12,d0
@@ -88,7 +88,7 @@ galaxy_open_map:
         sub.w   #14,d0
         lea     chunky_buf,a3
         add.l   d0,a3
-        lea     gm_goal_tag(pc),a2
+        lea     gm_goal_tag,a2
         move.b  #188,d6
         jsr     ui_draw_str
 
@@ -96,18 +96,18 @@ galaxy_open_map:
         cmp.w   #6,d7
         blt.w   .gm_sl
 
-        lea     gm_help_txt(pc),a2
+        lea     gm_help_txt,a2
         lea     chunky_buf+204*320+16,a3
         move.b  #156,d6
         jsr     ui_draw_str
-        lea     gm_sel_lbl(pc),a2
+        lea     gm_sel_lbl,a2
         lea     chunky_buf+218*320+16,a3
         move.b  #255,d6
         jsr     ui_draw_str
         moveq   #0,d0
-        move.b  nav_target_sys(pc),d0
+        move.b  nav_target_sys,d0
         lsl.w   #2,d0
-        lea     gm_sys_names(pc),a0
+        lea     gm_sys_names,a0
         move.l  (a0,d0.w),a2
         move.b  #62,d6
         jsr     ui_draw_str
@@ -120,7 +120,7 @@ galaxy_open_map:
         move.w  #255,bbox_y2
         jsr     c2p_160x128_to_aga
 
-        move.b  kbd_last_press(pc),d0
+        move.b  kbd_last_press,d0
         cmp.b   #$ff,d0
         beq.s   .gm_ms
         move.b  #$ff,kbd_last_press

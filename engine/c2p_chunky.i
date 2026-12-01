@@ -7,15 +7,15 @@
 ; ============================================================================
 c2p_160x128_to_aga:
     movem.l d0-d7/a0-a5,-(sp)
-    lea     c2p_exp(pc),a5
+    lea     c2p_exp,a5
     move.l  #$0f0f0f0f,a6               ; stala maska w rejestrze adresowym (zero hazardow)
 
     ; PRZEBIEG 1: Low nibbles (bity 0..3) -> BPL1..BPL4
     lea     chunky_buf,a0
-    move.l  draw_bpl1(pc),a1
-    move.l  draw_bpl2(pc),a2
-    move.l  draw_bpl3(pc),a3
-    move.l  draw_bpl4(pc),a4
+    move.l  draw_bpl1,a1
+    move.l  draw_bpl2,a2
+    move.l  draw_bpl3,a3
+    move.l  draw_bpl4,a4
     move.w  #255,d7
 .p1_row_060:
     moveq   #9,d6                       ; 10 blokow po 32 piksele = 320 px
@@ -243,10 +243,10 @@ c2p_160x128_to_aga:
 
     ; PRZEBIEG 2: High nibbles (bity 4..7) -> BPL5..BPL8
     lea     chunky_buf,a0
-    move.l  draw_bpl5(pc),a1
-    move.l  draw_bpl6(pc),a2
-    move.l  draw_bpl7(pc),a3
-    move.l  draw_bpl8(pc),a4
+    move.l  draw_bpl5,a1
+    move.l  draw_bpl6,a2
+    move.l  draw_bpl7,a3
+    move.l  draw_bpl8,a4
     move.w  #255,d7
 .p2_row_060:
     moveq   #9,d6
@@ -491,14 +491,14 @@ c2p_160x128_to_aga:
 ; ============================================================================
 c2p_160x128_to_aga:
     movem.l d0-d7/a0-a5,-(sp)
-    lea     c2p_exp256(pc),a5
+    lea     c2p_exp256,a5
 
     ; PRZEBIEG 1: Low nibbles -> BPL1..BPL4
     lea     chunky_buf,a0
-    move.l  draw_bpl1(pc),a1
-    move.l  draw_bpl2(pc),a2
-    move.l  draw_bpl3(pc),a3
-    move.l  draw_bpl4(pc),a4
+    move.l  draw_bpl1,a1
+    move.l  draw_bpl2,a2
+    move.l  draw_bpl3,a3
+    move.l  draw_bpl4,a4
     move.w  #255,d7
 .fr1_row:
     moveq   #9,d6
@@ -688,10 +688,10 @@ c2p_160x128_to_aga:
 
     ; PRZEBIEG 2: High nibbles -> BPL5..BPL8
     lea     chunky_buf,a0
-    move.l  draw_bpl5(pc),a1
-    move.l  draw_bpl6(pc),a2
-    move.l  draw_bpl7(pc),a3
-    move.l  draw_bpl8(pc),a4
+    move.l  draw_bpl5,a1
+    move.l  draw_bpl6,a2
+    move.l  draw_bpl7,a3
+    move.l  draw_bpl8,a4
     move.w  #255,d7
 .fr2_row:
     moveq   #9,d6
@@ -895,16 +895,16 @@ c2p_160x128_to_aga:
 ; ============================================================================
 c2p_160x128_to_aga:
     movem.l d0-d7/a0-a6,-(sp)
-    lea     c2p_2px_8bpl_lut(pc),a5
+    lea     c2p_2px_8bpl_lut,a5
     lea     chunky_buf,a0
-    move.l  draw_bpl1(pc),a1
-    move.l  draw_bpl2(pc),a2
-    move.l  draw_bpl3(pc),a3
-    move.l  draw_bpl4(pc),a4
-    move.l  draw_bpl5(pc),d4
-    move.l  draw_bpl6(pc),d5
-    move.l  draw_bpl7(pc),d6
-    move.l  draw_bpl8(pc),a6
+    move.l  draw_bpl1,a1
+    move.l  draw_bpl2,a2
+    move.l  draw_bpl3,a3
+    move.l  draw_bpl4,a4
+    move.l  draw_bpl5,d4
+    move.l  draw_bpl6,d5
+    move.l  draw_bpl7,d6
+    move.l  draw_bpl8,a6
 
     move.w  #127,d7
 .sp_row:

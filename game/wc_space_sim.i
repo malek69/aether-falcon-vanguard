@@ -26,7 +26,7 @@ wc_setup_mission_entities:
         move.b  #10,wc_missiles_left
 .cl1:   lea     wc_enemies,a0
         moveq   #0,d0
-        move.b  wc_enemies_req(pc),d0
+        move.b  wc_enemies_req,d0
         moveq   #5,d7
         moveq   #0,d1
 .elp:   cmp.w   d0,d1
@@ -74,7 +74,7 @@ wc_update_and_render_space:
         clr.b   wc_has_offscreen
 
         ; --- FreeSpace 2 ETS (Energy Transfer System: [1]=Bron, [2]=Tarcze, [3]=Silniki) ---
-        move.b  kbd_last_press(pc),d0
+        move.b  kbd_last_press,d0
         cmp.b   #$01,d0
         bne.s   .ets2
         move.b  #$ff,kbd_last_press
@@ -98,7 +98,7 @@ wc_update_and_render_space:
 .ets_dn:
         ; Ladowanie broni i dopalacza zgodnie z ustawieniem ETS
         moveq   #0,d0
-        move.b  wc_ets_wep(pc),d0
+        move.b  wc_ets_wep,d0
         add.w   d0,wc_weap_energy
         cmp.w   #100,wc_weap_energy
         ble.s   .we_ok
@@ -112,7 +112,7 @@ wc_update_and_render_space:
 .ab_no: clr.b   boost_held
         bra.s   .ab_ok
 .ab_reg:moveq   #0,d0
-        move.b  wc_ets_eng(pc),d0
+        move.b  wc_ets_eng,d0
         add.w   d0,wc_afterburner
         cmp.w   #100,wc_afterburner
         ble.s   .ab_ok
@@ -127,9 +127,9 @@ wc_update_and_render_space:
 
         ; 2. 96 gwiazd 3D parallax (pelny obrot 360 st.)
         lea     chunky_buf+24*320,a0
-        move.w  user_yaw(pc),d4
+        move.w  user_yaw,d4
         asl.w   #2,d4
-        move.w  user_pitch(pc),d5
+        move.w  user_pitch,d5
         asl.w   #1,d5
         moveq   #95,d7
 .stlp:  move.w  d7,d0
@@ -155,10 +155,10 @@ wc_update_and_render_space:
         asr.w   #3,d0
         moveq   #12,d1
         move.w  #-75,d4
-        move.w  user_yaw(pc),d2
+        move.w  user_yaw,d2
         ext.w   d2
         add.w   d2,d4
-        move.w  user_pitch(pc),d5
+        move.w  user_pitch,d5
         add.w   #18,d5
         move.w  #145,d6
         jsr     poly3d_render_mesh
@@ -185,16 +185,16 @@ wc_update_and_render_space:
         move.w  vbl_tick+2(pc),d0
         asr.w   #2,d0
         moveq   #8,d1
-        move.w  user_yaw(pc),d4
+        move.w  user_yaw,d4
         ext.w   d4
-        move.w  user_pitch(pc),d5
+        move.w  user_pitch,d5
         subq.w  #8,d5
         move.w  #105,d6
         jsr     poly3d_render_mesh
 
         cmp.b   #$22,kbd_held_raw
         bne.s   .enemies_loop
-        clr.b   kbd_held_raw
+        move.b  #$ff,kbd_held_raw
         bsr.w   wc_advance_next_mission
         bra.w   .done
 
@@ -219,7 +219,7 @@ wc_update_and_render_space:
         add.w   d1,(a4)
 
         moveq   #0,d1
-        move.b  ship_throttle(pc),d1
+        move.b  ship_throttle,d1
         tst.b   boost_held
         beq.s   .sp0
         addq.w  #3,d1
@@ -229,15 +229,16 @@ wc_update_and_render_space:
         move.w  #165,4(a4)
 .zw_ok:
         move.w  (a4),d4
-        move.w  user_yaw(pc),d0
+        move.w  user_yaw,d0
         ext.w   d0
         add.w   d0,d4
 
         move.w  2(a4),d5
-        move.w  user_pitch(pc),d0
+        move.w  user_pitch,d0
         add.w   d0,d5
 
         move.w  4(a4),d6
+        ext.l   d6
 
         ; Bezpieczny 32-bitowy rzut srodka celu (zero przepelnien MC68040!)
         move.w  d4,d0
@@ -294,7 +295,7 @@ wc_update_and_render_space:
         ; Rakieta samonaprowadzajaca [R] ($13)
         cmp.b   #$13,kbd_held_raw
         bne.s   .chk_lz
-        clr.b   kbd_held_raw
+        move.b  #$ff,kbd_held_raw
         tst.b   wc_missiles_left
         beq.s   .chk_lz
         subq.b  #1,wc_missiles_left
@@ -357,7 +358,7 @@ wc_update_and_render_space:
 
 wc_advance_next_mission:
         moveq   #0,d0
-        move.w  wc_reward_pts(pc),d0
+        move.w  wc_reward_pts,d0
         add.l   d0,wc_score
         addq.b  #1,wc_mission_num
         cmp.b   #6,wc_mission_num
@@ -382,14 +383,14 @@ wc_render_cockpit:
         ble.w   .no_lz
         subq.w  #1,wc_weap_energy
 
-        move.w  wc_lead_x(pc),d4
+        move.w  wc_lead_x,d4
         cmp.w   #44,d4
         bge.s   .lx1
         moveq   #44,d4
 .lx1:   cmp.w   #276,d4
         ble.s   .lx2
         move.w  #276,d4
-.lx2:   move.w  wc_lead_y(pc),d5
+.lx2:   move.w  wc_lead_y,d5
         cmp.w   #30,d5
         bge.s   .ly1
         moveq   #30,d5
@@ -459,8 +460,8 @@ wc_render_cockpit:
         tst.b   wc_target_locked
         beq.s   .chk_off
 
-        move.w  wc_aim_x(pc),d1
-        move.w  wc_aim_y(pc),d0
+        move.w  wc_aim_x,d1
+        move.w  wc_aim_y,d0
         subq.w  #8,d0
         mulu.w  #320,d0
         ext.l   d1
@@ -470,12 +471,12 @@ wc_render_cockpit:
         move.b  #124,-9(a0); move.b #124,-8(a0); move.b #124,8(a0); move.b #124,9(a0)
         move.b  #124,16*320-9(a0); move.b #124,16*320-8(a0); move.b #124,16*320+8(a0); move.b #124,16*320+9(a0)
 
-        move.w  wc_lead_x(pc),d1
+        move.w  wc_lead_x,d1
         cmp.w   #20,d1
         blt.s   .chk_off
         cmp.w   #300,d1
         bgt.s   .chk_off
-        move.w  wc_lead_y(pc),d0
+        move.w  wc_lead_y,d0
         mulu.w  #320,d0
         ext.l   d1
         add.l   d1,d0
@@ -486,14 +487,14 @@ wc_render_cockpit:
 .chk_off:
         tst.b   wc_has_offscreen
         beq.s   .pulpit
-        move.w  wc_off_x(pc),d1
+        move.w  wc_off_x,d1
         cmp.w   #20,d1
         bge.s   .ox1
         moveq   #20,d1
 .ox1:   cmp.w   #298,d1
         ble.s   .ox2
         move.w  #298,d1
-.ox2:   move.w  wc_off_y(pc),d0
+.ox2:   move.w  wc_off_y,d0
         cmp.w   #28,d0
         bge.s   .oy1
         moveq   #28,d0
@@ -534,7 +535,7 @@ wc_render_cockpit:
 .rd_lp: tst.b   13(a4)
         beq.s   .rd_nx
         move.w  (a4),d0
-        add.w   user_yaw(pc),d0
+        add.w   user_yaw,d0
         asr.w   #3,d0
         add.w   #160,d0
         cmp.w   #120,d0
@@ -559,72 +560,72 @@ wc_render_cockpit:
         dbf     d7,.rd_lp
 
         ; Lewy blok: ETS [1]WEP / [2]SHD / [3]ENG + Rakiety [R]
-        lea     wcs_ets(pc),a2
+        lea     wcs_ets,a2
         lea     chunky_buf+190*320+10,a3
         move.b  #156,d6
         jsr     ui_draw_str
         moveq   #0,d0
-        move.b  wc_ets_wep(pc),d0
+        move.b  wc_ets_wep,d0
         add.b   #"0",d0
         jsr     ui_draw_char
         move.b  #"/",d0
         jsr     ui_draw_char
-        move.b  wc_ets_shd(pc),d0
+        move.b  wc_ets_shd,d0
         add.b   #"0",d0
         jsr     ui_draw_char
         move.b  #"/",d0
         jsr     ui_draw_char
-        move.b  wc_ets_eng(pc),d0
+        move.b  wc_ets_eng,d0
         add.b   #"0",d0
         jsr     ui_draw_char
 
-        lea     wcs_mis(pc),a2
+        lea     wcs_mis,a2
         lea     chunky_buf+204*320+10,a3
         move.b  #124,d6
         jsr     ui_draw_str
         moveq   #0,d0
-        move.b  wc_missiles_left(pc),d0
+        move.b  wc_missiles_left,d0
         cmp.b   #9,d0
         ble.s   .ms1
         moveq   #9,d0
 .ms1:   add.b   #"0",d0
         jsr     ui_draw_char
 
-        lea     wcs_thr(pc),a2
+        lea     wcs_thr,a2
         lea     chunky_buf+218*320+10,a3
         move.b  #92,d6
         jsr     ui_draw_str
         moveq   #0,d0
-        move.b  ship_throttle(pc),d0
+        move.b  ship_throttle,d0
         add.b   #"0",d0
         jsr     ui_draw_char
 
         ; Prawy blok: Wynik, Cele, [G]/[J]
-        lea     wcs_pts(pc),a2
+        lea     wcs_pts,a2
         lea     chunky_buf+190*320+214,a3
         move.b  #94,d6
         jsr     ui_draw_str
-        move.l  wc_score(pc),d2
+        move.l  wc_score,d2
         bsr.w   .pnum4
 
-        lea     wcs_kls(pc),a2
+        lea     wcs_kls,a2
         lea     chunky_buf+204*320+214,a3
         move.b  #255,d6
         jsr     ui_draw_str
         moveq   #0,d0
-        move.b  wc_mission_kills(pc),d0
+        move.b  wc_mission_kills,d0
         add.b   #"0",d0
         jsr     ui_draw_char
         move.b  #"/",d0
         jsr     ui_draw_char
-        move.b  wc_enemies_req(pc),d0
+        move.b  wc_enemies_req,d0
         add.b   #"0",d0
         jsr     ui_draw_char
 
-        lea     wcs_gt(pc),a2
+        lea     wcs_gt,a2
         tst.b   wc_gate_ready
         bne.s   .gto
-        lea     wcs_key(pc),a2
+        lea     wcs_key,a2
 .gto:   lea     chunky_buf+218*320+214,a3
         move.b  #156,d6
         jsr     ui_draw_str
@@ -643,33 +644,33 @@ wc_render_cockpit:
         adda.w  #320-24,a1
         dbf     d1,.rpy
 
-        lea     wcs_rad0(pc),a2
+        lea     wcs_rad0,a2
         cmp.b   #1,wc_radio_msg_id
         bne.s   .rm2
-        lea     wcs_rad1(pc),a2
+        lea     wcs_rad1,a2
 .rm2:   cmp.b   #2,wc_radio_msg_id
         bne.s   .rm3
-        lea     wcs_rad2(pc),a2
+        lea     wcs_rad2,a2
 .rm3:   cmp.b   #3,wc_radio_msg_id
         bne.s   .rmp
-        lea     wcs_rad3(pc),a2
+        lea     wcs_rad3,a2
 .rmp:   lea     chunky_buf+32*320+40,a3
         move.b  #156,d6
         jsr     ui_draw_str
 
 .chk_j: cmp.b   #$26,kbd_held_raw
         bne.s   .br_ok
-        clr.b   kbd_held_raw
+        move.b  #$ff,kbd_held_raw
         eor.b   #1,wc_brief_open
 .br_ok: tst.b   wc_brief_open
         beq.s   .end
-        move.l  wc_m_title_ptr(pc),d0
+        move.l  wc_m_title_ptr,d0
         beq.s   .end
         move.l  d0,a2
         lea     chunky_buf+58*320+12,a3
         move.b  #94,d6
         jsr     ui_draw_str
-        move.l  wc_m_goal_ptr(pc),a2
+        move.l  wc_m_goal_ptr,a2
         lea     chunky_buf+70*320+12,a3
         move.b  #255,d6
         jsr     ui_draw_str
@@ -701,7 +702,7 @@ wc_render_cockpit:
 
 wc_set_mission_rom:
         moveq   #0,d0
-        move.b  wc_mission_num(pc),d0
+        move.b  wc_mission_num,d0
         subq.w  #1,d0
         bge.s   .m0
         moveq   #0,d0
@@ -709,7 +710,7 @@ wc_set_mission_rom:
         ble.s   .m1
         moveq   #5,d0
 .m1:    mulu.w  #18,d0
-        lea     wc_rom_tbl(pc),a0
+        lea     wc_rom_tbl,a0
         add.l   d0,a0
         move.l  (a0)+,wc_m_title_ptr
         move.l  (a0)+,wc_m_desc_ptr

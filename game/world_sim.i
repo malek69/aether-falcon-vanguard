@@ -6,12 +6,12 @@
 world_apply_system_palette:
         movem.l d0-d3/a0,-(sp)
         moveq   #0,d0
-        move.b  current_system(pc),d0
+        move.b  current_system,d0
         cmp.b   #6,d0
         blt.s   .ok
         moveq   #0,d0
 .ok:    mulu.w  #6,d0
-        lea     .tints(pc),a0
+        lea     .tints,a0
         move.w  (a0,d0.w),aga_tint_r
         move.w  2(a0,d0.w),aga_tint_g
         move.w  4(a0,d0.w),aga_tint_b
@@ -38,7 +38,7 @@ world_update_and_render:
         bne.w   .space_mode
 
         ; === TRYB PLANETARNY: LADOWISKA BAZ & AKTYWACJA REAKTOROW ===
-        lea     exo_bases(pc),a4
+        lea     exo_bases,a4
         moveq   #7,d7
 .blp:   move.w  (a4),d0
         moveq   #0,d1
@@ -130,7 +130,7 @@ world_update_and_render:
         asl.w   #2,d6
         muls.w  d6,d4
         asr.l   #8,d4
-        move.w  user_pitch(pc),d5
+        move.w  user_pitch,d5
         add.w   d5,d5
         muls.w  d6,d5
         asr.l   #7,d5
@@ -183,7 +183,7 @@ world_update_and_render:
         asl.w   #2,d6
         muls.w  d6,d4
         asr.l   #8,d4
-        move.w  user_pitch(pc),d5
+        move.w  user_pitch,d5
         add.w   d5,d5
         muls.w  d6,d5
         asr.l   #7,d5
@@ -200,7 +200,7 @@ world_update_and_render:
 
 .dr_ships:
         ; 3. Eskadra mysliwcow 3D (lot falowy 3D, lock-on i walka laserowa)
-        lea     exo_drones(pc),a4
+        lea     exo_drones,a4
         moveq   #7,d7
 .dlp:   tst.b   4(a4)
         bne.w   .dnx
@@ -247,9 +247,9 @@ world_update_and_render:
         bgt.w   .dr_m
         move.b  #1,target_locked
         move.w  d1,target_aim_x
-        move.w  user_pitch(pc),d0
+        move.w  user_pitch,d0
         add.w   d0,d0
-        add.w   drone_rel_alt(pc),d0
+        add.w   drone_rel_alt,d0
         add.w   #104,d0
         move.w  d0,target_aim_y
 
@@ -258,7 +258,7 @@ world_update_and_render:
         tst.b   hit_cd
         bne.s   .dr_m
         move.b  #5,hit_cd
-        lea     exo_drone_hp(pc),a0
+        lea     exo_drone_hp,a0
         subq.b  #1,(a0,d7.w)
         bgt.s   .dhit
         move.b  #1,4(a4)
@@ -266,7 +266,7 @@ world_update_and_render:
         add.l   #200,colony_credits
         movem.l d0-d1/d6,-(sp)
         move.w  d1,d0
-        move.w  target_aim_y(pc),d1
+        move.w  target_aim_y,d1
         move.b  #184,d6
         jsr     vec3d_spawn_particles
         jsr     audio_sfx_boom
@@ -284,17 +284,17 @@ world_update_and_render:
         asl.w   #2,d6
         muls.w  d6,d4
         asr.l   #8,d4
-        move.w  user_pitch(pc),d5
+        move.w  user_pitch,d5
         add.w   d5,d5
-        add.w   drone_rel_alt(pc),d5
+        add.w   drone_rel_alt,d5
         subq.w  #4,d5
         muls.w  d6,d5
         asr.l   #7,d5
         add.w   #30,d6
         move.w  #128,d0
-        sub.w   cam_yaw(pc),d0
+        sub.w   cam_yaw,d0
         and.w   #255,d0
-        move.w  drone_rel_alt(pc),d1
+        move.w  drone_rel_alt,d1
         neg.w   d1
         asr.w   #1,d1
         add.w   #196,d1
@@ -325,7 +325,7 @@ world_update_and_render:
 ; Rzutowanie pozycji 3D (d0=dx, d1=dy) wzgledem kamery -> d5=glebia (<=0 poza kadrem), d1=ekran X
 .project_3d:
         lea     sin_tab,a0
-        move.w  cam_yaw(pc),d2
+        move.w  cam_yaw,d2
         and.w   #255,d2
         add.w   d2,d2
         move.w  (a0,d2.w),d3
@@ -364,8 +364,8 @@ world_update_and_render:
 
 world_hyperspace_jump:
         jsr     audio_sfx_thrust
-        move.b  nav_target_sys(pc),d0
-        cmp.b   current_system(pc),d0
+        move.b  nav_target_sys,d0
+        cmp.b   current_system,d0
         bne.s   .st
         addq.b  #1,d0
         cmp.b   #6,d0
@@ -402,7 +402,7 @@ cockpit_render_hud:
 .no_lz:
         ; Dolny pulpit kokpitu (Y=200..255) z kolorem profesji
         move.b  #134,d4
-        move.b  player_role(pc),d0
+        move.b  player_role,d0
         cmp.b   #2,d0
         bne.s   .ck3
         move.b  #176,d4
@@ -438,8 +438,8 @@ cockpit_render_hud:
         ; Ramka lock-on wokol namierzonego celu
         tst.b   target_locked
         beq.s   .no_lk
-        move.w  target_aim_x(pc),d1
-        move.w  target_aim_y(pc),d0
+        move.w  target_aim_x,d1
+        move.w  target_aim_y,d0
         subq.w  #7,d0
         cmp.w   #18,d0
         blt.s   .no_lk
@@ -457,14 +457,14 @@ cockpit_render_hud:
         move.b  #188,14*320-8(a0); move.b #188,14*320-7(a0); move.b #188,14*320+7(a0); move.b #188,14*320+8(a0)
 .no_lk:
         ; Paski: TARCZA (X=16), CIAG (X=34), RADAR 3D (X=112..208)
-        move.w  player_shield(pc),d3
+        move.w  player_shield,d3
         lsr.w   #2,d3
         lea     chunky_buf+224*320+16,a1
         move.b  #158,d4
         bsr.w   .vbar
 
         moveq   #0,d3
-        move.b  ship_throttle(pc),d3
+        move.b  ship_throttle,d3
         mulu.w  #7,d3
         lea     chunky_buf+224*320+34,a1
         move.b  #60,d4
@@ -478,26 +478,26 @@ cockpit_render_hud:
         move.b  #255,chunky_buf+208*320+160
 
         ; Teksty telemetryczne: CR, RANGA, TRYB [P]
-        lea     .lbl_cr(pc),a2
+        lea     .lbl_cr,a2
         lea     chunky_buf+190*320+216,a3
         move.b  #60,d6
         jsr     ui_draw_str
-        move.l  colony_credits(pc),d2
+        move.l  colony_credits,d2
         bsr.w   .print_num
 
-        lea     .lbl_rk(pc),a2
+        lea     .lbl_rk,a2
         lea     chunky_buf+204*320+216,a3
         move.b  #158,d6
         jsr     ui_draw_str
         moveq   #0,d0
-        move.b  hero_rank_lvl(pc),d0
+        move.b  hero_rank_lvl,d0
         add.b   #"0",d0
         jsr     ui_draw_char
 
-        lea     .lbl_orb(pc),a2
+        lea     .lbl_orb,a2
         tst.b   in_space_mode
         bne.s   .mdo
-        lea     .lbl_pln(pc),a2
+        lea     .lbl_pln,a2
 .mdo:   lea     chunky_buf+218*320+216,a3
         move.b  #255,d6
         jsr     ui_draw_str
@@ -517,13 +517,13 @@ cockpit_render_hud:
         adda.w  #320,a0
         dbf     d7,.br_y
 
-        move.l  mis_line1_ptr(pc),d0
+        move.l  mis_line1_ptr,d0
         beq.s   .hud_end
         move.l  d0,a2
         lea     chunky_buf+29*320+16,a3
         move.b  #62,d6
         jsr     ui_draw_str
-        move.l  mis_line3_ptr(pc),a2
+        move.l  mis_line3_ptr,a2
         lea     chunky_buf+42*320+16,a3
         move.b  #255,d6
         jsr     ui_draw_str
@@ -569,14 +569,14 @@ cockpit_render_hud:
         rts
 
 .draw_lasers:
-        move.w  target_aim_x(pc),d4
+        move.w  target_aim_x,d4
         cmp.w   #40,d4
         bge.s   .lx1
         moveq   #40,d4
 .lx1:   cmp.w   #280,d4
         ble.s   .lx2
         move.w  #280,d4
-.lx2:   move.w  target_aim_y(pc),d5
+.lx2:   move.w  target_aim_y,d5
         cmp.w   #30,d5
         bge.s   .ly1
         moveq   #30,d5

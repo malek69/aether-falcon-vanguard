@@ -19,9 +19,9 @@ def write_whdload_info(path, slave_name):
     gad = struct.pack(">IhhhhHHHIIIIIHI", 0, 0, 0, 32, 16, 4, 3, 1, 1, 0, 0, 0, 0, 0, 0)
     body = struct.pack(">BBIIIIIII", 4, 0, 1, 1, 0x80000000, 0x80000000, 0, 0, 8192)
     img = struct.pack(">hhhhhIBBI", 0, 0, 32, 16, 1, 1, 1, 0, 0) + (bytes((255, 0, 255, 0)) * 16)
-    dt = b"WHDLoad" + bytes([0]) + b""
+    dt = b"WHDLoad\x00"
     dt_blk = struct.pack(">I", len(dt)) + dt
-    tt_entries = b"".join(struct.pack(">I", len(x) + 1) + x.encode("ascii") + b"" + bytes() + b"" for x in tooltypes)
+    tt_entries = b"".join(struct.pack(">I", len(x) + 1) + x.encode("ascii") + b"\x00" for x in tooltypes)
     tt_blk = struct.pack(">I", (len(tooltypes) + 1) * 4) + tt_entries
     with open(path, "wb") as f:
         f.write(hdr + gad + body + img + dt_blk + tt_blk)
@@ -40,10 +40,10 @@ def build_profile(profile):
     exe_path = os.path.join(pkg_dir, "AETHER_FALCON")
     slave_path = os.path.join(pkg_dir, "AetherFalcon.slave")
 
-    print(f"[*] Kompilacja nowej gry {profile} ({cpu})...")
+    print(f"[*] Kompilacja Aether Falcon {profile} ({cpu})...")
     subprocess.run([
-        "vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-nosym",
-        f"-I{GAME_DIR}", f"-I{ENG_DIR}", "-Irefs/aura3d/demo_v1",
+        "vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-kick1hunks", "-sd", "-no-opt", "-nosym",
+        f"-I{GAME_DIR}", f"-I{ENG_DIR}", "-Irefs/aura3d/engine", "-Irefs/aura3d/demo_v1",
         os.path.join(GAME_DIR, "main.s"), "-o", exe_path
     ], check=True)
 
@@ -53,32 +53,29 @@ def build_profile(profile):
         os.path.join(ENG_DIR, "af_whdload_slave.s"), "-o", slave_path
     ], check=True)
 
-    write_whdload_info(os.path.join(pkg_dir, f"{pkg_name}.info"), "AetherFalcon.slave")
-    write_whdload_info(os.path.join(tmp_w, f"{pkg_name}.info"), "AetherFalcon.slave")
+    write_whdload_info(os.path.join(pkg_dir, "AetherFalcon.info"), "AetherFalcon.slave")
+    write_whdload_info(os.path.join(tmp_w, "AetherFalcon.info"), "AetherFalcon.slave")
 
-    with open(os.path.join(s_dir, "startup-sequence"), "w", newline=chr(10)) as sf:
-        sf.write(f"cd {pkg_name}" + chr(10) + "AETHER_FALCON" + chr(10))
+    with open(os.path.join(s_dir, "startup-sequence"), "w") as f:
+        f.write(f"cd DH0:{pkg_name}\nAETHER_FALCON\n")
 
-    zip_path = os.path.join(BUILD_DIR, f"AetherFalcon_AGA{sfx}_FSUAE.zip")
-    if os.path.exists(zip_path): os.remove(zip_path)
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for bd, dirs, files in os.walk(tmp_w):
-            dirs.sort()
-            for fn in sorted(files):
-                full = os.path.join(bd, fn)
-                zf.write(full, os.path.relpath(full, tmp_w))
+    zip_out = os.path.join(BUILD_DIR, f"AetherFalcon_AGA{sfx}_FSUAE.zip")
+    with zipfile.ZipFile(zip_out, "w", zipfile.ZIP_DEFLATED) as zf:
+        for root, _, files in os.walk(tmp_w):
+            for fn in files:
+                full = os.path.join(root, fn)
+                rel = os.path.relpath(full, tmp_w)
+                zf.write(full, rel)
 
-    lha_bin = shutil.which("lha")
-    if lha_bin:
-        lha_path = os.path.join(BUILD_DIR, f"AetherFalcon_AGA{sfx}.lha")
-        if os.path.exists(lha_path): os.remove(lha_path)
-        env = os.environ.copy()
-        env["TMPDIR"] = "/tmp"
-        subprocess.run([lha_bin, "ao1w=/tmp", lha_path, pkg_name, f"{pkg_name}.info", "S"], cwd=tmp_w, env=env, check=True)
-
+    lha_out = os.path.join(BUILD_DIR, f"AetherFalcon_AGA{sfx}.lha")
+    if os.path.exists(lha_out):
+        os.remove(lha_out)
+    subprocess.run(["lha", "-ao5", lha_out, pkg_name, f"{pkg_name}.info", "S"], cwd=tmp_w, check=True)
     shutil.rmtree(tmp_w, ignore_errors=True)
-    print(f"[OK] {profile}: {zip_path}")
+    print(f"[OK] Gotowe: {zip_out} ({os.path.getsize(zip_out)//1024} KB) oraz {lha_out}")
 
 if __name__ == "__main__":
-    for t in ("thea1200", "thea1200_pl", "thea1200_en"):
-        build_profile(t)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--profile", default="thea1200_pl")
+    args = ap.parse_args()
+    build_profile(args.profile)

@@ -7,7 +7,7 @@ wc_play_intro_3d:
         movem.l d0-d7/a0-a6,-(sp)
         move.b  #$ff,kbd_last_press
         move.b  #$ff,kbd_last_sdr
-        clr.b   kbd_held_raw
+        move.b  #$ff,kbd_held_raw
         clr.b   mouse_lmb_click
         moveq   #0,d5
 
@@ -103,26 +103,26 @@ wc_play_intro_3d:
 .no_en: moveq   #24,d7
         jsr     ui_draw_letterbox
 
-        lea     wcb_title(pc),a2
+        lea     wcb_title,a2
         lea     chunky_buf+28*320+44,a3
         move.b  #94,d6
         jsr     ui_draw_str
 
         ; 4-aktowy prolog fabularny (2 linie tekstu na akt, max 35 znakow/wiersz)
-        lea     wcb_s1a(pc),a2
-        lea     wcb_s1b(pc),a4
+        lea     wcb_s1a,a2
+        lea     wcb_s1b,a4
         cmp.w   #125,d5
         blt.s   .psub
-        lea     wcb_s2a(pc),a2
-        lea     wcb_s2b(pc),a4
+        lea     wcb_s2a,a2
+        lea     wcb_s2b,a4
         cmp.w   #250,d5
         blt.s   .psub
-        lea     wcb_s3a(pc),a2
-        lea     wcb_s3b(pc),a4
+        lea     wcb_s3a,a2
+        lea     wcb_s3b,a4
         cmp.w   #375,d5
         blt.s   .psub
-        lea     wcb_s4a(pc),a2
-        lea     wcb_s4b(pc),a4
+        lea     wcb_s4a,a2
+        lea     wcb_s4b,a4
 
 .psub:  lea     chunky_buf+204*320+16,a3
         move.b  #255,d6
@@ -143,7 +143,7 @@ wc_play_intro_3d:
         bge.s   .idn
         cmp.l   #20,d5
         blt.w   .ilp
-        move.b  kbd_last_press(pc),d0
+        move.b  kbd_last_press,d0
         cmp.b   #$40,d0
         beq.s   .idn
         cmp.b   #$44,d0
@@ -154,10 +154,13 @@ wc_play_intro_3d:
         bne.s   .idn
         bra.w   .ilp
 
-.idn:   move.b  #$ff,kbd_last_press
+.idn:   btst    #6,$bfe001
+        beq.s   .idn
+        move.b  #$ff,kbd_last_press
         move.b  #$ff,kbd_last_sdr
-        clr.b   kbd_held_raw
+        move.b  #$ff,kbd_held_raw
         clr.b   mouse_lmb_click
+        clr.b   mouse_lmb_prev
         movem.l (sp)+,d0-d7/a0-a6
         rts
 
@@ -185,9 +188,10 @@ wcb_s4b:   dc.b "SCRAMBLE PILOTS! [SPACE = NEXT]",0
 
 wc_run_briefing_room:
         movem.l d0-d7/a0-a6,-(sp)
+        jsr     wc_set_mission_rom
         move.b  #$ff,kbd_last_press
         move.b  #$ff,kbd_last_sdr
-        clr.b   kbd_held_raw
+        move.b  #$ff,kbd_held_raw
         clr.b   mouse_lmb_click
         clr.b   mouse_lmb_prev
 
@@ -201,37 +205,37 @@ wc_run_briefing_room:
 .bbg:   move.l  d1,(a0)+
         dbf     d0,.bbg
 
-        lea     wcb_bhdr(pc),a2
+        lea     wcb_bhdr,a2
         lea     chunky_buf+32*320+20,a3
         move.b  #92,d6
         jsr     ui_draw_str
 
-        lea     wcb_bcmd1(pc),a2
+        lea     wcb_bcmd1,a2
         lea     chunky_buf+54*320+20,a3
         move.b  #94,d6
         jsr     ui_draw_str
 
-        lea     wcb_bcmd2(pc),a2
+        lea     wcb_bcmd2,a2
         lea     chunky_buf+68*320+20,a3
         move.b  #255,d6
         jsr     ui_draw_str
 
-        lea     wcm1_t(pc),a2
+        lea     wcm1_t,a2
         lea     chunky_buf+96*320+20,a3
         move.b  #94,d6
         jsr     ui_draw_str
 
-        lea     wcm1_d(pc),a2
+        lea     wcm1_d,a2
         lea     chunky_buf+110*320+20,a3
         move.b  #255,d6
         jsr     ui_draw_str
 
-        lea     wcm1_g(pc),a2
+        lea     wcm1_g,a2
         lea     chunky_buf+124*320+20,a3
         move.b  #124,d6
         jsr     ui_draw_str
 
-        lea     wcb_bopt1(pc),a2
+        lea     wcb_bopt1,a2
         move.b  #156,d6
         cmp.b   #1,wc_ship_class
         bne.s   .bo1
@@ -239,7 +243,7 @@ wc_run_briefing_room:
 .bo1:   lea     chunky_buf+152*320+20,a3
         jsr     ui_draw_str
 
-        lea     wcb_bopt2(pc),a2
+        lea     wcb_bopt2,a2
         move.b  #156,d6
         cmp.b   #2,wc_ship_class
         bne.s   .bo2
@@ -247,7 +251,7 @@ wc_run_briefing_room:
 .bo2:   lea     chunky_buf+166*320+20,a3
         jsr     ui_draw_str
 
-        lea     wcb_bgo(pc),a2
+        lea     wcb_bgo,a2
         lea     chunky_buf+194*320+20,a3
         move.b  #94,d6
         jsr     ui_draw_str
@@ -261,7 +265,7 @@ wc_run_briefing_room:
         move.w  #255,bbox_y2
         jsr     c2p_160x128_to_aga
 
-        move.b  kbd_last_press(pc),d0
+        move.b  kbd_last_press,d0
         cmp.b   #$ff,d0
         beq.s   .bms
         move.b  #$ff,kbd_last_press
@@ -287,11 +291,13 @@ wc_run_briefing_room:
         clr.b   mouse_lmb_click
 
 .bstart:
+        btst    #6,$bfe001
+        beq.s   .bstart
         jsr     audio_sfx_thrust
         jsr     wc_setup_mission_entities
         move.b  #$ff,kbd_last_press
         move.b  #$ff,kbd_last_sdr
-        clr.b   kbd_held_raw
+        move.b  #$ff,kbd_held_raw
         clr.b   mouse_lmb_click
         clr.b   mouse_lmb_prev
         clr.b   fire_held

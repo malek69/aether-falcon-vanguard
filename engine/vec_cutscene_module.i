@@ -50,7 +50,7 @@ vec_play_ipc_cutscene:
     tst.l   d0
     bmi.w   .ipc_exit
 
-    move.l  vec_ipc_active_ptr(pc),a0
+    move.l  vec_ipc_active_ptr,a0
     clr.w   vec_cs_frame
     move.w  #1,cine_type_chars
     move.b  #1,cine_active
@@ -64,7 +64,7 @@ vec_play_ipc_cutscene:
     move.l  8(a1),cine_line3_ptr
 
 .cs_loop:
-    move.l  vec_ipc_active_ptr(pc),a0
+    move.l  vec_ipc_active_ptr,a0
     move.w  vec_cs_frame,d0
     cmp.w   IPC_FRAME_CNT(a0),d0
     bhs.w   .cs_finish_ok
@@ -106,7 +106,7 @@ vec_play_ipc_cutscene:
     addq.w  #1,vec_cs_frame
 
     ; Obsluga wyboru gracza [1] / [2] oraz pominiecia (Fire / LMB / ESC)
-    move.b  kbd_held_raw(pc),d0
+    move.b  kbd_held_raw,d0
     cmp.b   #$01,d0                 ; klawisz [1] -> Opcja 1
     beq.s   .cs_opt1
     cmp.b   #$02,d0                 ; klawisz [2] -> Opcja 2

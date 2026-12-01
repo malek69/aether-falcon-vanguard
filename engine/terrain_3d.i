@@ -20,10 +20,10 @@ render_voxel_3d:
         ; --- TRYB PLANETARNY (WYGLADZONY TEREN BEZ ARTEFAKTOW WODY) ---
         lea     chunky_buf,a1
         lea     exo_sky_360,a2
-        move.w  cam_yaw(pc),d6
+        move.w  cam_yaw,d6
         asr.w   #1,d6
         and.w   #511,d6
-        move.w  cam_pitch(pc),d4
+        move.w  cam_pitch,d4
         sub.w   #110,d4
         moveq   #0,d7
 .sk_y:  move.w  d7,d0
@@ -47,7 +47,7 @@ render_voxel_3d:
         blt.s   .sk_y
 
         lea     sin_tab,a0
-        move.w  cam_yaw(pc),d0
+        move.w  cam_yaw,d0
         and.w   #255,d0
         add.w   d0,d0
         move.w  (a0,d0.w),d4
@@ -91,21 +91,21 @@ render_voxel_3d:
 .col_lp:move.w  #255,d6
         clr.w   vx_prev_h
         moveq   #6,d5                   ; Start promienia (d5=6, stale 25 FPS z cieniowaniem Comanche)
-        move.l  vx_rx(pc),d0
+        move.l  vx_rx,d0
         asr.l   #8,d0
         asr.l   #4,d0
         move.l  d0,d3
         muls.l  #6,d3
-        add.l   cam_x(pc),d3
+        add.l   cam_x,d3
         move.l  d0,d1
         add.l   d1,d1
         move.l  d1,a0
-        move.l  vx_ry(pc),d0
+        move.l  vx_ry,d0
         asr.l   #8,d0
         asr.l   #4,d0
         move.l  d0,d4
         muls.l  #6,d4
-        add.l   cam_y(pc),d4
+        add.l   cam_y,d4
         move.l  d0,d1
         add.l   d1,d1
         move.l  d1,a1
@@ -123,7 +123,7 @@ render_voxel_3d:
         move.b  (a3,d1.l),d2
         ; Cieniowanie stokow Comanche (roznica wysokosci h - prev_h moduluje jasnosc w rampie AGA)
         move.w  d0,d1
-        sub.w   vx_prev_h(pc),d1
+        sub.w   vx_prev_h,d1
         move.w  d0,vx_prev_h
         cmp.b   #136,d2
         blt.s   .sl_shd
@@ -158,14 +158,14 @@ render_voxel_3d:
         moveq   #31,d0
 .sr_1:  or.w    d0,d2
         moveq   #0,d0
-        move.w  vx_prev_h(pc),d0
+        move.w  vx_prev_h,d0
 .nw_fx:
-        move.w  cam_alt(pc),d1
+        move.w  cam_alt,d1
         sub.w   d0,d1
         ext.l   d1
         asl.l   #6,d1
         divs.w  d5,d1
-        add.w   cam_pitch(pc),d1
+        add.w   cam_pitch,d1
         bge.s   .y_ok
         moveq   #0,d1
 .y_ok:  cmp.w   d6,d1
@@ -198,9 +198,9 @@ render_voxel_3d:
         blt.w   .ray_lp
         move.w  d6,(a6)+
         addq.l  #1,a4
-        move.l  vx_sx(pc),d0
+        move.l  vx_sx,d0
         add.l   d0,vx_rx
-        move.l  vx_sy(pc),d0
+        move.l  vx_sy,d0
         add.l   d0,vx_ry
         addq.w  #1,d7
         cmp.w   #320,d7
@@ -219,12 +219,12 @@ render_deep_space_3d:
 
         ; Cieniowana tarcza planety / gwiazdy ukladu na tle kosmosu
         move.w  #210,d4
-        sub.w   cam_yaw(pc),d4
+        sub.w   cam_yaw,d4
         ext.w   d4
         asl.w   #1,d4
         add.w   #160,d4                 ; center_x
         move.w  #68,d5
-        add.w   user_pitch(pc),d5       ; center_y
+        add.w   user_pitch,d5       ; center_y
         cmp.w   #-24,d4
         blt.w   .no_pl
         cmp.w   #344,d4
@@ -292,10 +292,10 @@ render_deep_space_3d:
 
         ; Rysuj 96 gwiazd w 3 warstwach glebi (reaguja na cam_yaw i cam_pitch)
         lea     chunky_buf,a0
-        lea     space_stars_tbl(pc),a1
-        move.w  cam_yaw(pc),d4
+        lea     space_stars_tbl,a1
+        move.w  cam_yaw,d4
         lsl.w   #2,d4
-        move.w  cam_pitch(pc),d5
+        move.w  cam_pitch,d5
         sub.w   #110,d5
         lsl.w   #2,d5
         moveq   #95,d7
@@ -324,7 +324,7 @@ render_deep_space_3d:
 .st_nx: dbf     d7,.st_lp
 
         ; Pedzacy pyl gwiezdny 3D (smugi predkosci reagujace na ciag i dopalacz!)
-        move.w  ship_speed_val(pc),d6
+        move.w  ship_speed_val,d6
         ble.w   .sp_dn
         lea     chunky_buf,a0
         lea     sin_tab,a1
