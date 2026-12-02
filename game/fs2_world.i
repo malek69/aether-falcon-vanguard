@@ -1965,7 +1965,8 @@ af_dock_station_terminal:
         cmp.b   #$45,kbd_held_raw
         bne.w   .dk_lp
 
-.dk_out:move.b  #$ff,kbd_held_raw
+.dk_out:jsr     af_save_progress_disk
+        move.b  #$ff,kbd_held_raw
 .dk_rel:btst    #6,CIAAPRA
         beq.s   .dk_rel
         movem.l (sp)+,d0-d7/a0-a3

@@ -263,7 +263,8 @@ fs2_check_victory:
         beq.s   .vc_rst
         bra.w   .vc_lp
 
-.vc_rst:clr.w   fs2_kills
+.vc_rst:jsr     af_save_progress_disk
+        clr.w   fs2_kills
         clr.w   fs2_stage
         addq.b  #1,af_sys_idx
         cmp.b   #3,af_sys_idx
@@ -386,6 +387,7 @@ fs2_def_2:      dc.b "MYSLIWIEC GTF HERCULES ZNISZCZONY",0
 fs2_def_3:      dc.b "SEKTOR SOLIS UTRACONY",0
 fs2_def_4:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY PONOWIC",0
         even
+    include "af_save_load.i"
     include "af_cutscene_player.i"
     include "fs2_prologue.i"
     include "fs2_story_data.i"

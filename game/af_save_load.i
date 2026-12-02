@@ -1,0 +1,138 @@
+        section code,code
+        even
+
+; Zapisuje stan kampanii (32 B) do bufora w Fast RAM oraz na dysk (assets/vanguard.sav)
+af_save_progress_disk:
+        movem.l d0-d7/a0-a6,-(sp)
+        lea     af_sav_buf,a0
+        move.l  #$56475356,(a0)+        ; "VGSV"
+        move.b  player_role,(a0)+
+        move.b  af_sys_idx,(a0)+
+        move.b  af_wpn_level,(a0)+
+        clr.b   (a0)+
+        move.w  af_max_shield,(a0)+
+        move.w  fs2_kills,(a0)+
+        move.w  af_world_seed,(a0)+
+        clr.w   (a0)+
+        clr.l   (a0)+
+        clr.l   (a0)+
+        clr.l   (a0)+
+        move.b  #1,af_has_ram_save
+
+        ; Probuj zapisac na dysk przez dos.library (AmigaDOS / FS-UAE)
+        move.l  4.w,a6
+        jsr     -138(a6)                ; Permit()
+        move.w  #$c038,$dff09a          ; Wlacz przerwania systemowe dla handlera dysku
+        lea     af_dos_name,a1
+        moveq   #0,d0
+        jsr     -552(a6)                ; OpenLibrary("dos.library", 0)
+        move.l  d0,a6
+        tst.l   d0
+        beq.s   .sv_sys
+
+        move.l  #af_sav_path,d1
+        move.l  #1006,d2                ; MODE_NEWFILE
+        jsr     -30(a6)                 ; Open()
+        move.l  d0,d4
+        beq.s   .sv_cls
+
+        move.l  d4,d1
+        move.l  #af_sav_buf,d2
+        move.l  #32,d3
+        jsr     -48(a6)                 ; Write()
+
+        move.l  d4,d1
+        jsr     -36(a6)                 ; Close()
+
+.sv_cls:move.l  a6,a1
+        move.l  4.w,a6
+        jsr     -414(a6)                ; CloseLibrary()
+
+.sv_sys:move.w  #$3fdf,$dff09a          ; Przywroc wylaczne przejecie sprzetu poza VERTB
+        move.w  #$8020,$dff09a
+        move.l  4.w,a6
+        jsr     -132(a6)                ; Forbid()
+        move.b  #$ff,kbd_held_raw
+        move.b  #1,af_sav_status
+        movem.l (sp)+,d0-d7/a0-a6
+        rts
+
+; Wczytuje stan kampanii z dysku (assets/vanguard.sav) lub z bufora Fast RAM
+af_load_progress_disk:
+        movem.l d0-d7/a0-a6,-(sp)
+        move.l  4.w,a6
+        jsr     -138(a6)                ; Permit()
+        move.w  #$c038,$dff09a
+        lea     af_dos_name,a1
+        moveq   #0,d0
+        jsr     -552(a6)
+        move.l  d0,a6
+        tst.l   d0
+        beq.s   .ld_sys
+
+        move.l  #af_sav_path,d1
+        move.l  #1005,d2                ; MODE_OLDFILE
+        jsr     -30(a6)
+        move.l  d0,d4
+        beq.s   .ld_cls
+
+        move.l  d4,d1
+        move.l  #af_sav_buf,d2
+        move.l  #32,d3
+        jsr     -42(a6)                 ; Read()
+        move.l  d0,d5
+
+        move.l  d4,d1
+        jsr     -36(a6)                 ; Close()
+
+        cmp.l   #32,d5
+        bne.s   .ld_cls
+        lea     af_sav_buf,a0
+        cmp.l   #$56475356,(a0)
+        bne.s   .ld_cls
+        move.b  #1,af_has_ram_save
+
+.ld_cls:move.l  a6,a1
+        move.l  4.w,a6
+        jsr     -414(a6)
+
+.ld_sys:move.w  #$3fdf,$dff09a
+        move.w  #$8020,$dff09a
+        move.l  4.w,a6
+        jsr     -132(a6)
+        move.b  #$ff,kbd_held_raw
+
+        tst.b   af_has_ram_save
+        beq.s   .ld_none
+        lea     af_sav_buf,a0
+        cmp.l   #$56475356,(a0)+
+        bne.s   .ld_none
+        move.b  (a0)+,player_role
+        move.b  (a0)+,af_sys_idx
+        move.b  (a0)+,af_wpn_level
+        addq.l  #1,a0
+        move.w  (a0)+,af_max_shield
+        move.w  (a0)+,fs2_kills
+        move.w  (a0)+,af_world_seed
+        move.w  af_max_shield,player_shield
+        move.b  #2,af_sav_status
+        bra.s   .ld_dn
+.ld_none:
+        move.b  #3,af_sav_status
+.ld_dn: movem.l (sp)+,d0-d7/a0-a6
+        rts
+
+        section fastram_data,data
+        even
+af_dos_name:     dc.b "dos.library",0
+af_sav_path:     dc.b "assets/vanguard.sav",0
+af_has_ram_save: dc.b 0
+af_sav_status:   dc.b 0
+        even
+
+        section fastram_bss,bss_p
+        even
+af_sav_buf:      ds.b 32
+
+        section code,code
+        even

@@ -435,8 +435,24 @@ fs2_stage_main_hall:
 .mh_cd: lea     chunky_buf+156*320+36,a3
         jsr     fs2_draw_mini_text
 
+        lea     af_mh_sav0,a2
+        move.b  af_sav_status,d0
+        cmp.b   #1,d0
+        bne.s   .mh_sv2
+        lea     af_mh_sav1,a2
+        bra.s   .mh_svd
+.mh_sv2:cmp.b   #2,d0
+        bne.s   .mh_sv3
+        lea     af_mh_sav2,a2
+        bra.s   .mh_svd
+.mh_sv3:cmp.b   #3,d0
+        bne.s   .mh_svd
+        lea     af_mh_sav3,a2
+.mh_svd:lea     chunky_buf+172*320+36,a3
+        jsr     fs2_draw_mini_text
+
         lea     fs2_mh_t5,a2
-        lea     chunky_buf+188*320+52,a3
+        lea     chunky_buf+192*320+52,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
@@ -478,6 +494,20 @@ fs2_stage_main_hall:
         cmp.b   #6,af_sys_idx
         blt.w   .mh_lp
         clr.b   af_sys_idx
+        bra.w   .mh_lp
+
+.mh_chk_save:
+        cmp.b   #$21,kbd_held_raw
+        bne.s   .mh_chk_load
+        bsr.w   fs2_wait_release
+        jsr     af_save_progress_disk
+        bra.w   .mh_lp
+
+.mh_chk_load:
+        cmp.b   #$28,kbd_held_raw
+        bne.s   .mh_chk_fire
+        bsr.w   fs2_wait_release
+        jsr     af_load_progress_disk
         bra.w   .mh_lp
 
 .mh_chk_fire:
@@ -830,5 +860,21 @@ af_draw_talking_head:
         even
 af_portraits_gfx:
         incbin  "../assets/portraits.bin"
+        section code,code
+        even
+
+        section fastram_data,data
+        even
+        IFD LANG_PL
+af_mh_sav0:     dc.b "S  ZAPISZ STAN   L  WCZYTAJ ZAPIS",0
+af_mh_sav1:     dc.b "ZAPISANO POSTEP NA DYSKU VANGUARD",0
+af_mh_sav2:     dc.b "WCZYTANO POSTEP KAMPANII Z DYSKU",0
+af_mh_sav3:     dc.b "BRAK ZAPISU NA DYSKU  NOWA GRA",0
+        ELSE
+af_mh_sav0:     dc.b "S  SAVE PROGRESS   L  LOAD SAVE",0
+af_mh_sav1:     dc.b "PROGRESS SAVED TO VANGUARD DISK",0
+af_mh_sav2:     dc.b "CAMPAIGN PROGRESS LOADED FROM DISK",0
+af_mh_sav3:     dc.b "NO SAVE FOUND ON DISK  NEW GAME",0
+        ENDC
         section code,code
         even
