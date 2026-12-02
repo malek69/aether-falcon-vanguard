@@ -2227,12 +2227,14 @@ af_play_hyperspace_tunnel:
         muls.w  #24,d6
         neg.w   d6
         add.w   #1350,d6                ; Z: 1350 -> 270 (przelot przez portal!)
+        movem.l d7,-(sp)
         lea     af_jumpgate_verts,a0
         move.w  #af_jumpgate_vert_count,d7
         lea     fs2_proj_verts,a1
         clr.w   d4
         clr.w   d5
         jsr     transform_and_project_verts
+        movem.l (sp)+,d7
 
         lea     af_jumpgate_mesh,a0
         lea     fs2_proj_verts,a1
