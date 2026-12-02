@@ -3,13 +3,13 @@
 <p align="right"><strong>Polski</strong> | <a href="README_EN.md">English</a> | <a href="CHANGELOG.md">Changelog</a> | <a href="archive_proto/">Archiwum v0.3.x</a></p>
 
 <div align="center">
-  <h1>AETHER FALCON: VANGUARD — v0.4.0.2</h1>
+  <h1>AETHER FALCON: VANGUARD — v0.4.0.3</h1>
   <p><strong>Kosmiczny symulator bojowy 3D w asemblerze MC68040 dla THEA1200 / Amiga 1200 AGA (320×256, 256 kolorów)</strong></p>
 </div>
 
 ---
 
-## Pobieranie (`v0.4.0.2` — THEA1200)
+## Pobieranie (`v0.4.0.3` — THEA1200)
 
 | Profil (`--profile`) | Platforma docelowa | Paczki do pobrania |
 | :--- | :--- | :--- |
@@ -30,7 +30,7 @@ Projekt jest rozwijany **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast
 
 ---
 
-## Co nowego w generacji `v0.4.0.2`
+## Co nowego w generacji `v0.4.0.3`
 
 - **Zunifikowany silnik 3D AGA `-m68040` (`game/main.s`, `engine/aura3d_v2.i`):**
   - 3-aktowe intro filmowe w pełnym 3D (*Rok 2384 — krążownik **TCS Aether** z 40 000 kolonistów kontra piraci **Kaelena Vane'a***).
@@ -48,7 +48,7 @@ Projekt jest rozwijany **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast
 
 ---
 
-## Galeria `v0.4.0.2` (Autorskie Modele 3D AGA, Stacja Coriolis & Brama Skokowa)
+## Galeria `v0.4.0.3` (Autorskie Modele 3D AGA, Stacja Coriolis & Brama Skokowa)
 
 <table>
   <tr>
@@ -69,6 +69,8 @@ Projekt jest rozwijany **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast
 | **`1`** / **`LPM`** / **`Spacja`** / **`Enter`** | Przejście do odprawy Kmd. Eleny Vance / Start misji |
 | **`2`** | Powtórzenie 3-aktowego intra 3D |
 | **`3`** | Przełączenie układu docelowego (**Solis Prime** → **Kharak-IV** → **Tartarus**) |
+| **`4` / `5`** | Wybór profesji (**Pionier / Strażnik / Inżynier**) / Losowanie sektora `SEED` |
+| **`S` / `L`** | Zapis stanu kampanii na dysk / Wczytanie zapisu (`assets/vanguard.sav`) |
 | **`Esc`** | Wyjście z gry do systemu AmigaOS / WHDLoad |
 
 ### 2. Kokpit bojowy 3D

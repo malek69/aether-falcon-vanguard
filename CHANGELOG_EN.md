@@ -4,6 +4,14 @@
 
 ---
 
+## [v0.4.0.3] — 2026-12-02 (Animated Talking Heads, AFSC Jump Gate Cutscene & Persistent Save/Load [S]/[L])
+### Added
+- **Animated 48×48 Talking Heads (`assets/portraits.bin`, `game/fs2_prologue.i`):** lip-synced portraits of *Cdr. Elena Vance* and squadron officers on briefing screens and in-flight radio comms.
+- **3-Act Vector Jump Gate Cutscene (`assets/af_jump_gate_pl.bin` / `en.bin`):** approach, hyperspace conduit flash, and target sector exit sequence triggered via `[G]`.
+- **Persistent Campaign Save/Load (`game/af_save_load.i`, `assets/vanguard.sav`):** manual `[S]` save and `[L]` load on the Flight Deck plus auto-save after missions, jump gate transit, and Coriolis docking.
+
+---
+
 ## [v0.4.0.2] — 2026-12-01 (3D Jump Gate with Plasma Ring & Hyperspace Jump Computer [G] — 6 Star Systems)
 ### Added
 - **16-Vertex 3D Jump Gate (`game/fs2_models.i`, `game/fs2_world.i`):** octagonal titanium-and-gold structural ring with a rotating cyan plasma energy portal in orbit.

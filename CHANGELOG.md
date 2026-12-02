@@ -4,6 +4,14 @@
 
 ---
 
+## [v0.4.0.3] — 2026-12-02 (Animowane Portrety Postaci, Film Skoku AFSC & Trwały Zapis Postępu [S]/[L])
+### Dodano
+- **Animowane „gadające głowy” 48×48 (`assets/portraits.bin`, `game/fs2_prologue.i`):** portret *Kmd. Eleny Vance* oraz oficerów eskadry z animacją ruchu ust na odprawach i w oknie łączności radiowej podczas lotu.
+- **3-aktowy film wektorowy skoku przez Bramę Skokową (`assets/af_jump_gate_pl.bin` / `en.bin`):** sekwencja podejścia do portalu, tunelu nadprzestrzennego i wyjścia w nowym układzie pod klawiszem `[G]`.
+- **Trwały zapis i odczyt postępu kampanii (`game/af_save_load.i`, `assets/vanguard.sav`):** ręczny zapis (`[S]`) i odczyt (`[L]`) w Hali Eskadry oraz automatyczny zapis po misji, skoku przez Bramę Skokową i wizycie w Stacji Coriolis.
+
+---
+
 ## [v0.4.0.2] — 2026-12-01 (Brama Skokowa 3D z Pierścieniem Plazmowym & Komputer Skoków Nadprzestrzennych [G] — 6 Układów)
 ### Dodano
 - **16-wierzchołkowa Brama Skokowa 3D (`game/fs2_models.i`, `game/fs2_world.i`):** ośmiokątny pierścień konstrukcyjny z tytanowym pancerzem i złotymi pylonami oraz wewnętrznym turkusowym wirem energii plazmowej obracającym się na orbicie.

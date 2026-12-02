@@ -3,13 +3,13 @@
 <p align="right"><a href="README.md">Polski</a> | <strong>English</strong> | <a href="CHANGELOG_EN.md">Changelog</a> | <a href="archive_proto/">Archive v0.3.x</a></p>
 
 <div align="center">
-  <h1>AETHER FALCON: VANGUARD — v0.4.0.2</h1>
+  <h1>AETHER FALCON: VANGUARD — v0.4.0.3</h1>
   <p><strong>MC68040 Assembly 3D Space Combat Simulator for THEA1200 / Amiga 1200 AGA (320×256, 256 Colors)</strong></p>
 </div>
 
 ---
 
-## Downloads (`v0.4.0.2` — THEA1200)
+## Downloads (`v0.4.0.3` — THEA1200)
 
 | Build Profile (`--profile`) | Target Hardware | Release Packages |
 | :--- | :--- | :--- |
@@ -30,7 +30,7 @@ This project targets **THEA1200 (`MC68040 + Fast RAM + AGA`, full PAL `320×256`
 
 ---
 
-## What's New in `v0.4.0.2`
+## What's New in `v0.4.0.3`
 
 - **Unified `-m68040` 3D AGA Engine (`game/main.s`, `engine/aura3d_v2.i`):**
   - Full 3-act 3D cinematic intro (*Year 2384 — **TCS Aether** carrying 40,000 souls under attack by **Kaelen Vane** corsairs*).
@@ -48,7 +48,7 @@ This project targets **THEA1200 (`MC68040 + Fast RAM + AGA`, full PAL `320×256`
 
 ---
 
-## Gallery `v0.4.0.2` (Custom 3D AGA Meshes, Coriolis Station & Jump Gate)
+## Gallery `v0.4.0.3` (Custom 3D AGA Meshes, Coriolis Station & Jump Gate)
 
 <table>
   <tr>
@@ -69,6 +69,8 @@ This project targets **THEA1200 (`MC68040 + Fast RAM + AGA`, full PAL `320×256`
 | **`1`** / **`LMB`** / **`Space`** / **`Enter`** | Proceed to Cdr. Elena Vance's briefing / Launch fighter |
 | **`2`** | Replay the 3-act 3D cinematic intro |
 | **`3`** | Switch target star system (**Solis Prime** → **Kharak-IV** → **Tartarus**) |
+| **`4` / `5`** | Select pilot class (**Pioneer / Guardian / Engineer**) / Random `SEED` sector |
+| **`S` / `L`** | Save campaign progress to disk / Load savegame (`assets/vanguard.sav`) |
 | **`Esc`** | Exit cleanly back to AmigaOS / WHDLoad |
 
 ### 2. 3D Combat Cockpit
