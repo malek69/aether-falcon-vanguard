@@ -142,14 +142,11 @@ af_voxel_ptr:    ds.l 1
 af_load_world_assets:
         movem.l d0-d7/a0-a6,-(sp)
         move.l  4.w,a6
-        jsr     -138(a6)                ; Permit() dla OS I/O
-        move.w  #$c038,$dff09a          ; Wlacz przerwania dla handlera dysku
-
         move.l  #212992,d0              ; 81920 (sky360) + 131072 (planet_voxel)
-        move.l  #$10001,d1              ; MEMF_PUBLIC | MEMF_CLEAR (dziala na kazdym Fast/Chip RAM)
+        move.l  #$10001,d1              ; MEMF_PUBLIC | MEMF_CLEAR
         jsr     -198(a6)                ; AllocMem()
         tst.l   d0
-        beq.s   .wa_sys
+        beq.s   .wa_dn
         move.l  d0,af_sky360_ptr
         add.l   #81920,d0
         move.l  d0,af_voxel_ptr
@@ -158,7 +155,7 @@ af_load_world_assets:
         moveq   #0,d0
         jsr     -552(a6)                ; OpenLibrary("dos.library", 0)
         tst.l   d0
-        beq.s   .wa_sys
+        beq.s   .wa_dn
         move.l  d0,a6
 
         move.l  #af_sky_fn,a0
@@ -174,10 +171,7 @@ af_load_world_assets:
         move.l  a6,a1
         move.l  4.w,a6
         jsr     -414(a6)                ; CloseLibrary()
-.wa_sys:move.l  4.w,a6
-        jsr     -132(a6)                ; Forbid() z powrotem dla gry
-        move.w  #$4000,$dff09a          ; Wylacz przerwania OS
-        movem.l (sp)+,d0-d7/a0-a6
+.wa_dn: movem.l (sp)+,d0-d7/a0-a6
         rts
 
 .wa_rd: movem.l d1-d4/a0-a1,-(sp)
