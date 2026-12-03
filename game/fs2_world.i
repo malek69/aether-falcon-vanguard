@@ -2331,6 +2331,7 @@ af_jumpgate_computer:
         add.l   #1250<<16,d1
         move.l  d1,6*32+8(a0)
         clr.w   fs2_stage
+        bsr.w   af_setup_sector_encounter
         move.w  #1,fs2_msg_id
         move.w  #200,fs2_msg_timer
         bra.w   .jg_done
@@ -2497,3 +2498,74 @@ af_ht_txt:      dc.b "HYPERSPACE JUMP ENGAGED",0
         ENDC
         section code,code
         even
+
+; ============================================================================
+; 6 unikalnych scenariuszy bojowo-taktycznych dla 6 ukladow (af_sys_idx 0..5)
+; ============================================================================
+af_setup_sector_encounter:
+        movem.l d0-d4/a0-a1,-(sp)
+        lea     fs2_ships,a0
+        ; Wyzeruj sloty 0..4 (zostaw 5=Coriolis, 6=JumpGate)
+        moveq   #4,d0
+.se_cl: clr.w   24(a0)
+        clr.w   26(a0)
+        adda.w  #32,a0
+        dbf     d0,.se_cl
+
+        moveq   #0,d0
+        move.b  af_sys_idx,d0
+        and.w   #5,d0
+        lea     af_enc_tab(pc),a1
+        move.l  (a1,d0.w*4),a1          ; tabela 5 statkow (5 x 6 slow = 60 B)
+
+        lea     fs2_ships,a0
+        moveq   #4,d1
+.se_lp: move.w  (a1)+,d2                ; X relatywne
+        ext.l   d2
+        asl.l   #8,d2
+        asl.l   #8,d2
+        add.l   cam_x,d2
+        move.l  d2,(a0)
+
+        move.w  (a1)+,d2                ; Y relatywne
+        ext.l   d2
+        asl.l   #8,d2
+        asl.l   #8,d2
+        add.l   cam_y,d2
+        move.l  d2,4(a0)
+
+        move.w  (a1)+,d2                ; Z relatywne
+        ext.l   d2
+        asl.l   #8,d2
+        asl.l   #8,d2
+        add.l   cam_z,d2
+        move.l  d2,8(a0)
+
+        clr.l   12(a0)
+        clr.w   16(a0)
+        clr.l   18(a0)
+        clr.w   22(a0)
+        move.w  (a1)+,d2                ; HP
+        move.w  d2,24(a0)
+        move.w  d2,26(a0)
+        move.w  (a1)+,28(a0)            ; type (byte 28) + team (byte 29)
+        clr.w   30(a0)
+        adda.w  #32,a0
+        dbf     d1,.se_lp
+
+        ; W ukladzie 5 (AETHER-OCEAN) automatycznie aktywuj zblizenie planety Voxel Space
+        clr.b   af_planet_vis
+        cmp.b   #5,af_sys_idx
+        bne.s   .se_dn
+        move.b  #1,af_planet_vis
+.se_dn: movem.l (sp)+,d0-d4/a0-a1
+        rts
+
+af_enc_tab:     dc.l af_e0,af_e1,af_e2,af_e3,af_e4,af_e5
+; Format wpisu: dx, dy, dz, hp, (type<<8)|team (team 0=wrog, 1=sojusznik)
+af_e0:  dc.w -180,40,950,80,$0000, 190,-30,1050,80,$0000, 0,120,1150,80,$0000, -320,-40,1250,140,$0201, 0,0,0,0,0
+af_e1:  dc.w -220,50,1000,140,$0100, 220,-40,1050,140,$0100, 0,20,1350,280,$0300, 0,0,0,0,0, 0,0,0,0,0
+af_e2:  dc.w 0,30,1400,450,$0300, -260,70,1100,160,$0100, 260,70,1100,160,$0100, 0,-90,1150,160,$0100, 0,0,0,0,0
+af_e3:  dc.w -340,80,980,110,$0000, 340,-70,1020,110,$0000, -160,-90,1180,110,$0100, 160,90,1220,110,$0100, 0,0,0,0,0
+af_e4:  dc.w 0,-20,1150,220,$0201, -240,60,1050,130,$0100, 240,60,1080,130,$0100, 0,110,1250,130,$0100, 0,0,0,0,0
+af_e5:  dc.w -200,50,1050,120,$0100, 200,-40,1120,120,$0100, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0

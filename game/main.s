@@ -66,18 +66,7 @@ start:
     move.b  #4,28(a0)
     move.b  #2,29(a0)
     clr.w   30(a0)
-    move.w  #90,d1
-    move.b  af_sys_idx,d0
-    cmp.b   #1,d0
-    bne.s   .st_hp2
-    move.w  #140,d1
-    bra.s   .st_set
-.st_hp2:cmp.b   #2,d0
-    bne.s   .st_set
-    move.w  #180,d1
-.st_set:lea     fs2_ships,a0
-    move.w  d1,24(a0)
-    move.w  d1,2*32+24(a0)
+    bsr.w   af_setup_sector_encounter
     clr.w   user_yaw
     clr.w   user_pitch
     clr.l   cam_x
