@@ -133,6 +133,64 @@ af_sav_status:   dc.b 0
         section fastram_bss,bss_p
         even
 af_sav_buf:      ds.b 32
+af_sky360_ptr:   ds.l 1
+af_voxel_ptr:    ds.l 1
 
         section code,code
+        even
+
+af_load_world_assets:
+        movem.l d0-d7/a0-a6,-(sp)
+        move.l  4.w,a6
+        move.l  #212992,d0              ; 81920 (sky360) + 131072 (planet_voxel)
+        move.l  #$10004,d1              ; MEMF_FAST | MEMF_CLEAR
+        jsr     -198(a6)                ; AllocMem()
+        tst.l   d0
+        beq.s   .wa_dn
+        move.l  d0,af_sky360_ptr
+        add.l   #81920,d0
+        move.l  d0,af_voxel_ptr
+
+        move.l  #af_dos_name,a1
+        moveq   #0,d0
+        jsr     -552(a6)                ; OpenLibrary("dos.library", 0)
+        tst.l   d0
+        beq.s   .wa_dn
+        move.l  d0,a6
+
+        move.l  #af_sky_fn,a0
+        move.l  af_sky360_ptr,a1
+        move.l  #81920,d5
+        bsr.s   .wa_rd
+
+        move.l  #af_vox_fn,a0
+        move.l  af_voxel_ptr,a1
+        move.l  #131072,d5
+        bsr.s   .wa_rd
+
+        move.l  a6,a1
+        move.l  4.w,a6
+        jsr     -414(a6)                ; CloseLibrary()
+.wa_dn: movem.l (sp)+,d0-d7/a0-a6
+        rts
+
+.wa_rd: movem.l d1-d4/a0-a1,-(sp)
+        move.l  a1,d4
+        move.l  a0,d1
+        move.l  #1005,d2                ; MODE_OLDFILE
+        jsr     -30(a6)                 ; Open()
+        move.l  d0,d3
+        beq.s   .wr_ex
+        move.l  d3,d1
+        move.l  d4,d2
+        move.l  d5,d3
+        move.l  d0,-(sp)
+        jsr     -42(a6)                 ; Read()
+        move.l  (sp)+,d1
+        jsr     -36(a6)                 ; Close()
+.wr_ex: movem.l (sp)+,d1-d4/a0-a1
+        rts
+
+af_sky_fn:      dc.b "assets/sky360.bin",0
+af_vox_fn:      dc.b "assets/planet_voxel.bin",0
         even

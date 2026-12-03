@@ -4,6 +4,8 @@ BPL_SIZE equ 40*256
 
 start:
     movem.l d0-a6,-(sp)
+    bsr.w   af_load_progress_disk
+    bsr.w   af_load_world_assets
     jsr     sys_takeover
     tst.l   d0
     bne.s   .ok_sys
@@ -560,7 +562,7 @@ copper_ptr:     dc.l 0
 
     section rom_p,data_p
     even
-uv_tex_bank:    incbin "../demo_v1/uv_textures.bin"
+uv_tex_bank:    incbin "../assets/textures.bin"
     even
     section fastram_data,data
     even
@@ -572,7 +574,7 @@ rot_m00:    dc.w 256,0,0
 
     section fastram_data,data
     even
-aga_pal256:     incbin "../demo_v1/pal256.bin"
+aga_pal256:     incbin "../assets/pal256.bin"
     even
     include "fs2_models.i"
     include "fs2_sintab10.i"
@@ -621,7 +623,7 @@ fs2_briefing_ipc:
 
     section chip_mod,data_c
     even
-mod_data:       incbin "../demo_v1/demo_tune.mod"
+mod_data:       incbin "../assets/mod_battle.mod"
 
     section fastram_bss,bss_p
     even

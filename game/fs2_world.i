@@ -5,12 +5,57 @@ FS2_MAX_BOLTS   equ 16
 FS2_BOLT_SIZE   equ 24
 
 fs2_render_space_skybox:
-        movem.l d0-d7/a0-a1,-(sp)
-        lea     chunky_buf,a0
-        move.w  #20479,d0
+        movem.l d0-d7/a0-a3,-(sp)
+        move.l  af_sky360_ptr,d0
+        beq.w   .sk_fb
+        move.l  d0,a2
+        lea     chunky_buf,a1
+        move.w  cam_yaw,d4
+        asl.w   #1,d4
+        move.w  cam_pitch,d5
+        asl.w   #1,d5
+        moveq   #0,d6
+.sk_y:  moveq   #0,d0
+        move.w  d6,d0
+        add.w   d5,d0
+        and.w   #$ff,d0
+        mulu.w  #320,d0
+        lea     (a2,d0.l),a3
+        move.w  d4,d1
+        and.w   #319,d1
+        moveq   #79,d2
+.sk_x:  move.b  (a3,d1.w),d3
+        addq.w  #1,d1
+        cmp.w   #320,d1
+        blt.s   .sx1
+        sub.w   #320,d1
+.sx1:   lsl.w   #8,d3
+        move.b  (a3,d1.w),d3
+        addq.w  #1,d1
+        cmp.w   #320,d1
+        blt.s   .sx2
+        sub.w   #320,d1
+.sx2:   swap    d3
+        move.b  (a3,d1.w),d3
+        addq.w  #1,d1
+        cmp.w   #320,d1
+        blt.s   .sx3
+        sub.w   #320,d1
+.sx3:   lsl.w   #8,d3
+        move.b  (a3,d1.w),d3
+        addq.w  #1,d1
+        cmp.w   #320,d1
+        blt.s   .sx4
+        sub.w   #320,d1
+.sx4:   move.l  d3,(a1)+
+        dbf     d2,.sk_x
+        addq.w  #1,d6
+        cmp.w   #196,d6
+        blt.s   .sk_y
+        move.w  #5119,d0
         moveq   #0,d1
-.clr_lp:move.l  d1,(a0)+
-        dbf     d0,.clr_lp
+.sk_bt: move.l  d1,(a1)+
+        dbf     d0,.sk_bt
 
         lea     fs2_star_seed,a0
         lea     chunky_buf,a1
@@ -43,7 +88,15 @@ fs2_render_space_skybox:
         move.b  #156,1(a1,d1.l)
 .st_nx: dbf     d7,.st_lp
         bsr.w   af_draw_frontier_planet
-        movem.l (sp)+,d0-d7/a0-a1
+        movem.l (sp)+,d0-d7/a0-a3
+        rts
+.sk_fb: lea     chunky_buf,a0
+        move.w  #20479,d0
+        moveq   #0,d1
+.sfb_l: move.l  d1,(a0)+
+        dbf     d0,.sfb_l
+        bsr.w   af_draw_frontier_planet
+        movem.l (sp)+,d0-d7/a0-a3
         rts
 
 ; ============================================================================
@@ -53,78 +106,120 @@ fs2_render_space_skybox:
 af_draw_frontier_planet:
         tst.b   af_planet_vis
         beq.w   .fp_done
-        movem.l d0-d6/a0,-(sp)
+        movem.l d0-d7/a0-a6,-(sp)
+        move.l  af_voxel_ptr,d0
+        beq.w   .fp_pop
+        move.l  d0,a2
+        move.l  d0,a3
+        adda.l  #65536,a3
+        lea     sin_tab_1024,a4
 
-        ; Wybierz bazowy indeks koloru palety AGA wg ukladu gwiezdnego
-        move.w  #144,d5                 ; Solis Prime (blekitno-turkusowy ocean)
+        ; Baza koloru terenu wg ukladu af_sys_idx (Solis=144 ocean, Kharak-IV=164 pustynia, Tartarus=112 lawa)
+        move.b  #144,fs2_vox_tint
         move.b  af_sys_idx,d0
         cmp.b   #1,d0
-        bne.s   .fp_s2
-        move.w  #176,d5                 ; Kharak-IV (zloto-bursztynowa pustynia)
-        bra.s   .fp_pos
-.fp_s2: cmp.b   #2,d0
-        bne.s   .fp_pos
-        moveq   #112,d5                 ; Tartarus (karmazynowo-wulkaniczny)
+        bne.s   .vp_s2
+        move.b  #164,fs2_vox_tint
+        bra.s   .vp_st
+.vp_s2: cmp.b   #2,d0
+        bne.s   .vp_st
+        move.b  #112,fs2_vox_tint
 
-.fp_pos:
-        ; Pozycja horyzontu planety zalezna od pochylenia dziobu (cam_pitch)
-        move.w  #138,d4
-        move.w  cam_pitch,d0
-        sub.w   #112,d0
-        asr.w   #1,d0
-        sub.w   d0,d4
-        cmp.w   #70,d4
-        bge.s   .fp_y1
-        moveq   #70,d4
-.fp_y1: cmp.w   #178,d4
-        ble.s   .fp_y2
-        move.w  #178,d4
-.fp_y2:
-        ; Rysuj pasma krzywizny planety od linii d4 do Y=183 (nad pulpitem kokpitu)
-        move.w  d4,d1
-.fp_ylp:cmp.w   #184,d1
-        bge.s   .fp_done_pop
-        move.w  d1,d2
-        sub.w   d4,d2                   ; glebokosc od krawedzi horyzontu (0..114)
+.vp_st: move.w  #116,d0
+        move.w  cam_pitch,d1
+        sub.w   #112,d1
+        asr.w   #1,d1
+        sub.w   d1,d0
+        move.w  d0,fs2_vox_horz
 
-        ; Krzywizna sfery Frontier: paraboliczny luk horyzontu (im blizej szczytu, tym wezszy)
-        moveq   #48,d3
-        sub.w   d2,d3
-        ble.s   .fp_zero
-        mulu.w  d3,d3
-        lsr.w   #5,d3
-        bra.s   .fp_xok
-.fp_zero:
-        moveq   #0,d3
-.fp_xok:
-        ; Odcien cieniowania atmosfery -> powierzchnia
-        move.w  d2,d6
-        lsr.w   #3,d6
-        cmp.w   #13,d6
-        ble.s   .fp_cok
-        moveq   #13,d6
-.fp_cok:add.w   d5,d6                   ; finalny kolor w rampie 16-kolorowej AGA
+        moveq   #0,d5
+.vx_col:move.w  d5,d0
+        sub.w   #40,d0
+        asl.w   #2,d0
+        add.w   cam_yaw,d0
+        and.w   #$3ff,d0
+        move.w  (a4,d0.w*2),d1
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a4,d0.w*2),d2
 
-        move.w  d1,d0
+        move.l  cam_x,d3
+        asr.l   #6,d3
+        move.l  cam_z,d4
+        asr.l   #6,d4
+
+        move.w  #184,a5
+        moveq   #1,d6
+.vx_ray:add.w   d1,d3
+        add.w   d2,d4
+
+        moveq   #0,d0
+        move.w  d4,d0
+        and.w   #$ff00,d0
+        move.w  d3,d7
+        lsr.w   #8,d7
+        add.w   d7,d0
+
+        moveq   #0,d7
+        move.b  (a2,d0.l),d7
+        move.b  (a3,d0.l),fs2_vox_col
+
+        move.w  #145,d0
+        sub.w   d7,d0
+        muls.w  #26,d0
+        move.w  d6,d7
+        addq.w  #6,d7
+        divs.w  d7,d0
+        add.w   fs2_vox_horz,d0
+
+        cmp.w   #88,d0
+        bge.s   .vy_ok
+        move.w  #88,d0
+.vy_ok: cmp.w   a5,d0
+        bge.s   .vx_nxt
+
+        move.b  fs2_vox_col,d7
+        and.b   #$0f,d7
+        add.b   fs2_vox_tint,d7
+        cmp.w   #26,d6
+        blt.s   .vc_pk
+        subq.b  #2,d7
+.vc_pk: move.b  d7,fs2_vox_p4
+        move.b  d7,fs2_vox_p4+1
+        move.b  d7,fs2_vox_p4+2
+        move.b  d7,fs2_vox_p4+3
+        move.l  fs2_vox_p4,a6
+
+        move.w  a5,d7
+        sub.w   d0,d7
+        move.w  d0,a5
         mulu.w  #320,d0
+        move.w  d5,a1
+        adda.w  a1,a1
+        adda.w  a1,a1
+        add.l   a1,d0
         lea     chunky_buf,a0
-        add.l   d0,a0
-        add.w   d3,a0
+        adda.l  d0,a0
+.vy_dr: move.l  a6,(a0)
+        adda.w  #320,a0
+        dbf     d7,.vy_dr
 
-        move.w  #319,d0
-        sub.w   d3,d0
-        sub.w   d3,d0                   ; szerokosc pasma = 320 - 2*x0
-        ble.s   .fp_ynx
-.fp_xlp:move.b  d6,(a0)+
-        dbf     d0,.fp_xlp
+.vx_nxt:addq.w  #1,d6
+        cmp.w   #40,d6
+        blt.w   .vx_ray
 
-.fp_ynx:addq.w  #1,d1
-        bra.s   .fp_ylp
-
-.fp_done_pop:
-        movem.l (sp)+,d0-d6/a0
+        addq.w  #1,d5
+        cmp.w   #80,d5
+        blt.w   .vx_col
+.fp_pop: movem.l (sp)+,d0-d7/a0-a6
 .fp_done:
         rts
+
+fs2_vox_horz:   dc.w 116
+fs2_vox_col:    dc.b 0
+fs2_vox_tint:   dc.b 144
+        even
+fs2_vox_p4:     dc.l 0
 
 fs2_update_and_draw_world:
         movem.l d0-d7/a0-a5,-(sp)
