@@ -163,17 +163,17 @@ af_draw_frontier_planet:
         move.b  (a2,d0.l),d7
         move.b  (a3,d0.l),fs2_vox_col
 
-        move.w  #95,d0
+        move.w  #128,d0
         sub.w   d7,d0
-        muls.w  #22,d0
+        muls.w  #18,d0
         move.w  d6,d7
         addq.w  #6,d7
         divs.w  d7,d0
         add.w   fs2_vox_horz,d0
 
-        cmp.w   #88,d0
+        cmp.w   #94,d0
         bge.s   .vy_ok
-        move.w  #88,d0
+        move.w  #94,d0
 .vy_ok: cmp.w   a5,d0
         bge.s   .vx_nxt
 
