@@ -847,14 +847,14 @@ af_draw_talking_head:
         move.w  vbl_tick+2,d0
         and.w   #8,d0
         beq.s   .hp_dn
-        lea     34*320+19(a3),a0
+        lea     25*320+20(a3),a0
         move.b  #240,(a0)+
         move.b  #240,(a0)+
         move.b  #240,(a0)+
         move.b  #240,(a0)+
         move.b  #240,(a0)+
         move.b  #240,(a0)+
-        lea     35*320+20(a3),a0
+        lea     26*320+21(a3),a0
         move.b  #190,(a0)+
         move.b  #190,(a0)+
         move.b  #190,(a0)+
