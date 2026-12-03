@@ -608,21 +608,6 @@ sin_tab:
     dc.w 181,185,190,194,198,202,206,209,213,216,220,223,226,229,231,234
     dc.w 237,239,241,243,245,247,248,250,251,252,253,254,255,255,256,256
 
-    even
-fs2_briefing_ipc:
-    dc.l    $56454354
-    dc.w    $0003
-    dc.l    fluke_frame_table
-    dc.w    150
-    dc.l    fluke_pal256
-    dc.l    0
-    dc.w    1
-    dc.l    cue_table
-    dc.l    cue_texts
-    dc.l    1200
-    dc.l    0
-    ds.b    24
-    include "cutscene_export.i"
 
     section chip_mod,data_c
     even

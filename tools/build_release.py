@@ -43,7 +43,7 @@ def build_profile(profile):
     print(f"[*] Kompilacja Aether Falcon {profile} ({cpu})...")
     subprocess.run([
         "vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-kick1hunks", "-sd", "-no-opt", "-nosym",
-        f"-I{GAME_DIR}", f"-I{ENG_DIR}", "-Irefs/aura3d/engine", "-Irefs/aura3d/demo_v1",
+        f"-I{GAME_DIR}", f"-I{ENG_DIR}",
         os.path.join(GAME_DIR, "main.s"), "-o", exe_path
     ], check=True)
 
