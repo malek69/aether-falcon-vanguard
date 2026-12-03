@@ -231,6 +231,11 @@ fs2_update_and_draw_world:
         bne.s   .chk_sup
         move.b  #$ff,kbd_held_raw
         eor.b   #1,af_planet_vis
+        moveq   #2,d0
+        tst.b   af_planet_vis
+        beq.s   .pm_sp
+        moveq   #3,d0
+.pm_sp: bsr.w   af_switch_music
         bra.w   .chk_e
 
         ; Klawisz V ($34) = wezwanie statku wsparcia TCS Support (tarcze + rakiety 100%)

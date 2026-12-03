@@ -194,3 +194,58 @@ af_load_world_assets:
 af_sky_fn:      dc.b "assets/sky360.bin",0
 af_vox_fn:      dc.b "assets/planet_voxel.bin",0
         even
+
+af_cur_track:   dc.b 0
+        even
+
+; Wczytuje z dysku utwor d0 (0=intro, 1=pioneer, 2=battle, 3=engineer) prosto do mod_data w Chip RAM
+af_switch_music:
+        movem.l d0-d7/a0-a6,-(sp)
+        cmp.b   af_cur_track,d0
+        beq.w   .sm_done
+        move.b  d0,af_cur_track
+        and.w   #3,d0
+        lea     af_mod_tab(pc),a0
+        move.l  (a0,d0.w*4),d6          ; wskaznik do nazwy pliku .mod
+
+        move.w  #$000f,$dff096          ; wycisz kanaly Paula na czas podmiany .MOD
+        move.l  4.w,a6
+        jsr     -138(a6)                ; Permit() dla AmigaDOS I/O
+        move.w  #$c038,$dff09a          ; wlacz IRQ dla handlera dysku
+
+        move.l  #af_dos_name,a1
+        moveq   #0,d0
+        jsr     -552(a6)                ; OpenLibrary("dos.library", 0)
+        tst.l   d0
+        beq.s   .sm_sys
+        move.l  d0,a6
+
+        move.l  d6,d1
+        move.l  #1005,d2                ; MODE_OLDFILE
+        jsr     -30(a6)                 ; Open()
+        move.l  d0,d4
+        beq.s   .sm_cls
+        move.l  d4,d1
+        move.l  #mod_data,d2
+        move.l  #15420,d3
+        jsr     -42(a6)                 ; Read() prosto do Chip RAM
+        move.l  d4,d1
+        jsr     -36(a6)                 ; Close()
+.sm_cls:move.l  a6,a1
+        move.l  4.w,a6
+        jsr     -414(a6)                ; CloseLibrary()
+
+.sm_sys:move.l  4.w,a6
+        jsr     -132(a6)                ; Forbid() z powrotem dla gry
+        move.w  #$4000,$dff09a          ; wylacz IRQ OS
+        jsr     pt_init
+.sm_done:
+        movem.l (sp)+,d0-d7/a0-a6
+        rts
+
+af_mod_tab:     dc.l af_m0_fn,af_m1_fn,af_m2_fn,af_m3_fn
+af_m0_fn:       dc.b "assets/mod_intro.mod",0
+af_m1_fn:       dc.b "assets/mod_pioneer.mod",0
+af_m2_fn:       dc.b "assets/mod_battle.mod",0
+af_m3_fn:       dc.b "assets/mod_engineer.mod",0
+        even
