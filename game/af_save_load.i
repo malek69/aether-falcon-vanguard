@@ -142,7 +142,7 @@ af_voxel_ptr:    ds.l 1
 af_load_world_assets:
         movem.l d0-d7/a0-a6,-(sp)
         move.l  4.w,a6
-        move.l  #274672,d0              ; 81920 (sky) + 131072 (vox) + 61680 (4x MOD)
+        move.l  #319728,d0              ; 81920 (sky) + 131072 (vox) + 106736 (4x MOD)
         move.l  #$10001,d1              ; MEMF_PUBLIC | MEMF_CLEAR
         jsr     -198(a6)                ; AllocMem()
         tst.l   d0
@@ -175,9 +175,9 @@ af_load_world_assets:
 .wa_mlp:lea     af_mod_tab(pc),a0
         move.l  (a0,d6.w*4),a0
         move.l  a2,a1
-        move.l  #15420,d5
+        move.l  #26684,d5
         bsr.s   .wa_rd
-        adda.l  #15420,a2
+        adda.l  #26684,a2
         addq.w  #1,d6
         cmp.w   #4,d6
         blt.s   .wa_mlp
@@ -222,12 +222,12 @@ af_switch_music:
         beq.s   .sm_done
         move.b  d0,af_cur_track
         and.w   #3,d0
-        mulu.w  #15420,d0
+        mulu.w  #26684,d0
         move.l  d1,a0
         adda.l  d0,a0                   ; zrodlo w Fast RAM
         lea     mod_data,a1             ; cel w Chip RAM
         move.w  #$000f,$dff096          ; wycisz kanaly Paula
-        move.w  #3854,d2                ; 15420 / 4 - 1 longwordow
+        move.w  #6670,d2                ; 26684 / 4 - 1 longwordow
 .sm_cp: move.l  (a0)+,(a1)+
         dbf     d2,.sm_cp
         jsr     pt_init

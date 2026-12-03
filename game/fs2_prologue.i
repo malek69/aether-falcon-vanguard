@@ -937,9 +937,9 @@ af_render_hangar_bg_3d:
         lea     rot_m00,a1
         jsr     build_rot_matrix_3d
         move.w  cam_yaw,d4
-        asl.w   #2,d4
-        and.w   #$7ff,d4
-        sub.w   #1024,d4                ; X: -1024 -> +1024
+        asl.w   #3,d4
+        and.w   #$fff,d4
+        sub.w   #2048,d4                ; X: -1024 -> +1024
         lea     fs2_mara_verts,a0
         move.w  #fs2_mara_vert_count,d7
         lea     fs2_proj_verts,a1
