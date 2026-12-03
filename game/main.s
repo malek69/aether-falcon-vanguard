@@ -4,8 +4,6 @@ BPL_SIZE equ 40*256
 
 start:
     movem.l d0-a6,-(sp)
-    bsr.w   af_load_progress_disk
-    bsr.w   af_load_world_assets
     jsr     sys_takeover
     tst.l   d0
     bne.s   .ok_sys
@@ -15,6 +13,7 @@ start:
     move.l  #0,vbl_tick
     jsr     hud_fps_init
     jsr     thea1200_init_hw
+    bsr.w   af_load_world_assets
     jsr     fs2_audio_init
     jsr     pt_init
     jsr     fs2_build_ship_textures
