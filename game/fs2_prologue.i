@@ -430,8 +430,12 @@ fs2_stage_main_hall:
         lea     af_mh_cls1,a2
         bra.s   .mh_cd
 .mh_c2: cmp.b   #2,d0
-        bne.s   .mh_cd
+        bne.s   .mh_c3
         lea     af_mh_cls2,a2
+        bra.s   .mh_cd
+.mh_c3: cmp.b   #3,d0
+        bne.s   .mh_cd
+        lea     af_mh_cls3,a2
 .mh_cd: lea     chunky_buf+156*320+36,a3
         jsr     fs2_draw_mini_text
 
@@ -478,7 +482,7 @@ fs2_stage_main_hall:
         bne.s   .mh_chk_seed
         bsr.w   fs2_wait_release
         addq.b  #1,player_role
-        cmp.b   #3,player_role
+        cmp.b   #4,player_role
         blt.w   .mh_lp
         clr.b   player_role
         bra.w   .mh_lp
@@ -796,11 +800,13 @@ af_world_seed:  dc.w 2384
         IFD LANG_PL
 af_mh_cls0:     dc.b "4  KLASA PIONIER  5  LOSUJ SEKTOR",0
 af_mh_cls1:     dc.b "4  KLASA STRAZNIK  5  LOSUJ SEKTOR",0
-af_mh_cls2:     dc.b "4  KLASA INZYNIER  5  LOSUJ SEKTOR",0
+af_mh_cls2:     dc.b "4  ZAWOD KUPIEC ORBITAL 5  LOSUJ",0
+af_mh_cls3:     dc.b "4  ZAWOD BADACZ PLANET  5  LOSUJ",0
         ELSE
 af_mh_cls0:     dc.b "4  CLASS PIONEER  5  RANDOM SECTOR",0
 af_mh_cls1:     dc.b "4  CLASS GUARDIAN  5  RANDOM SECTOR",0
-af_mh_cls2:     dc.b "4  CLASS ENGINEER  5  RANDOM SECTOR",0
+af_mh_cls2:     dc.b "4  CAREER FREE TRADER     5  SEED",0
+af_mh_cls3:     dc.b "4  CAREER PLANET EXPLORER 5  SEED",0
         ENDC
         even
 

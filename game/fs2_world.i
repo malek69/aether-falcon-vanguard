@@ -211,6 +211,19 @@ af_draw_frontier_planet:
         addq.w  #1,d5
         cmp.w   #80,d5
         blt.w   .vx_col
+        addq.w  #1,af_scan_tick
+        cmp.w   #90,af_scan_tick
+        blt.s   .fp_pop
+        clr.w   af_scan_tick
+        addq.w  #1,af_cargo_tons
+        cmp.b   #3,player_role
+        bne.s   .sc_s
+        addq.w  #1,af_cargo_tons
+.sc_s:  moveq   #0,d1
+        move.b  af_sys_idx,d1
+        and.w   #5,d1
+        lea     af_sector_ctrl,a0
+        addq.b  #5,(a0,d1.w)
 .fp_pop: movem.l (sp)+,d0-d7/a0-a6
 .fp_done:
         rts
@@ -1972,6 +1985,21 @@ fs2_mission_director:
 af_dock_station_terminal:
         movem.l d0-d7/a0-a3,-(sp)
         jsr     fs2_play_laser_sfx
+        move.w  fs2_kills,d0
+        sub.w   af_paid_kills,d0
+        ble.s   .dk_lp
+        move.w  fs2_kills,af_paid_kills
+        move.w  #200,d1
+        cmp.b   #1,player_role
+        bne.s   .dk_bn
+        move.w  #400,d1
+.dk_bn: mulu.w  d1,d0
+        add.l   d0,af_credits
+        moveq   #0,d1
+        move.b  af_sys_idx,d1
+        and.w   #5,d1
+        lea     af_sector_ctrl,a0
+        add.b   #10,(a0,d1.w)
 .dk_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
@@ -2014,6 +2042,16 @@ af_dock_station_terminal:
         lea     af_dk_opt3,a2
         lea     chunky_buf+118*320+32,a3
         jsr     fs2_draw_mini_text
+        bsr.w   af_fmt_econ
+        lea     af_dk_eco,a2
+        lea     chunky_buf+58*320+32,a3
+        jsr     fs2_draw_mini_text
+        lea     af_dk_o4b,a2
+        tst.w   af_cargo_tons
+        beq.s   .do4
+        lea     af_dk_o4s,a2
+.do4:   lea     chunky_buf+134*320+32,a3
+        jsr     fs2_draw_mini_text
 
         lea     af_dk_stat,a2
         tst.b   af_wpn_level
@@ -2049,13 +2087,34 @@ af_dock_station_terminal:
 
         ; [3] ($03) = Wzmocnienie tarcz do 160
 .dk_k3: cmp.b   #$03,kbd_held_raw
-        bne.s   .dk_kex
+        bne.w   .dk_kex
         move.b  #$ff,kbd_held_raw
         move.w  #160,af_max_shield
         move.w  #160,player_shield
         jsr     fs2_play_laser_sfx
         bra.w   .dk_lp
 
+.dk_k4: cmp.b   #$04,kbd_held_raw
+        bne.w   .dk_kex
+        move.b  #$ff,kbd_held_raw
+        tst.w   af_cargo_tons
+        bne.s   .dk_sl
+        cmp.l   #200,af_credits
+        blt.w   .dk_lp
+        sub.l   #200,af_credits
+        move.w  #2,af_cargo_tons
+        jsr     fs2_play_laser_sfx
+        bra.w   .dk_lp
+.dk_sl: move.w  af_cargo_tons,d0
+        clr.w   af_cargo_tons
+        move.w  #250,d1
+        cmp.b   #2,player_role
+        bne.s   .dk_s2
+        move.w  #350,d1
+.dk_s2: mulu.w  d1,d0
+        add.l   d0,af_credits
+        jsr     fs2_play_laser_sfx
+        bra.w   .dk_lp
 .dk_kex:btst    #6,CIAAPRA
         beq.s   .dk_out
         cmp.b   #$40,kbd_held_raw
@@ -2075,6 +2134,63 @@ af_dock_station_terminal:
         section fastram_data,data
         even
 af_max_shield:  dc.w 100
+af_credits:     dc.l 800
+af_cargo_tons:  dc.w 2
+af_paid_kills:  dc.w 0
+af_scan_tick:   dc.w 0
+af_sector_ctrl: dc.b 35,20,5,15,25,30
+af_dk_eco:      dc.b "CR 0800  CARGO 02T  SEC 035 PCT",0
+        even
+        section code,code
+af_fmt_econ:
+        movem.l d0-d2/a0-a1,-(sp)
+        lea     af_dk_eco+3,a0
+        move.l  af_credits,d0
+        divu.w  #1000,d0
+        add.b   #'0',d0
+        move.b  d0,(a0)+
+        clr.w   d0
+        swap    d0
+        divu.w  #100,d0
+        add.b   #'0',d0
+        move.b  d0,(a0)+
+        clr.w   d0
+        swap    d0
+        divu.w  #10,d0
+        add.b   #'0',d0
+        move.b  d0,(a0)+
+        swap    d0
+        add.b   #'0',d0
+        move.b  d0,(a0)+
+        lea     af_dk_eco+15,a0
+        move.w  af_cargo_tons,d0
+        divu.w  #10,d0
+        add.b   #'0',d0
+        move.b  d0,(a0)+
+        swap    d0
+        add.b   #'0',d0
+        move.b  d0,(a0)+
+        lea     af_dk_eco+24,a0
+        moveq   #0,d1
+        move.b  af_sys_idx,d1
+        and.w   #5,d1
+        lea     af_sector_ctrl,a1
+        moveq   #0,d0
+        move.b  (a1,d1.w),d0
+        divu.w  #100,d0
+        add.b   #'0',d0
+        move.b  d0,(a0)+
+        clr.w   d0
+        swap    d0
+        divu.w  #10,d0
+        add.b   #'0',d0
+        move.b  d0,(a0)+
+        swap    d0
+        add.b   #'0',d0
+        move.b  d0,(a0)+
+        movem.l (sp)+,d0-d2/a0-a1
+        rts
+        section fastram_data,data
 af_wpn_level:   dc.b 0,0
         IFD LANG_PL
 af_dk_hdr:      dc.b "STACJA ORBITALNA CORIOLIS  PORT",0
@@ -2083,6 +2199,8 @@ af_dk_opt2:     dc.b "2  STOCZNIA DZIALKA PULSE MK4",0
 af_dk_opt3:     dc.b "3  GENERATOR TARCZ WZMOCNIONY 160",0
 af_dk_stat:     dc.b "STAN  UZBROJENIE STANDARD MK2",0
 af_dk_stat2:    dc.b "STAN  DZIALKA PULSE MK4 AKTYWNE",0
+af_dk_o4b:      dc.b "4  GIELDA KUP LADUNEK 200 CR",0
+af_dk_o4s:      dc.b "4  GIELDA SPRZEDAJ LADUNEK",0
 af_dk_exit:     dc.b "OGIEN LUB SPACJA  ODLOT ZE STACJI",0
         ELSE
 af_dk_hdr:      dc.b "CORIOLIS ORBITAL STATION  DOCK",0
@@ -2091,6 +2209,8 @@ af_dk_opt2:     dc.b "2  SHIPYARD UPGRADE PULSE MK4",0
 af_dk_opt3:     dc.b "3  SHIELD BOOSTER CAPACITY 160",0
 af_dk_stat:     dc.b "STATUS  STANDARD PULSE MK2 GUNS",0
 af_dk_stat2:    dc.b "STATUS  HEAVY PULSE MK4 ONLINE",0
+af_dk_o4b:      dc.b "4  MARKET BUY CARGO 200 CR",0
+af_dk_o4s:      dc.b "4  MARKET SELL CARGO PROFIT",0
 af_dk_exit:     dc.b "FIRE OR SPACE  LAUNCH FROM DOCK",0
         ENDC
         section code,code
