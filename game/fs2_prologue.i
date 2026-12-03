@@ -45,6 +45,9 @@ fs2_stage_intro_video:
         jsr     fs2_audio_tick
 
         ; Stabilne tlo gwiazd z lekkim ruchem kamery (brak czarnego ekranu!)
+        move.w  vbl_tick+2,d0
+        and.w   #3,d0
+        bne.s   *+8
         addq.w  #1,cam_yaw
         move.w  #12,cam_pitch
         clr.w   cam_yaw_10
@@ -380,6 +383,9 @@ fs2_stage_main_hall:
 .mh_cl: move.l  d1,(a0)+
         dbf     d0,.mh_cl
 
+        move.w  vbl_tick+2,d0
+        and.w   #3,d0
+        bne.s   *+8
         addq.w  #1,cam_yaw
         bsr.w   af_render_hangar_bg_3d
 
@@ -538,6 +544,9 @@ fs2_stage_cmd_briefing:
 .cb_cl: move.l  d1,(a0)+
         dbf     d0,.cb_cl
 
+        move.w  vbl_tick+2,d0
+        and.w   #3,d0
+        bne.s   *+8
         addq.w  #1,cam_yaw
         bsr.w   af_render_hangar_bg_3d
 
@@ -618,6 +627,9 @@ fs2_stage_mis_briefing:
 .mb_cl: move.l  d1,(a0)+
         dbf     d0,.mb_cl
 
+        move.w  vbl_tick+2,d0
+        and.w   #3,d0
+        bne.s   *+8
         addq.w  #1,cam_yaw
         bsr.w   af_render_hangar_bg_3d
 
