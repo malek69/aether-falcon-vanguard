@@ -142,20 +142,22 @@ af_voxel_ptr:    ds.l 1
 af_load_world_assets:
         movem.l d0-d7/a0-a6,-(sp)
         move.l  4.w,a6
-        move.l  #212992,d0              ; 81920 (sky360) + 131072 (planet_voxel)
+        move.l  #274672,d0              ; 81920 (sky) + 131072 (vox) + 61680 (4x MOD)
         move.l  #$10001,d1              ; MEMF_PUBLIC | MEMF_CLEAR
         jsr     -198(a6)                ; AllocMem()
         tst.l   d0
-        beq.s   .wa_dn
+        beq.w   .wa_dn
         move.l  d0,af_sky360_ptr
         add.l   #81920,d0
         move.l  d0,af_voxel_ptr
+        add.l   #131072,d0
+        move.l  d0,af_music_ptr
 
         move.l  #af_dos_name,a1
         moveq   #0,d0
         jsr     -552(a6)                ; OpenLibrary("dos.library", 0)
         tst.l   d0
-        beq.s   .wa_dn
+        beq.w   .wa_dn
         move.l  d0,a6
 
         move.l  #af_sky_fn,a0
@@ -167,6 +169,18 @@ af_load_world_assets:
         move.l  af_voxel_ptr,a1
         move.l  #131072,d5
         bsr.s   .wa_rd
+
+        move.l  af_music_ptr,a2
+        moveq   #0,d6
+.wa_mlp:lea     af_mod_tab(pc),a0
+        move.l  (a0,d6.w*4),a0
+        move.l  a2,a1
+        move.l  #15420,d5
+        bsr.s   .wa_rd
+        adda.l  #15420,a2
+        addq.w  #1,d6
+        cmp.w   #4,d6
+        blt.s   .wa_mlp
 
         move.l  a6,a1
         move.l  4.w,a6
@@ -195,52 +209,30 @@ af_sky_fn:      dc.b "assets/sky360.bin",0
 af_vox_fn:      dc.b "assets/planet_voxel.bin",0
         even
 
+af_music_ptr:   ds.l 1
 af_cur_track:   dc.b 0
         even
 
-; Wczytuje z dysku utwor d0 (0=intro, 1=pioneer, 2=battle, 3=engineer) prosto do mod_data w Chip RAM
+; Przelacza utwor ProTrackera z Fast RAM do Chip RAM (0=intro, 1=pioneer, 2=battle, 3=engineer)
 af_switch_music:
-        movem.l d0-d7/a0-a6,-(sp)
+        movem.l d0-d3/a0-a1,-(sp)
         cmp.b   af_cur_track,d0
-        beq.w   .sm_done
+        beq.s   .sm_done
+        move.l  af_music_ptr,d1
+        beq.s   .sm_done
         move.b  d0,af_cur_track
         and.w   #3,d0
-        lea     af_mod_tab(pc),a0
-        move.l  (a0,d0.w*4),d6          ; wskaznik do nazwy pliku .mod
-
-        move.w  #$000f,$dff096          ; wycisz kanaly Paula na czas podmiany .MOD
-        move.l  4.w,a6
-        jsr     -138(a6)                ; Permit() dla AmigaDOS I/O
-        move.w  #$c038,$dff09a          ; wlacz IRQ dla handlera dysku
-
-        move.l  #af_dos_name,a1
-        moveq   #0,d0
-        jsr     -552(a6)                ; OpenLibrary("dos.library", 0)
-        tst.l   d0
-        beq.s   .sm_sys
-        move.l  d0,a6
-
-        move.l  d6,d1
-        move.l  #1005,d2                ; MODE_OLDFILE
-        jsr     -30(a6)                 ; Open()
-        move.l  d0,d4
-        beq.s   .sm_cls
-        move.l  d4,d1
-        move.l  #mod_data,d2
-        move.l  #15420,d3
-        jsr     -42(a6)                 ; Read() prosto do Chip RAM
-        move.l  d4,d1
-        jsr     -36(a6)                 ; Close()
-.sm_cls:move.l  a6,a1
-        move.l  4.w,a6
-        jsr     -414(a6)                ; CloseLibrary()
-
-.sm_sys:move.l  4.w,a6
-        jsr     -132(a6)                ; Forbid() z powrotem dla gry
-        move.w  #$4000,$dff09a          ; wylacz IRQ OS
+        mulu.w  #15420,d0
+        move.l  d1,a0
+        adda.l  d0,a0                   ; zrodlo w Fast RAM
+        lea     mod_data,a1             ; cel w Chip RAM
+        move.w  #$000f,$dff096          ; wycisz kanaly Paula
+        move.w  #3854,d2                ; 15420 / 4 - 1 longwordow
+.sm_cp: move.l  (a0)+,(a1)+
+        dbf     d2,.sm_cp
         jsr     pt_init
 .sm_done:
-        movem.l (sp)+,d0-d7/a0-a6
+        movem.l (sp)+,d0-d3/a0-a1
         rts
 
 af_mod_tab:     dc.l af_m0_fn,af_m1_fn,af_m2_fn,af_m3_fn
