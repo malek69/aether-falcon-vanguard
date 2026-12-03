@@ -125,10 +125,10 @@ af_draw_frontier_planet:
         bne.s   .vp_st
         move.b  #112,fs2_vox_tint
 
-.vp_st: move.w  #110,d0
+.vp_st: move.w  #146,d0
         move.w  cam_pitch,d1
         asr.w   #1,d1
-        add.w   d1,d0
+        sub.w   d1,d0
         move.w  d0,fs2_vox_horz
 
         moveq   #0,d5
@@ -163,9 +163,9 @@ af_draw_frontier_planet:
         move.b  (a2,d0.l),d7
         move.b  (a3,d0.l),fs2_vox_col
 
-        move.w  #145,d0
+        move.w  #95,d0
         sub.w   d7,d0
-        muls.w  #26,d0
+        muls.w  #22,d0
         move.w  d6,d7
         addq.w  #6,d7
         divs.w  d7,d0
