@@ -87,7 +87,6 @@ fs2_render_space_skybox:
         bne.s   .st_nx
         move.b  #156,1(a1,d1.l)
 .st_nx: dbf     d7,.st_lp
-        bsr.w   af_draw_frontier_planet
         movem.l (sp)+,d0-d7/a0-a3
         rts
 .sk_fb: lea     chunky_buf,a0
@@ -95,155 +94,13 @@ fs2_render_space_skybox:
         moveq   #0,d1
 .sfb_l: move.l  d1,(a0)+
         dbf     d0,.sfb_l
-        bsr.w   af_draw_frontier_planet
         movem.l (sp)+,d0-d7/a0-a3
         rts
-
-; ============================================================================
-; Cieniowany horyzont i krzywizna planety AGA (styl Frontier: Elite II)
-; Kolor zalezy od wybranego ukladu af_sys_idx (Solis / Kharak-IV / Tartarus)
-; ============================================================================
-af_draw_frontier_planet:
-        tst.b   af_planet_vis
-        beq.w   .fp_done
-        movem.l d0-d7/a0-a6,-(sp)
-        move.l  af_voxel_ptr,d0
-        beq.w   .fp_pop
-        move.l  d0,a2
-        move.l  d0,a3
-        adda.l  #65536,a3
-        lea     sin_tab_1024,a4
-
-        ; Baza koloru terenu wg ukladu af_sys_idx (Solis=144 ocean, Kharak-IV=164 pustynia, Tartarus=112 lawa)
-        move.b  #144,fs2_vox_tint
-        move.b  af_sys_idx,d0
-        cmp.b   #1,d0
-        bne.s   .vp_s2
-        move.b  #164,fs2_vox_tint
-        bra.s   .vp_st
-.vp_s2: cmp.b   #2,d0
-        bne.s   .vp_st
-        move.b  #112,fs2_vox_tint
-
-.vp_st: move.w  #140,d0
-        move.w  cam_pitch,d1
-        asr.w   #1,d1
-        sub.w   d1,d0
-        move.w  d0,fs2_vox_horz
-
-        moveq   #0,d5
-.vx_col:move.w  d5,d0
-        sub.w   #40,d0
-        asl.w   #2,d0
-        add.w   cam_yaw,d0
-        and.w   #$3ff,d0
-        move.w  (a4,d0.w*2),d1
-        add.w   #256,d0
-        and.w   #$3ff,d0
-        move.w  (a4,d0.w*2),d2
-
-        move.l  cam_x,d3
-        asr.l   #6,d3
-        move.l  cam_z,d4
-        asr.l   #6,d4
-
-        move.w  #184,a5
-        moveq   #1,d6
-.vx_ray:add.w   d1,d3
-        add.w   d2,d4
-
-        moveq   #0,d0
-        move.w  d4,d0
-        and.w   #$ff00,d0
-        move.w  d3,d7
-        lsr.w   #8,d7
-        add.w   d7,d0
-
-        moveq   #0,d7
-        move.b  (a2,d0.l),d7
-        move.b  (a3,d0.l),fs2_vox_col
-
-        move.w  #128,d0
-        sub.w   d7,d0
-        muls.w  #6,d0
-        move.w  d6,d7
-        addq.w  #6,d7
-        divs.w  d7,d0
-        add.w   fs2_vox_horz,d0
-
-        cmp.w   #94,d0
-        bge.s   .vy_ok
-        move.w  #94,d0
-.vy_ok: cmp.w   a5,d0
-        bge.s   .vx_nxt
-
-        move.b  fs2_vox_col,d7
-.vc_pk: move.b  d7,fs2_vox_p4
-        move.b  d7,fs2_vox_p4+1
-        move.b  d7,fs2_vox_p4+2
-        move.b  d7,fs2_vox_p4+3
-        move.l  fs2_vox_p4,a6
-
-        move.w  a5,d7
-        sub.w   d0,d7
-        move.w  d0,a5
-        mulu.w  #320,d0
-        move.w  d5,a1
-        adda.w  a1,a1
-        adda.w  a1,a1
-        add.l   a1,d0
-        lea     chunky_buf,a0
-        adda.l  d0,a0
-.vy_dr: move.l  a6,(a0)
-        adda.w  #320,a0
-        dbf     d7,.vy_dr
-
-.vx_nxt:addq.w  #1,d6
-        cmp.w   #40,d6
-        blt.w   .vx_ray
-
-        addq.w  #1,d5
-        cmp.w   #80,d5
-        blt.w   .vx_col
-        addq.w  #1,af_scan_tick
-        cmp.w   #90,af_scan_tick
-        blt.s   .fp_pop
-        clr.w   af_scan_tick
-        addq.w  #1,af_cargo_tons
-        cmp.b   #3,player_role
-        bne.s   .sc_s
-        addq.w  #1,af_cargo_tons
-.sc_s:  moveq   #0,d1
-        move.b  af_sys_idx,d1
-        and.w   #5,d1
-        lea     af_sector_ctrl,a0
-        addq.b  #5,(a0,d1.w)
-.fp_pop: movem.l (sp)+,d0-d7/a0-a6
-.fp_done:
-        rts
-
-fs2_vox_horz:   dc.w 116
-fs2_vox_col:    dc.b 0
-fs2_vox_tint:   dc.b 144
-        even
-fs2_vox_p4:     dc.l 0
 
 fs2_update_and_draw_world:
         movem.l d0-d7/a0-a5,-(sp)
         jsr     clear_zbuffer_v2
         clr.b   target_locked
-
-        ; Klawisz P ($19) = przelacz widok horyzontu planety AGA (Frontier: Elite II)
-        cmp.b   #$19,kbd_held_raw
-        bne.s   .chk_sup
-        move.b  #$ff,kbd_held_raw
-        eor.b   #1,af_planet_vis
-        moveq   #2,d0
-        tst.b   af_planet_vis
-        beq.s   .pm_sp
-        moveq   #3,d0
-.pm_sp: bsr.w   af_switch_music
-        bra.w   .chk_e
 
         ; Klawisz V ($34) = wezwanie statku wsparcia TCS Support (tarcze + rakiety 100%)
 .chk_sup:
@@ -2548,11 +2405,7 @@ af_setup_sector_encounter:
         dbf     d1,.se_lp
 
         ; W ukladzie 5 (AETHER-OCEAN) automatycznie aktywuj zblizenie planety Voxel Space
-        clr.b   af_planet_vis
-        cmp.b   #5,af_sys_idx
-        bne.s   .se_dn
-        move.b  #1,af_planet_vis
-.se_dn: movem.l (sp)+,d0-d4/a0-a1
+        movem.l (sp)+,d0-d4/a0-a1
         rts
 
 af_enc_tab:     dc.l af_e0,af_e1,af_e2,af_e3,af_e4,af_e5
