@@ -381,7 +381,7 @@ fs2_stage_main_hall:
         dbf     d0,.mh_cl
 
         addq.w  #1,cam_yaw
-        jsr     fs2_render_space_skybox
+        bsr.w   af_render_hangar_bg_3d
 
         lea     chunky_buf+36*320+20,a0
         move.w  #279,d0
@@ -539,7 +539,7 @@ fs2_stage_cmd_briefing:
         dbf     d0,.cb_cl
 
         addq.w  #1,cam_yaw
-        jsr     fs2_render_space_skybox
+        bsr.w   af_render_hangar_bg_3d
 
         lea     chunky_buf+36*320+12,a0
         move.w  #295,d0
@@ -619,7 +619,7 @@ fs2_stage_mis_briefing:
         dbf     d0,.mb_cl
 
         addq.w  #1,cam_yaw
-        jsr     fs2_render_space_skybox
+        bsr.w   af_render_hangar_bg_3d
 
         lea     chunky_buf+36*320+12,a0
         move.w  #295,d0
@@ -884,3 +884,85 @@ af_mh_sav3:     dc.b "NO SAVE FOUND ON DISK  NEW GAME",0
         ENDC
         section code,code
         even
+
+; ============================================================================
+; Zywe tlo 3D dla Hali Eskadry i Odpraw (krazownik, stacja, przelatujace mysliwce)
+; ============================================================================
+af_render_hangar_bg_3d:
+        movem.l d0-d7/a0-a3,-(sp)
+        jsr     fs2_render_space_skybox
+        jsr     clear_zbuffer_v2
+
+        ; 1. Krazownik TCS Aether 3D patrolujacy po lewej na orbicie
+        move.w  cam_yaw,d0
+        asr.w   #2,d0
+        move.w  #18,d1
+        moveq   #0,d2
+        lea     rot_m00,a1
+        jsr     build_rot_matrix_3d
+        lea     fs2_hercules_verts,a0
+        move.w  #fs2_hercules_vert_count,d7
+        lea     fs2_proj_verts,a1
+        move.w  #-260,d4
+        move.w  #-85,d5
+        move.w  #1150,d6
+        jsr     transform_and_project_verts
+        lea     fs2_hercules_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; 2. Obracajaca sie Stacja Orbitalna Coriolis 3D po prawej
+        move.w  cam_yaw,d0
+        move.w  #28,d1
+        moveq   #16,d2
+        lea     rot_m00,a1
+        jsr     build_rot_matrix_3d
+        lea     af_coriolis_verts,a0
+        move.w  #af_coriolis_vert_count,d7
+        lea     fs2_proj_verts,a1
+        move.w  #290,d4
+        move.w  #-60,d5
+        move.w  #1250,d6
+        jsr     transform_and_project_verts
+        lea     af_coriolis_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; 3. Eskadra 2 mysliwcow przelatujaca przed oknem mostka (petla po X)
+        move.w  #256,d0
+        moveq   #0,d1
+        moveq   #12,d2
+        lea     rot_m00,a1
+        jsr     build_rot_matrix_3d
+        move.w  cam_yaw,d4
+        asl.w   #2,d4
+        and.w   #$7ff,d4
+        sub.w   #1024,d4                ; X: -1024 -> +1024
+        lea     fs2_mara_verts,a0
+        move.w  #fs2_mara_vert_count,d7
+        lea     fs2_proj_verts,a1
+        move.w  #75,d5
+        move.w  #780,d6
+        jsr     transform_and_project_verts
+        lea     fs2_mara_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; Przyciemnij lekko srodek ekranu pod ramka HUD (czytelny tekst na tle floty 3D)
+        lea     chunky_buf+38*320+16,a0
+        move.w  #169,d1
+.dk_y:  move.w  #287,d0
+.dk_x:  tst.b   (a0,d0.w)
+        beq.s   .dk_nx
+        move.b (a0,d0.w),d2
+        lsr.b #1,d2
+        move.b d2,(a0,d0.w)
+.dk_nx: dbf     d0,.dk_x
+        adda.w  #320,a0
+        dbf     d1,.dk_y
+
+        movem.l (sp)+,d0-d7/a0-a3
+        rts
