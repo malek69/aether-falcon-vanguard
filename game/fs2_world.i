@@ -2013,6 +2013,23 @@ af_dock_station_terminal:
 
         addq.w  #1,cam_yaw
         jsr     fs2_render_space_skybox
+        jsr     clear_zbuffer_v2
+        move.w  cam_yaw,d0
+        move.w  #24,d1
+        moveq   #0,d2
+        lea     rot_m00,a1
+        jsr     build_rot_matrix_3d
+        lea     af_coriolis_verts,a0
+        move.w  #af_coriolis_vert_count,d7
+        lea     fs2_proj_verts,a1
+        move.w  #180,d4
+        move.w  #-40,d5
+        move.w  #920,d6
+        jsr     transform_and_project_verts
+        lea     af_coriolis_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
 
         ; Ramka Terminala Coriolis (X=20..300, Y=36..210)
         lea     chunky_buf+36*320+20,a0
