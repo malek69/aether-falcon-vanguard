@@ -385,7 +385,7 @@ fs2_stage_main_hall:
         move.w  #279,d0
 .mh_bh: move.b  #158,(a0,d0.w)
         move.b  #158,96*320(a0,d0.w)
-        move.b  #148,24*320(a0,d0.w)
+        move.b  #148,14*320(a0,d0.w)
         dbf     d0,.mh_bh
         move.w  #96,d1
 .mh_bv: move.b  #158,(a0)
@@ -394,15 +394,15 @@ fs2_stage_main_hall:
         dbf     d1,.mh_bv
 
         lea     fs2_mh_t1,a2
-        lea     chunky_buf+144*320+56,a3
+        lea     chunky_buf+143*320+56,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t2,a2
-        lea     chunky_buf+160*320+28,a3
+        lea     chunky_buf+156*320+28,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t3,a2
-        lea     chunky_buf+174*320+28,a3
+        lea     chunky_buf+167*320+28,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_sys0,a2
@@ -414,11 +414,11 @@ fs2_stage_main_hall:
 .mh_s2: cmp.b   #2,d0
         bne.s   .mh_sd
         lea     fs2_mh_sys2,a2
-.mh_sd: lea     chunky_buf+188*320+28,a3
+.mh_sd: lea     chunky_buf+178*320+28,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t4,a2
-        lea     chunky_buf+202*320+28,a3
+        lea     chunky_buf+189*320+28,a3
         jsr     fs2_draw_mini_text
 
         lea     af_mh_cls0,a2
@@ -434,7 +434,7 @@ fs2_stage_main_hall:
 .mh_c3: cmp.b   #3,d0
         bne.s   .mh_cd
         lea     af_mh_cls3,a2
-.mh_cd: lea     chunky_buf+216*320+28,a3
+.mh_cd: lea     chunky_buf+200*320+28,a3
         jsr     fs2_draw_mini_text
 
         lea     af_mh_sav0,a2
@@ -450,11 +450,11 @@ fs2_stage_main_hall:
 .mh_sv3:cmp.b   #3,d0
         bne.s   .mh_svd
         lea     af_mh_sav3,a2
-.mh_svd:lea     chunky_buf+172*320+36,a3
+.mh_svd:lea     chunky_buf+211*320+28,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t5,a2
-        lea     chunky_buf+192*320+52,a3
+        lea     chunky_buf+225*320+48,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
