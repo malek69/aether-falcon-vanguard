@@ -282,7 +282,8 @@ fs2_check_victory:
         move.w  #600,1*32+24(a0)
         move.w  d1,2*32+24(a0)
         clr.w   4*32+24(a0)
-        move.w  af_max_shield,player_shield
+        move.w  #150,af_max_shield
+    move.w  #150,player_shield
         move.w  #1,fs2_msg_id
         move.w  #180,fs2_msg_timer
         move.b  #$ff,kbd_held_raw
@@ -380,7 +381,7 @@ fs2_check_defeat:
 .cd_dn: rts
 
 fs2_def_1:      dc.b "KADLUB PRZEBITY  KATAPULTOWANIE",0
-fs2_def_2:      dc.b "MYSLIWIEC GTF HERCULES ZNISZCZONY",0
+fs2_def_2:      dc.b "MYSLIWIEC VANGUARD ZNISZCZONY",0
 fs2_def_3:      dc.b "SEKTOR SOLIS UTRACONY",0
 fs2_def_4:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY PONOWIC",0
         even
