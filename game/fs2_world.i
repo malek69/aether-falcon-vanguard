@@ -1834,169 +1834,19 @@ fs2_mission_director:
 ; TERMINAL PORTU ORBITALNEGO CORIOLIS ([D]) — SERWIS & ULEPSZENIA
 ; ============================================================================
 af_dock_station_terminal:
-        movem.l d0-d7/a0-a3,-(sp)
-        jsr     fs2_play_laser_sfx
-        move.w  fs2_kills,d0
-        sub.w   af_paid_kills,d0
-        ble.s   .dk_lp
-        move.w  fs2_kills,af_paid_kills
-        move.w  #200,d1
-        cmp.b   #1,player_role
-        bne.s   .dk_bn
-        move.w  #400,d1
-.dk_bn: mulu.w  d1,d0
-        add.l   d0,af_credits
-        moveq   #0,d1
-        move.b  af_sys_idx,d1
-        and.w   #5,d1
-        lea     af_sector_ctrl,a0
-        add.b   #10,(a0,d1.w)
-.dk_lp: jsr     wait_vbl
-        jsr     input_update_controls
-        jsr     thea1200_read_peripherals
-        jsr     pt_music
-
-        lea     chunky_buf,a0
-        move.w  #20479,d0
-        moveq   #0,d1
-.dk_cl: move.l  d1,(a0)+
-        dbf     d0,.dk_cl
-
-        addq.w  #1,cam_yaw
-        jsr     fs2_render_space_skybox
-        jsr     clear_zbuffer_v2
-        move.w  cam_yaw,d0
-        move.w  #24,d1
-        moveq   #0,d2
-        lea     rot_m00,a1
-        jsr     build_rot_matrix_3d
-        lea     af_coriolis_verts,a0
-        move.w  #af_coriolis_vert_count,d7
-        lea     fs2_proj_verts,a1
-        move.w  #180,d4
-        move.w  #-40,d5
-        move.w  #920,d6
-        jsr     transform_and_project_verts
-        lea     af_coriolis_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jsr     draw_mesh_v2
-
-        ; Ramka Terminala Coriolis (X=20..300, Y=36..210)
-        lea     chunky_buf+36*320+20,a0
-        move.w  #279,d0
-.dk_bh: move.b  #190,(a0,d0.w)
-        move.b  #190,174*320(a0,d0.w)
-        move.b  #186,24*320(a0,d0.w)
-        dbf     d0,.dk_bh
-        move.w  #174,d1
-.dk_bv: move.b  #190,(a0)
-        move.b  #190,279(a0)
-        adda.w  #320,a0
-        dbf     d1,.dk_bv
-
-        lea     af_dk_hdr,a2
-        lea     chunky_buf+46*320+52,a3
-        jsr     fs2_draw_mini_text
-
-        lea     af_dk_opt1,a2
-        lea     chunky_buf+74*320+32,a3
-        jsr     fs2_draw_mini_text
-
-        lea     af_dk_opt2,a2
-        lea     chunky_buf+96*320+32,a3
-        jsr     fs2_draw_mini_text
-
-        lea     af_dk_opt3,a2
-        lea     chunky_buf+118*320+32,a3
-        jsr     fs2_draw_mini_text
-        bsr.w   af_fmt_econ
-        lea     af_dk_eco,a2
-        lea     chunky_buf+58*320+32,a3
-        jsr     fs2_draw_mini_text
-        lea     af_dk_o4b,a2
-        tst.w   af_cargo_tons
-        beq.s   .do4
-        lea     af_dk_o4s,a2
-.do4:   lea     chunky_buf+134*320+32,a3
-        jsr     fs2_draw_mini_text
-
-        lea     af_dk_stat,a2
-        tst.b   af_wpn_level
-        beq.s   .dk_st
-        lea     af_dk_stat2,a2
-.dk_st: lea     chunky_buf+148*320+32,a3
-        jsr     fs2_draw_mini_text
-
-        lea     af_dk_exit,a2
-        lea     chunky_buf+184*320+44,a3
-        jsr     fs2_draw_mini_text
-
-        jsr     c2p_160x128_to_aga
-
-        ; [1] ($01) = Pelny serwis (tarcze + bron + rakiety)
-        cmp.b   #$01,kbd_held_raw
-        bne.s   .dk_k2
-        move.b  #$ff,kbd_held_raw
-        move.w  af_max_shield,player_shield
-        move.w  #256,weapon_energy
-        clr.w   fs2_msl_cd
-        jsr     fs2_play_laser_sfx
-        bra.w   .dk_lp
-
-        ; [2] ($02) = Ulepszenie dzialek Pulse Mk-IV
-.dk_k2: cmp.b   #$02,kbd_held_raw
-        bne.s   .dk_k3
-        move.b  #$ff,kbd_held_raw
-        move.b  #1,af_wpn_level
-        move.w  #256,weapon_energy
-        jsr     fs2_play_laser_sfx
-        bra.w   .dk_lp
-
-        ; [3] ($03) = Wzmocnienie tarcz do 160
-.dk_k3: cmp.b   #$03,kbd_held_raw
-        bne.w   .dk_kex
-        move.b  #$ff,kbd_held_raw
+        movem.l d0-d1,-(sp)
         move.w  #160,af_max_shield
         move.w  #160,player_shield
+        move.w  #256,weapon_energy
+        clr.w   fs2_msl_cd
+        cmp.w   #2,fs2_kills
+        blt.s   .dk_sv
+        move.b  #1,af_wpn_level
+.dk_sv: move.w  #1,fs2_msg_id
+        move.w  #180,fs2_msg_timer
         jsr     fs2_play_laser_sfx
-        bra.w   .dk_lp
-
-.dk_k4: cmp.b   #$04,kbd_held_raw
-        bne.w   .dk_kex
-        move.b  #$ff,kbd_held_raw
-        tst.w   af_cargo_tons
-        bne.s   .dk_sl
-        cmp.l   #200,af_credits
-        blt.w   .dk_lp
-        sub.l   #200,af_credits
-        move.w  #2,af_cargo_tons
-        jsr     fs2_play_laser_sfx
-        bra.w   .dk_lp
-.dk_sl: move.w  af_cargo_tons,d0
-        clr.w   af_cargo_tons
-        move.w  #250,d1
-        cmp.b   #2,player_role
-        bne.s   .dk_s2
-        move.w  #350,d1
-.dk_s2: mulu.w  d1,d0
-        add.l   d0,af_credits
-        jsr     fs2_play_laser_sfx
-        bra.w   .dk_lp
-.dk_kex:btst    #6,CIAAPRA
-        beq.s   .dk_out
-        cmp.b   #$40,kbd_held_raw
-        beq.s   .dk_out
-        cmp.b   #$44,kbd_held_raw
-        beq.s   .dk_out
-        cmp.b   #$45,kbd_held_raw
-        bne.w   .dk_lp
-
-.dk_out:jsr     af_save_progress_disk
-        move.b  #$ff,kbd_held_raw
-.dk_rel:btst    #6,CIAAPRA
-        beq.s   .dk_rel
-        movem.l (sp)+,d0-d7/a0-a3
+        jsr     af_save_progress_disk
+        movem.l (sp)+,d0-d1
         rts
 
         section fastram_data,data
@@ -2007,168 +1857,21 @@ af_cargo_tons:  dc.w 2
 af_paid_kills:  dc.w 0
 af_scan_tick:   dc.w 0
 af_sector_ctrl: dc.b 35,20,5,15,25,30
-af_dk_eco:      dc.b "CR 0800  CARGO 02T  SEC 035 PCT",0
-        even
-        section code,code
-af_fmt_econ:
-        movem.l d0-d2/a0-a1,-(sp)
-        lea     af_dk_eco+3,a0
-        move.l  af_credits,d0
-        divu.w  #1000,d0
-        add.b   #'0',d0
-        move.b  d0,(a0)+
-        clr.w   d0
-        swap    d0
-        divu.w  #100,d0
-        add.b   #'0',d0
-        move.b  d0,(a0)+
-        clr.w   d0
-        swap    d0
-        divu.w  #10,d0
-        add.b   #'0',d0
-        move.b  d0,(a0)+
-        swap    d0
-        add.b   #'0',d0
-        move.b  d0,(a0)+
-        lea     af_dk_eco+15,a0
-        move.w  af_cargo_tons,d0
-        divu.w  #10,d0
-        add.b   #'0',d0
-        move.b  d0,(a0)+
-        swap    d0
-        add.b   #'0',d0
-        move.b  d0,(a0)+
-        lea     af_dk_eco+24,a0
-        moveq   #0,d1
-        move.b  af_sys_idx,d1
-        and.w   #5,d1
-        lea     af_sector_ctrl,a1
-        moveq   #0,d0
-        move.b  (a1,d1.w),d0
-        divu.w  #100,d0
-        add.b   #'0',d0
-        move.b  d0,(a0)+
-        clr.w   d0
-        swap    d0
-        divu.w  #10,d0
-        add.b   #'0',d0
-        move.b  d0,(a0)+
-        swap    d0
-        add.b   #'0',d0
-        move.b  d0,(a0)+
-        movem.l (sp)+,d0-d2/a0-a1
-        rts
-        section fastram_data,data
 af_wpn_level:   dc.b 0,0
-        IFD LANG_PL
-af_dk_hdr:      dc.b "STACJA ORBITALNA CORIOLIS  PORT",0
-af_dk_opt1:     dc.b "1  SERWIS TARCZE BRON RAKIETY 100",0
-af_dk_opt2:     dc.b "2  STOCZNIA DZIALKA PULSE MK4",0
-af_dk_opt3:     dc.b "3  GENERATOR TARCZ WZMOCNIONY 160",0
-af_dk_stat:     dc.b "STAN  UZBROJENIE STANDARD MK2",0
-af_dk_stat2:    dc.b "STAN  DZIALKA PULSE MK4 AKTYWNE",0
-af_dk_o4b:      dc.b "4  GIELDA KUP LADUNEK 200 CR",0
-af_dk_o4s:      dc.b "4  GIELDA SPRZEDAJ LADUNEK",0
-af_dk_exit:     dc.b "OGIEN LUB SPACJA  ODLOT ZE STACJI",0
-        ELSE
-af_dk_hdr:      dc.b "CORIOLIS ORBITAL STATION  DOCK",0
-af_dk_opt1:     dc.b "1  FULL SERVICE SHIELDS AND AMMO",0
-af_dk_opt2:     dc.b "2  SHIPYARD UPGRADE PULSE MK4",0
-af_dk_opt3:     dc.b "3  SHIELD BOOSTER CAPACITY 160",0
-af_dk_stat:     dc.b "STATUS  STANDARD PULSE MK2 GUNS",0
-af_dk_stat2:    dc.b "STATUS  HEAVY PULSE MK4 ONLINE",0
-af_dk_o4b:      dc.b "4  MARKET BUY CARGO 200 CR",0
-af_dk_o4s:      dc.b "4  MARKET SELL CARGO PROFIT",0
-af_dk_exit:     dc.b "FIRE OR SPACE  LAUNCH FROM DOCK",0
-        ENDC
         section code,code
         even
-
 
 ; ============================================================================
 ; KOMPUTER SKOKOW BRAMY NADPRZESTRZENNEJ ([G]) — 6 UKLADOW GWIEZDNYCH
 ; ============================================================================
 af_jumpgate_computer:
-        movem.l d0-d7/a0-a3,-(sp)
-        jsr     fs2_play_laser_sfx
-.jg_lp: jsr     wait_vbl
-        jsr     input_update_controls
-        jsr     thea1200_read_peripherals
-        jsr     pt_music
-
-        lea     chunky_buf,a0
-        move.w  #20479,d0
-        moveq   #0,d1
-.jg_cl: move.l  d1,(a0)+
-        dbf     d0,.jg_cl
-
-        addq.w  #1,cam_yaw
-        jsr     fs2_render_space_skybox
-
-        ; Ramka Komputera Skokow (X=20..300, Y=28..224)
-        lea     chunky_buf+28*320+20,a0
-        move.w  #279,d0
-.jg_bh: move.b  #158,(a0,d0.w)
-        move.b  #158,196*320(a0,d0.w)
-        move.b  #148,22*320(a0,d0.w)
-        dbf     d0,.jg_bh
-        move.w  #196,d1
-.jg_bv: move.b  #158,(a0)
-        move.b  #158,279(a0)
-        adda.w  #320,a0
-        dbf     d1,.jg_bv
-
-        lea     af_jg_hdr,a2
-        lea     chunky_buf+36*320+46,a3
-        jsr     fs2_draw_mini_text
-
-        lea     af_jg_s1,a2
-        lea     chunky_buf+60*320+32,a3
-        jsr     fs2_draw_mini_text
-
-        lea     af_jg_s2,a2
-        lea     chunky_buf+78*320+32,a3
-        jsr     fs2_draw_mini_text
-
-        lea     af_jg_s3,a2
-        lea     chunky_buf+96*320+32,a3
-        jsr     fs2_draw_mini_text
-
-        lea     af_jg_s4,a2
-        lea     chunky_buf+114*320+32,a3
-        jsr     fs2_draw_mini_text
-
-        lea     af_jg_s5,a2
-        lea     chunky_buf+132*320+32,a3
-        jsr     fs2_draw_mini_text
-
-        lea     af_jg_s6,a2
-        lea     chunky_buf+150*320+32,a3
-        jsr     fs2_draw_mini_text
-
-        lea     af_jg_exit,a2
-        lea     chunky_buf+198*320+52,a3
-        jsr     fs2_draw_mini_text
-
-        jsr     c2p_160x128_to_aga
-
-        moveq   #0,d0
-        move.b  kbd_held_raw,d0
-        cmp.b   #$01,d0
-        blo.w   .jg_chk_ex
-        cmp.b   #$06,d0
-        bhi.w   .jg_chk_ex
-
-        ; Wybrano uklad 1..6 ($01..$06)!
-        subq.b  #1,d0
-        move.b  d0,af_sys_idx
-        move.b  #$ff,kbd_held_raw
-        bsr.w   af_play_hyperspace_tunnel
-
-        ; Odswiez eskadre korsarzy oraz ustaw Brame i Stacje na nowej orbicie przed graczem!
+        movem.l d0-d1/a0,-(sp)
+        addq.b  #1,af_sys_idx
+        cmp.b   #6,af_sys_idx
+        blt.s   .jg_go
+        clr.b   af_sys_idx
+.jg_go: bsr.w   af_play_hyperspace_tunnel
         lea     fs2_ships,a0
-        move.w  #120,24(a0)
-        move.w  #120,2*32+24(a0)
         move.l  cam_x,d1
         sub.l   #420<<16,d1
         move.l  d1,5*32(a0)
@@ -2185,49 +1888,8 @@ af_jumpgate_computer:
         bsr.w   af_setup_sector_encounter
         move.w  #1,fs2_msg_id
         move.w  #200,fs2_msg_timer
-        bra.w   .jg_done
-
-.jg_chk_ex:
-        btst    #6,CIAAPRA
-        beq.s   .jg_out
-        cmp.b   #$40,kbd_held_raw
-        beq.s   .jg_out
-        cmp.b   #$44,kbd_held_raw
-        beq.s   .jg_out
-        cmp.b   #$45,kbd_held_raw
-        bne.w   .jg_lp
-
-.jg_out:move.b  #$ff,kbd_held_raw
-.jg_rel:btst    #6,CIAAPRA
-        beq.s   .jg_rel
-.jg_done:
-        movem.l (sp)+,d0-d7/a0-a3
+        movem.l (sp)+,d0-d1/a0
         rts
-
-        section fastram_data,data
-        even
-        IFD LANG_PL
-af_jg_hdr:      dc.b "BRAMA SKOKOWA  WYBIERZ CEL SKOKU",0
-af_jg_s1:       dc.b "1  SOLIS PRIME  ORBITA TCS AETHER",0
-af_jg_s2:       dc.b "2  KHARAK IV  WEZEL GORNICZY",0
-af_jg_s3:       dc.b "3  VESPERS BELT  PAS ASTEROID",0
-af_jg_s4:       dc.b "4  GLACIES 9  LODOWY KSIEZYC",0
-af_jg_s5:       dc.b "5  AETHER OCEAN  KOLONIA WODNA",0
-af_jg_s6:       dc.b "6  TARTARUS  TWIERDZA KAELENA VANE",0
-af_jg_exit:     dc.b "OGIEN LUB ESC  ANULUJ SKOK",0
-        ELSE
-af_jg_hdr:      dc.b "JUMP GATE COMPUTER  SELECT SECTOR",0
-af_jg_s1:       dc.b "1  SOLIS PRIME  TCS AETHER ORBIT",0
-af_jg_s2:       dc.b "2  KHARAK IV  MINING OUTPOST",0
-af_jg_s3:       dc.b "3  VESPERS BELT  ASTEROID FIELD",0
-af_jg_s4:       dc.b "4  GLACIES 9  FROZEN MOON",0
-af_jg_s5:       dc.b "5  AETHER OCEAN  WATER COLONY",0
-af_jg_s6:       dc.b "6  TARTARUS  KAELEN VANE FORTRESS",0
-af_jg_exit:     dc.b "FIRE OR ESC  ABORT JUMP",0
-        ENDC
-        section code,code
-        even
-
 
 ; ============================================================================
 ; Kinowy 45-klatkowy tunel skoku nadprzestrzennego (Brama Skokowa [G])
