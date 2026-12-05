@@ -21,6 +21,10 @@ start:
     lea     aga_pal256,a0
     jsr     load_aga_256_palette
 
+    move.w  #160,mouse_x
+    move.w  #116,mouse_y
+    clr.w   mouse_dx
+    clr.w   mouse_dy
     move.b  #1,in_space_mode
     move.b  #1,cam_3d_active
 
