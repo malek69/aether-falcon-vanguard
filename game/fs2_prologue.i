@@ -5,6 +5,7 @@
 fs2_run_full_prologue:
         movem.l d0-d7/a0-a4,-(sp)
 
+        bra.s   .pr_hall
 .pr_intro:
         bsr.w   fs2_stage_intro_video
 
@@ -377,40 +378,31 @@ fs2_stage_main_hall:
         jsr     thea1200_read_peripherals
         jsr     pt_music
 
-        lea     chunky_buf,a0
-        move.w  #20479,d0
-        moveq   #0,d1
-.mh_cl: move.l  d1,(a0)+
-        dbf     d0,.mh_cl
+        move.l  af_bg_hall_ptr,a0
+        bsr.w   af_blit_bg_screen
 
-        move.w  vbl_tick+2,d0
-        and.w   #3,d0
-        bne.s   *+8
-        addq.w  #1,cam_yaw
-        bsr.w   af_render_hangar_bg_3d
-
-        lea     chunky_buf+36*320+20,a0
+        lea     chunky_buf+138*320+16,a0
         move.w  #279,d0
 .mh_bh: move.b  #158,(a0,d0.w)
-        move.b  #158,174*320(a0,d0.w)
+        move.b  #158,96*320(a0,d0.w)
         move.b  #148,24*320(a0,d0.w)
         dbf     d0,.mh_bh
-        move.w  #174,d1
+        move.w  #96,d1
 .mh_bv: move.b  #158,(a0)
         move.b  #158,295(a0)
         adda.w  #320,a0
         dbf     d1,.mh_bv
 
         lea     fs2_mh_t1,a2
-        lea     chunky_buf+46*320+66,a3
+        lea     chunky_buf+144*320+56,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t2,a2
-        lea     chunky_buf+76*320+36,a3
+        lea     chunky_buf+160*320+28,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t3,a2
-        lea     chunky_buf+98*320+36,a3
+        lea     chunky_buf+174*320+28,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_sys0,a2
@@ -422,11 +414,11 @@ fs2_stage_main_hall:
 .mh_s2: cmp.b   #2,d0
         bne.s   .mh_sd
         lea     fs2_mh_sys2,a2
-.mh_sd: lea     chunky_buf+120*320+36,a3
+.mh_sd: lea     chunky_buf+188*320+28,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t4,a2
-        lea     chunky_buf+138*320+36,a3
+        lea     chunky_buf+202*320+28,a3
         jsr     fs2_draw_mini_text
 
         lea     af_mh_cls0,a2
@@ -442,7 +434,7 @@ fs2_stage_main_hall:
 .mh_c3: cmp.b   #3,d0
         bne.s   .mh_cd
         lea     af_mh_cls3,a2
-.mh_cd: lea     chunky_buf+156*320+36,a3
+.mh_cd: lea     chunky_buf+216*320+28,a3
         jsr     fs2_draw_mini_text
 
         lea     af_mh_sav0,a2
@@ -538,32 +530,23 @@ fs2_stage_cmd_briefing:
         jsr     thea1200_read_peripherals
         jsr     pt_music
 
-        lea     chunky_buf,a0
-        move.w  #20479,d0
-        moveq   #0,d1
-.cb_cl: move.l  d1,(a0)+
-        dbf     d0,.cb_cl
-
-        move.w  vbl_tick+2,d0
-        and.w   #3,d0
-        bne.s   *+8
-        addq.w  #1,cam_yaw
-        bsr.w   af_render_hangar_bg_3d
+        move.l  af_bg_cmd_ptr,a0
+        bsr.w   af_blit_bg_screen
 
         lea     chunky_buf+36*320+12,a0
         move.w  #295,d0
 .cb_bh: move.b  #158,(a0,d0.w)
-        move.b  #158,174*320(a0,d0.w)
+        move.b  #158,96*320(a0,d0.w)
         move.b  #148,24*320(a0,d0.w)
         dbf     d0,.cb_bh
-        move.w  #174,d1
+        move.w  #96,d1
 .cb_bv: move.b  #158,(a0)
         move.b  #158,295(a0)
         adda.w  #320,a0
         dbf     d1,.cb_bv
 
         lea     fs2_cb_hdr,a2
-        lea     chunky_buf+46*320+76,a3
+        lea     chunky_buf+144*320+68,a3
         jsr     fs2_draw_mini_text
 
         lea     af_br_m1_0,a1
@@ -577,31 +560,31 @@ fs2_stage_cmd_briefing:
         lea     af_br_m3_0,a1
 .cb_drw:
         moveq   #0,d0                   ; Portret 0 = Kmd. Elena Vance
-        lea     chunky_buf+76*320+20,a3
+        lea     chunky_buf+164*320+20,a3
         bsr.w   af_draw_talking_head
 
         move.l  (a1),a2
-        lea     chunky_buf+74*320+76,a3
+        lea     chunky_buf+160*320+76,a3
         jsr     fs2_draw_mini_text
 
         move.l  4(a1),a2
-        lea     chunky_buf+90*320+76,a3
+        lea     chunky_buf+173*320+76,a3
         jsr     fs2_draw_mini_text
 
         move.l  8(a1),a2
-        lea     chunky_buf+106*320+76,a3
+        lea     chunky_buf+1173*320+76,a3
         jsr     fs2_draw_mini_text
 
         move.l  12(a1),a2
-        lea     chunky_buf+122*320+76,a3
+        lea     chunky_buf+199*320+76,a3
         jsr     fs2_draw_mini_text
 
         move.l  16(a1),a2
-        lea     chunky_buf+138*320+76,a3
+        lea     chunky_buf+212*320+76,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_cb_nxt,a2
-        lea     chunky_buf+184*320+44,a3
+        lea     chunky_buf+232*320+44,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
@@ -621,60 +604,69 @@ fs2_stage_mis_briefing:
         jsr     thea1200_read_peripherals
         jsr     pt_music
 
-        lea     chunky_buf,a0
-        move.w  #20479,d0
-        moveq   #0,d1
-.mb_cl: move.l  d1,(a0)+
-        dbf     d0,.mb_cl
-
-        move.w  vbl_tick+2,d0
-        and.w   #3,d0
-        bne.s   *+8
-        addq.w  #1,cam_yaw
-        bsr.w   af_render_hangar_bg_3d
+        move.l  af_bg_brief_ptr,a0
+        bsr.w   af_blit_bg_screen
+        addq.w  #2,cam_yaw
+        jsr     clear_zbuffer_v2
+        move.w  cam_yaw,d0
+        move.w  #22,d1
+        moveq   #0,d2
+        lea     rot_m00,a1
+        jsr     build_rot_matrix_3d
+        lea     fs2_mara_verts,a0
+        move.w  #fs2_mara_vert_count,d7
+        lea     fs2_proj_verts,a1
+        moveq   #0,d4
+        move.w  #-55,d5
+        move.w  #780,d6
+        jsr     transform_and_project_verts
+        lea     fs2_mara_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
 
         lea     chunky_buf+36*320+12,a0
         move.w  #295,d0
 .mb_bh: move.b  #190,(a0,d0.w)
-        move.b  #190,174*320(a0,d0.w)
+        move.b  #190,96*320(a0,d0.w)
         move.b  #186,24*320(a0,d0.w)
         dbf     d0,.mb_bh
-        move.w  #174,d1
+        move.w  #96,d1
 .mb_bv: move.b  #190,(a0)
         move.b  #190,295(a0)
         adda.w  #320,a0
         dbf     d1,.mb_bv
 
         lea     fs2_mb_hdr,a2
-        lea     chunky_buf+46*320+58,a3
+        lea     chunky_buf+144*320+56,a3
         jsr     fs2_draw_mini_text
 
         moveq   #1,d0                   ; Portret 1 = Skrzydlowy / Oficer Taktyczny
-        lea     chunky_buf+74*320+20,a3
+        lea     chunky_buf+164*320+20,a3
         bsr.w   af_draw_talking_head
 
         lea     fs2_mis_l0,a2
-        lea     chunky_buf+72*320+76,a3
+        lea     chunky_buf+160*320+76,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mis_l1,a2
-        lea     chunky_buf+86*320+76,a3
+        lea     chunky_buf+173*320+76,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mis_l2,a2
-        lea     chunky_buf+100*320+76,a3
+        lea     chunky_buf+186*320+76,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mis_l3,a2
-        lea     chunky_buf+114*320+76,a3
+        lea     chunky_buf+199*320+76,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_eqp,a2
-        lea     chunky_buf+144*320+32,a3
+        lea     chunky_buf+216*320+28,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_go,a2
-        lea     chunky_buf+184*320+48,a3
+        lea     chunky_buf+232*320+48,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
@@ -977,4 +969,11 @@ af_render_hangar_bg_3d:
         dbf     d1,.dk_y
 
         movem.l (sp)+,d0-d7/a0-a3
+        rts
+
+af_blit_bg_screen:
+        lea     chunky_buf,a1
+        move.w  #20479,d0
+.bb_lp: move.l  (a0)+,(a1)+
+        dbf     d0,.bb_lp
         rts

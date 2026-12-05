@@ -37,6 +37,9 @@ start:
     move.b  #5,28(a0)
     move.b  #2,29(a0)
     clr.w   30(a0)
+    moveq   #1,d0
+    bsr.w   af_switch_music
+    jsr     fs2_run_full_prologue
     moveq   #2,d0
     bsr.w   af_switch_music
     move.b  player_role,d0

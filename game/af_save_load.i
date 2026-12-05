@@ -135,6 +135,9 @@ af_sav_status:   dc.b 0
 af_sav_buf:      ds.b 32
 af_sky360_ptr:   ds.l 1
 af_voxel_ptr:    ds.l 1
+af_bg_hall_ptr:  ds.l 1
+af_bg_cmd_ptr:   ds.l 1
+af_bg_brief_ptr: ds.l 1
 
         section code,code
         even
@@ -142,7 +145,7 @@ af_voxel_ptr:    ds.l 1
 af_load_world_assets:
         movem.l d0-d7/a0-a6,-(sp)
         move.l  4.w,a6
-        move.l  #1824832,d0              ; 81920 (sky) + 131072 (vox) + 1611840 (4x MOD)
+        move.l  #2070592,d0              ; 81920 (sky) + 131072 (vox) + 1611840 (4x MOD)
         move.l  #$10001,d1              ; MEMF_PUBLIC | MEMF_CLEAR
         jsr     -198(a6)                ; AllocMem()
         tst.l   d0
@@ -151,6 +154,12 @@ af_load_world_assets:
         add.l   #81920,d0
         move.l  d0,af_voxel_ptr
         add.l   #131072,d0
+        move.l  d0,af_bg_hall_ptr
+        add.l   #81920,d0
+        move.l  d0,af_bg_cmd_ptr
+        add.l   #81920,d0
+        move.l  d0,af_bg_brief_ptr
+        add.l   #81920,d0
         move.l  d0,af_music_ptr
 
         move.l  #af_dos_name,a1
@@ -163,12 +172,24 @@ af_load_world_assets:
         move.l  #af_sky_fn,a0
         move.l  af_sky360_ptr,a1
         move.l  #81920,d5
-        bsr.s   .wa_rd
+        bsr.w   .wa_rd
 
         move.l  #af_vox_fn,a0
         move.l  af_voxel_ptr,a1
         move.l  #131072,d5
-        bsr.s   .wa_rd
+        bsr.w   .wa_rd
+        move.l  #af_bgh_fn,a0
+        move.l  af_bg_hall_ptr,a1
+        move.l  #81920,d5
+        bsr.w   .wa_rd
+        move.l  #af_bgc_fn,a0
+        move.l  af_bg_cmd_ptr,a1
+        move.l  #81920,d5
+        bsr.w   .wa_rd
+        move.l  #af_bgb_fn,a0
+        move.l  af_bg_brief_ptr,a1
+        move.l  #81920,d5
+        bsr.w   .wa_rd
 
         move.l  af_music_ptr,a2
         moveq   #0,d6
@@ -176,7 +197,7 @@ af_load_world_assets:
         move.l  (a0,d6.w*4),a0
         move.l  a2,a1
         move.l  #402960,d5
-        bsr.s   .wa_rd
+        bsr.w   .wa_rd
         adda.l  #402960,a2
         addq.w  #1,d6
         cmp.w   #4,d6
@@ -207,6 +228,9 @@ af_load_world_assets:
 
 af_sky_fn:      dc.b "assets/sky360.bin",0
 af_vox_fn:      dc.b "assets/planet_voxel.bin",0
+af_bgh_fn:      dc.b "assets/bg_hall.raw",0
+af_bgc_fn:      dc.b "assets/bg_cmd.raw",0
+af_bgb_fn:      dc.b "assets/bg_brief.raw",0
         even
 
 af_music_ptr:   ds.l 1
