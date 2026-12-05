@@ -27,11 +27,13 @@ def convert_any_to_mod(in_path, out_path, title="AETHER AMBIENT"):
     pat = bytearray()
     for p in range(4):
         sid = p + 1
+        ch = p % 3
         for r in range(64):
             if r == 0:
+                pat += b"\x00" * (ch * 4)
                 pat += struct.pack(">BBBB", sid & 0xF0, 214, ((sid & 0x0F) << 4) | 0x0F, 24)
                 pat += struct.pack(">BBBB", sid & 0xF0, 214, ((sid & 0x0F) << 4) | 0x0C, 64)
-                pat += b"\x00" * 8
+                pat += b"\x00" * ((2 - ch) * 4)
             else:
                 pat += b"\x00" * 16
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)

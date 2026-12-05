@@ -5,7 +5,6 @@
 fs2_run_full_prologue:
         movem.l d0-d7/a0-a4,-(sp)
 
-        bra.s   .pr_hall
 .pr_intro:
         bsr.w   fs2_stage_intro_video
 
@@ -14,7 +13,6 @@ fs2_run_full_prologue:
         cmp.w   #2,d0
         beq.w   .pr_intro
 
-        bsr.w   fs2_stage_cmd_briefing
         bsr.w   fs2_stage_mis_briefing
 
         clr.w   cam_yaw_10
@@ -42,12 +40,11 @@ fs2_stage_intro_video:
 .iv_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
-        jsr     pt_music
         jsr     fs2_audio_tick
 
         ; Stabilne tlo gwiazd z lekkim ruchem kamery (brak czarnego ekranu!)
         move.w  vbl_tick+2,d0
-        and.w   #3,d0
+        and.w   #1,d0
         bne.s   *+8
         addq.w  #1,cam_yaw
         move.w  #12,cam_pitch
@@ -100,14 +97,14 @@ fs2_stage_intro_video:
         neg.w   d6
         add.w   #2100,d6
 
-        lea     af_jumpgate_verts,a0
-        move.w  #af_jumpgate_vert_count,d7
+        lea     fs2_fenris_verts,a0
+        move.w  #fs2_fenris_vert_count,d7
         lea     fs2_proj_verts,a1
         move.w  #440,d4
         move.w  #-150,d5
         jsr     transform_and_project_verts
 
-        lea     af_jumpgate_mesh,a0
+        lea     fs2_fenris_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
@@ -118,8 +115,8 @@ fs2_stage_intro_video:
         neg.w   d6
         add.w   #1900,d6
 
-        lea     af_coriolis_verts,a0
-        move.w  #af_coriolis_vert_count,d7
+        lea     fs2_capital_verts,a0
+        move.w  #fs2_capital_vert_count,d7
         lea     fs2_proj_verts,a1
         move.w  #-420,d4
         move.w  #-140,d5
@@ -164,7 +161,7 @@ fs2_stage_intro_video:
         muls.w  #8,d3
         suba.w  d3,a0
         moveq   #16,d1
-.sh_bl: move.b  #190,(a0)
+.sh_bl: move.b  #158,(a0)
         move.b  #255,1(a0)
         move.b  #190,320(a0)
         addq.l  #1,a0
@@ -207,17 +204,31 @@ fs2_stage_intro_video:
         sub.w   #600,d4                 ; X: -600 -> +600
 
         move.w  d2,d6
-        muls.w  #11,d6
+        muls.w  #10,d6
         neg.w   d6
-        add.w   #2800,d6                ; Z: 2800 -> 1480
+        add.w   #2150,d6                ; Z: 2150 -> 950 (bliski przelot!)
 
         lea     fs2_hercules_verts,a0
         move.w  #fs2_hercules_vert_count,d7
         lea     fs2_proj_verts,a1
-        move.w  #-190,d5
+        move.w  #-140,d5
         jsr     transform_and_project_verts
 
         lea     fs2_hercules_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; Skrzydlowy SF Mara w szyku obok lidera
+        sub.w   #240,d4
+        add.w   #260,d6
+        lea     fs2_mara_verts,a0
+        move.w  #fs2_mara_vert_count,d7
+        lea     fs2_proj_verts,a1
+        move.w  #-85,d5
+        jsr     transform_and_project_verts
+
+        lea     fs2_mara_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
@@ -281,14 +292,14 @@ fs2_stage_intro_video:
         neg.w   d6
         add.w   #3400,d6
 
-        lea     af_coriolis_verts,a0
-        move.w  #af_coriolis_vert_count,d7
+        lea     fs2_capital_verts,a0
+        move.w  #fs2_capital_vert_count,d7
         lea     fs2_proj_verts,a1
         clr.w   d4
-        move.w  #-240,d5
+        move.w  #-220,d5
         jsr     transform_and_project_verts
 
-        lea     af_coriolis_mesh,a0
+        lea     fs2_capital_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
@@ -301,7 +312,7 @@ fs2_stage_intro_video:
         lea     chunky_buf+156*320+16,a0
         moveq   #62,d1
 .iv_bg: move.w  #287,d0
-.iv_bx: move.b  #130,(a0,d0.w)
+.iv_bx: clr.b   (a0,d0.w)
         dbf     d0,.iv_bx
         adda.w  #320,a0
         dbf     d1,.iv_bg
@@ -376,10 +387,41 @@ fs2_stage_main_hall:
 .mh_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
-        jsr     pt_music
 
-        move.l  af_bg_hall_ptr,a0
-        bsr.w   af_blit_bg_screen
+        addq.w  #1,cam_yaw
+        move.w  #10,cam_pitch
+        jsr     fs2_update_camera_matrix
+        jsr     fs2_render_space_skybox
+        lea     zbuf_3d,a0
+        move.w  #40959,d0
+        move.l  #$7fff7fff,d1
+.hl_cz: move.l  d1,(a0)+
+        dbf     d0,.hl_cz
+        move.w  cam_yaw,d0
+        move.w  #20,d1
+        moveq   #6,d2
+        lea     rot_m00,a1
+        jsr     build_rot_matrix_3d
+        lea     fs2_fenris_verts,a0
+        move.w  #fs2_fenris_vert_count,d7
+        lea     fs2_proj_verts,a1
+        clr.w   d4
+        move.w  #-210,d5
+        move.w  #1750,d6
+        jsr     transform_and_project_verts
+        lea     fs2_fenris_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; Czarny panel HUD wewnatrz ramki (zero przebijajacych gwiazd pod tekstem!)
+        lea     chunky_buf+138*320+16,a0
+        moveq   #96,d1
+.hl_bg: move.w  #295,d0
+.hl_bx: clr.b   (a0,d0.w)
+        dbf     d0,.hl_bx
+        adda.w  #320,a0
+        dbf     d1,.hl_bg
 
         lea     chunky_buf+138*320+16,a0
         move.w  #279,d0
@@ -602,22 +644,52 @@ fs2_stage_mis_briefing:
 .mb_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
-        jsr     pt_music
 
-        move.l  af_bg_hall_ptr,a0
-        bsr.w   af_blit_bg_screen
         addq.w  #1,cam_yaw
+        move.w  #10,cam_pitch
+        jsr     fs2_update_camera_matrix
+        jsr     fs2_render_space_skybox
+        lea     zbuf_3d,a0
+        move.w  #40959,d0
+        move.l  #$7fff7fff,d1
+.mh_cz: move.l  d1,(a0)+
+        dbf     d0,.mh_cz
+        move.w  cam_yaw,d0
+        move.w  #20,d1
+        moveq   #6,d2
+        lea     rot_m00,a1
+        jsr     build_rot_matrix_3d
+        lea     fs2_fenris_verts,a0
+        move.w  #fs2_fenris_vert_count,d7
+        lea     fs2_proj_verts,a1
+        clr.w   d4
+        move.w  #-210,d5
+        move.w  #1750,d6
+        jsr     transform_and_project_verts
+        lea     fs2_fenris_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; Czarny panel HUD wewnatrz ramki odprawy (Y=138..244)
+        lea     chunky_buf+138*320+12,a0
+        moveq   #106,d1
+.mb_bg: move.w  #295,d0
+.mb_bx: clr.b   (a0,d0.w)
+        dbf     d0,.mb_bx
+        adda.w  #320,a0
+        dbf     d1,.mb_bg
 
         ; Dolna ramka tekstu odprawy (Y=138..244)
         lea     chunky_buf+138*320+12,a0
         move.w  #295,d0
-.mb_th: move.b  #190,(a0,d0.w)
-        move.b  #190,106*320(a0,d0.w)
-        move.b  #186,14*320(a0,d0.w)
+.mb_th: move.b  #158,(a0,d0.w)
+        move.b  #158,106*320(a0,d0.w)
+        move.b  #158,14*320(a0,d0.w)
         dbf     d0,.mb_th
         move.w  #106,d1
-.mb_tv: move.b  #190,(a0)
-        move.b  #190,295(a0)
+.mb_tv: move.b  #158,(a0)
+        move.b  #158,295(a0)
         adda.w  #320,a0
         dbf     d1,.mb_tv
 
@@ -843,10 +915,10 @@ af_draw_talking_head:
         move.b  #240,(a0)+
         move.b  #240,(a0)+
         lea     26*320+21(a3),a0
-        move.b  #190,(a0)+
-        move.b  #190,(a0)+
-        move.b  #190,(a0)+
-        move.b  #190,(a0)+
+        move.b  #158,(a0)+
+        move.b  #158,(a0)+
+        move.b  #158,(a0)+
+        move.b  #158,(a0)+
 .hp_dn: movem.l (sp)+,d0-d3/a0-a2
         rts
 
@@ -975,7 +1047,7 @@ af_draw_tac_dot_ally:
         rts
 
 af_draw_tac_dot_enemy:
-        move.b  #190,(a0)
+        move.b  #158,(a0)
         move.b  #190,1(a0)
         move.b  #190,2(a0)
         move.b  #190,320(a0)

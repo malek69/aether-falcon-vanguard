@@ -72,6 +72,16 @@ start:
     bsr.w   af_setup_sector_encounter
     clr.w   user_yaw
     clr.w   user_pitch
+    clr.w   cam_yaw
+    clr.w   cam_pitch
+    clr.w   cam_yaw_10
+    clr.w   cam_pitch_10
+    clr.w   ship_bank
+    move.w  #160,mouse_x
+    move.w  #116,mouse_y
+    clr.w   mouse_dx
+    clr.w   mouse_dy
+    move.b  #$ff,kbd_held_raw
     clr.l   cam_x
     clr.l   cam_y
     clr.l   cam_z
@@ -91,7 +101,6 @@ mainloop:
     jsr     fs2_update_and_draw_world
     ;jsr     vec3d_update_particles
     jsr     fs2_draw_cockpit_hud
-    jsr     pt_music
     jsr     fs2_audio_tick
     bsr.w   fs2_check_victory
     bsr.w   fs2_check_defeat
@@ -576,6 +585,7 @@ aga_pal256:     incbin "../assets/pal256.bin"
     include "fs2_sintab10.i"
     include "fs2_audio.i"
     include "fs2_texgen.i"
+    include "af_vec_briefing.i"
 
     section sintab_p,data_p
     even

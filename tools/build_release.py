@@ -36,6 +36,9 @@ def build_profile(profile):
     os.makedirs(pkg_dir, exist_ok=True)
     os.makedirs(s_dir, exist_ok=True)
     shutil.copytree(ASSETS_DIR, os.path.join(pkg_dir, "assets"), dirs_exist_ok=True)
+    vec_dir = os.path.join(ROOT, "cutscenes_vec3d")
+    if os.path.isdir(vec_dir):
+        shutil.copytree(vec_dir, os.path.join(pkg_dir, "cutscenes_vec3d"), dirs_exist_ok=True)
 
     exe_path = os.path.join(pkg_dir, "AETHER_FALCON")
     slave_path = os.path.join(pkg_dir, "AetherFalcon.slave")

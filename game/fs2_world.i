@@ -21,8 +21,10 @@ fs2_render_space_skybox:
         and.w   #$ff,d0
         mulu.w  #320,d0
         lea     (a2,d0.l),a3
+        moveq   #0,d1
         move.w  d4,d1
-        and.w   #319,d1
+        divu.w  #320,d1
+        swap    d1
         moveq   #79,d2
 .sk_x:  move.b  (a3,d1.w),d3
         addq.w  #1,d1
