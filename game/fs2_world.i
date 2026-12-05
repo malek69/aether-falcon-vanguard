@@ -360,6 +360,7 @@ fs2_update_and_draw_world:
         jsr     draw_mesh_v2
         movem.l (sp)+,d7/a4
 
+        bsr.w   fs2_draw_iff_bracket
         cmp.w   fs2_locked_idx,d7
         bne.s   .sh_nx
         move.w  24(a4),fs2_tgt_hull
@@ -380,12 +381,7 @@ fs2_update_and_draw_world:
         bsr.w   fs2_update_and_draw_bolts
         bsr.w   fs2_draw_explosion_3d
         bsr.w   fs2_mission_director
-        tst.w   fs2_msg_timer
-        ble.s   .no_rad_hd
-        moveq   #0,d0
-        lea     chunky_buf+34*320+14,a3
-        jsr     af_draw_talking_head
-.no_rad_hd:
+
         movem.l (sp)+,d0-d7/a0-a5
         rts
 
@@ -2115,3 +2111,64 @@ af_e5:  dc.w -450,110,1300,120,$0101, 450,-100,1420,120,$0101, -80,90,1850,300,$
 af_wing_fleet:
         dc.w -520,130,980,160,$0100, 520,-120,1080,160,$0100, -280,-110,1220,150,$0100
         dc.w -680,210,1480,100,$0001, 680,-195,1580,100,$0001, -240,260,1720,110,$0001, 290,-240,1780,110,$0001
+
+; ============================================================================
+; Wyrazne ramki IFF wokol kazdego statku 3D: czerwona=wrog (1), zielona=sojusznik (0)
+; ============================================================================
+fs2_draw_iff_bracket:
+        movem.l d0-d4/a0-a1,-(sp)
+        lea     fs2_proj_verts,a1
+        move.w  (a1),d0                 ; sx pierwszego wierzcholka
+        move.w  2(a1),d1                ; sy
+        cmp.w   #20,d0
+        blt.w   .ib_dn
+        cmp.w   #292,d0
+        bgt.w   .ib_dn
+        cmp.w   #20,d1
+        blt.w   .ib_dn
+        cmp.w   #178,d1
+        bgt.w   .ib_dn
+
+        ; Kolor IFF: wróg (team==1) -> jasnoczerwony (190), sojusznik (team==0) -> zielony (158), stacja/brama -> blekit (156)
+        move.b  #156,d4
+        move.b  29(a4),d2
+        cmp.b   #1,d2
+        bne.s   .ib_al
+        move.b  #190,d4
+        bra.s   .ib_dr
+.ib_al: tst.b   d2
+        bne.s   .ib_dr
+        move.b  #158,d4
+
+.ib_dr: subq.w  #7,d0
+        subq.w  #7,d1
+        mulu.w  #320,d1
+        add.w   d0,d1
+        lea     chunky_buf,a0
+        adda.l  d1,a0
+        ; 4 narozniki ramki 15x15 px
+        move.b  d4,(a0)
+        move.b  d4,1(a0)
+        move.b  d4,2(a0)
+        move.b  d4,320(a0)
+        move.b  d4,640(a0)
+
+        move.b  d4,12(a0)
+        move.b  d4,13(a0)
+        move.b  d4,14(a0)
+        move.b  d4,334(a0)
+        move.b  d4,654(a0)
+
+        move.b  d4,12*320(a0)
+        move.b  d4,13*320(a0)
+        move.b  d4,14*320(a0)
+        move.b  d4,14*320+1(a0)
+        move.b  d4,14*320+2(a0)
+
+        move.b  d4,12*320+14(a0)
+        move.b  d4,13*320+14(a0)
+        move.b  d4,14*320+14(a0)
+        move.b  d4,14*320+12(a0)
+        move.b  d4,14*320+13(a0)
+.ib_dn: movem.l (sp)+,d0-d4/a0-a1
+        rts

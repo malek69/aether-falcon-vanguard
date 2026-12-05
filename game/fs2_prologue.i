@@ -530,7 +530,7 @@ fs2_stage_cmd_briefing:
         jsr     thea1200_read_peripherals
         jsr     pt_music
 
-        move.l  af_bg_cmd_ptr,a0
+        move.l  af_bg_hall_ptr,a0
         bsr.w   af_blit_bg_screen
 
         lea     chunky_buf+138*320+12,a0
@@ -604,53 +604,9 @@ fs2_stage_mis_briefing:
         jsr     thea1200_read_peripherals
         jsr     pt_music
 
-        move.l  af_bg_brief_ptr,a0
+        move.l  af_bg_hall_ptr,a0
         bsr.w   af_blit_bg_screen
         addq.w  #1,cam_yaw
-
-        ; Gorna ramka mapy taktycznej sektora (X=12..307, Y=36..132)
-        lea     chunky_buf+36*320+12,a0
-        move.w  #295,d0
-.mb_bh: move.b  #158,(a0,d0.w)
-        move.b  #158,96*320(a0,d0.w)
-        dbf     d0,.mb_bh
-        move.w  #96,d1
-.mb_bv: move.b  #158,(a0)
-        move.b  #158,295(a0)
-        adda.w  #320,a0
-        dbf     d1,.mb_bv
-
-        ; Osie skanera taktycznego w oknie podgladu (srodek X=160, Y=84)
-        lea     chunky_buf+84*320+24,a0
-        move.w  #271,d0
-.tm_hx: move.b  #146,(a0,d0.w)
-        dbf     d0,.tm_hx
-        lea     chunky_buf+42*320+160,a0
-        move.w  #84,d0
-.tm_vy: move.b  #146,(a0)
-        adda.w  #320,a0
-        dbf     d0,.tm_vy
-
-        ; Wektory kursu i pozycje jednostek na mapie taktycznej (TCS AETHER + eskadra VANE + Brama)
-        lea     chunky_buf+82*320+96,a0
-        bsr.w   af_draw_tac_dot_ally      ; TCS AETHER (sojusznik)
-        lea     chunky_buf+64*320+214,a0
-        bsr.w   af_draw_tac_dot_enemy     ; Korsarz Vane #1
-        lea     chunky_buf+98*320+228,a0
-        bsr.w   af_draw_tac_dot_enemy     ; Korsarz Vane #2
-        lea     chunky_buf+76*320+246,a0
-        bsr.w   af_draw_tac_dot_enemy     ; Krazownik / Korweta Vane
-
-        ; Pulsujacy kursor skanera wzdluz osi X
-        move.w  cam_yaw,d0
-        and.w   #127,d0
-        add.w   #96,d0
-        lea     chunky_buf+44*320,a0
-        adda.w  d0,a0
-        move.w  #80,d1
-.tm_sc: move.b  #156,(a0)
-        adda.w  #320,a0
-        dbf     d1,.tm_sc
 
         ; Dolna ramka tekstu odprawy (Y=138..244)
         lea     chunky_buf+138*320+12,a0
