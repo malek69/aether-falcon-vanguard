@@ -609,18 +609,18 @@ fs2_stage_mis_briefing:
         addq.w  #2,cam_yaw
         jsr     clear_zbuffer_v2
         move.w  cam_yaw,d0
-        move.w  #22,d1
+        move.w  #48,d1
         moveq   #0,d2
         lea     rot_m00,a1
         jsr     build_rot_matrix_3d
-        lea     fs2_mara_verts,a0
-        move.w  #fs2_mara_vert_count,d7
+        lea     fs2_capital_verts,a0
+        move.w  #fs2_capital_vert_count,d7
         lea     fs2_proj_verts,a1
         moveq   #0,d4
-        move.w  #-38,d5
-        move.w  #1480,d6
+        move.w  #-45,d5
+        move.w  #1850,d6
         jsr     transform_and_project_verts
-        lea     fs2_mara_mesh,a0
+        lea     fs2_capital_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
