@@ -617,8 +617,8 @@ fs2_stage_mis_briefing:
         move.w  #fs2_capital_vert_count,d7
         lea     fs2_proj_verts,a1
         moveq   #0,d4
-        move.w  #-45,d5
-        move.w  #1850,d6
+        move.w  #-620,d5
+        move.w  #3600,d6
         jsr     transform_and_project_verts
         lea     fs2_capital_mesh,a0
         lea     fs2_proj_verts,a1
