@@ -18,7 +18,7 @@ fs2_draw_cockpit_hud:
         lea     chunky_buf,a0
         move.b  #158,d0                 ; Domyslny turkusowy celownik HUD
         tst.b   target_locked
-        beq.s   .xh_dr
+        beq.w   .xh_dr
         move.b  #188,d0                 ; Czerwony lock-on!
         move.b  #190,108*320+150(a0)
         move.b  #190,108*320+151(a0)
@@ -32,6 +32,14 @@ fs2_draw_cockpit_hud:
         move.b  #190,124*320+169(a0)
         move.b  #190,124*320+170(a0)
         move.b  #190,123*320+170(a0)
+        tst.w   hit_marker_timer
+        ble.s   .xh_dr
+        subq.w  #1,hit_marker_timer
+        move.b  #95,d0
+        move.b  d0,114*320+158(a0)
+        move.b  d0,114*320+162(a0)
+        move.b  d0,118*320+158(a0)
+        move.b  d0,118*320+162(a0)
 .xh_dr: move.b  d0,111*320+160(a0)
         move.b  d0,112*320+160(a0)
         move.b  d0,120*320+160(a0)

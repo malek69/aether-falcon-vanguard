@@ -2097,6 +2097,7 @@ af_setup_sector_encounter:
         clr.w   30(a0)
         adda.w  #32,a0
         dbf     d1,.se_w2
+        bsr.w   fs2_target_nearest_enemy
         movem.l (sp)+,d0-d4/a0-a1
         rts
 
@@ -2134,11 +2135,11 @@ fs2_draw_iff_bracket:
         move.b  29(a4),d2
         cmp.b   #1,d2
         bne.s   .ib_al
-        move.b  #190,d4
+        move.b  #123,d4
         bra.s   .ib_dr
 .ib_al: tst.b   d2
         bne.s   .ib_dr
-        move.b  #158,d4
+        move.b  #148,d4
 
 .ib_dr: subq.w  #7,d0
         subq.w  #7,d1
