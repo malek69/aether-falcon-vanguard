@@ -910,7 +910,7 @@ fs2_update_and_draw_bolts:
 
 .ht_nx: lea     FS2_SHIP_SIZE(a2),a2
         dbf     d6,.ht_lp
-        bra.s   .proj_bolt
+        bra.w   .proj_bolt
 
 .chk_hit_pl:
         move.l  (a1),d0
@@ -918,17 +918,26 @@ fs2_update_and_draw_bolts:
         asr.l   #8,d0
         bpl.s   .pxp
         neg.w   d0
-.pxp:   cmp.w   #110,d0
+.pxp:   cmp.w   #95,d0
+        bgt.s   .proj_bolt
+        move.l  4(a1),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        bpl.s   .pyp
+        neg.w   d1
+.pyp:   cmp.w   #95,d1
         bgt.s   .proj_bolt
         move.l  8(a1),d2
         sub.l   cam_z,d2
         asr.l   #8,d2
         bpl.s   .pzp
         neg.w   d2
-.pzp:   cmp.w   #110,d2
+.pzp:   cmp.w   #95,d2
         bgt.s   .proj_bolt
         clr.w   18(a1)
-        subq.w  #8,player_shield
+        move.w  #5,screen_shake_cnt
+        jsr     fs2_play_laser_sfx
+        subq.w  #6,player_shield
         bpl.w   .bl_nx
         clr.w   player_shield
         subq.w  #8,player_hull
@@ -1038,10 +1047,19 @@ fs2_update_and_draw_bolts:
 
                 ; Rysuj ciagla, lita wiazke plazmowa (algorytm Bresenhama - zero przerw i kropek!)
         lea     chunky_buf,a0
-        move.b  #159,d2                 ; Cyjanowy laser Subach HL-7
+        ; Jasna glowica plazmowa (3x3 px) przy czubku pocisku, zeby bylo widac strzaly z daleka
+        move.w  fs2_by1,d0
+        mulu.w  #320,d0
+        add.w   fs2_bx1,d0
+        move.b  #95,(a0,d0.l)
+        move.b  #95,1(a0,d0.l)
+        move.b  #95,320(a0,d0.l)
+        move.b  #95,321(a0,d0.l)
+
+        move.b  #159,d2                 ; Cyjanowy laser gracza
         tst.b   20(a1)
         beq.s   .sc_ok
-        move.b  #190,d2                 ; Czerwony laser Shivan
+        move.b  #124,d2           ; Jaskrawopomaranczowy laser wroga
         cmp.b   #2,20(a1)
         bne.s   .sc_ok
         move.b  #188,d2                 ; Ognista rakieta MX-50
