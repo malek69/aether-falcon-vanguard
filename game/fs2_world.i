@@ -378,6 +378,7 @@ fs2_update_and_draw_world:
 .sh_nx: lea     FS2_SHIP_SIZE(a4),a4
         dbf     d7,.sh_lp
 
+        bsr.w   fs2_draw_space_dust
         bsr.w   fs2_update_and_draw_bolts
         bsr.w   fs2_draw_explosion_3d
         bsr.w   fs2_mission_director
@@ -510,33 +511,35 @@ fs2_update_shivan_ai:
         add.w   #180,d2                 ; drugi mysliwiec trzyma inny pulap Y
 .orb_ok:
 
-        ; Strefa bezpieczna < 650: natychmiastowe odepchniecie od kabiny!
-        cmp.w   #650,d6
+        ; Strefa mijania kabiny < 220: ostry unik po przelocie (fly-by!)
+        cmp.w   #220,d6
         bge.s   .dist_ok
         neg.w   d1
         neg.w   d2
         neg.w   d3
-        asr.w   #2,d1
+        asr.w   #1,d1
         asr.w   #2,d2
-        asr.w   #2,d3
+        asr.w   #1,d3
         add.w   d4,d1
         add.w   d5,d3
         bra.s   .clamp_v
 
 .dist_ok:
-        ; Strefa optymalna 650..1050: tylko plynny lot po orbicie (brak szarzowania na szybe!)
-        cmp.w   #1050,d6
+        ; Atak i szarza przelotowa 220..900: szybkie zblizanie z odchyleniem skrzydla
+        cmp.w   #900,d6
         bgt.s   .too_far
-        move.w  d4,d1
+        asr.w   #3,d1
         asr.w   #3,d2
-        move.w  d5,d3
+        asr.w   #3,d3
+        add.w   d4,d1
+        add.w   d5,d3
         bra.s   .clamp_v
 
 .too_far:
-        ; Daleko > 1050: spokojne zblizanie do strefy walki
-        asr.w   #4,d1
-        asr.w   #4,d2
-        asr.w   #6,d3
+        ; Posicig > 900: szybki dolot na pelnym ciagu
+        asr.w   #2,d1
+        asr.w   #3,d2
+        asr.w   #2,d3
         add.w   d4,d1
         add.w   d5,d3
 
@@ -2191,3 +2194,138 @@ fs2_draw_iff_bracket:
         move.b  d4,14*320+13(a0)
 .ib_dn: movem.l (sp)+,d0-d4/a0-a1
         rts
+
+; ============================================================================
+; Pyl kosmiczny 3D wokol kokpitu: smugi predkosci reagujace na lot i dopalacz
+; ============================================================================
+fs2_draw_space_dust:
+        movem.l d0-d7/a0-a2,-(sp)
+        lea     af_dust_seeds(pc),a1
+        lea     chunky_buf,a0
+        moveq   #27,d7                  ; 28 drobinek pylu 3D
+
+.ds_lp: ; Wylicz pozycje czasteczki wzgledem kamery zawinieta w szescian 512x512x512
+        move.w  (a1)+,d0
+        move.l  cam_x,d3
+        asr.l   #8,d3
+        asr.l   #6,d3
+        sub.w   d3,d0
+        and.w   #$1ff,d0
+        sub.w   #256,d0                 ; dx (-256..+255)
+
+        move.w  (a1)+,d1
+        move.l  cam_y,d3
+        asr.l   #8,d3
+        asr.l   #6,d3
+        sub.w   d3,d1
+        and.w   #$1ff,d1
+        sub.w   #256,d1                 ; dy (-256..+255)
+
+        move.w  (a1)+,d2
+        move.l  cam_z,d3
+        asr.l   #8,d3
+        asr.l   #6,d3
+        sub.w   d3,d2
+        and.w   #$1ff,d2
+        sub.w   #256,d2                 ; dz (-256..+255)
+
+        ; Obrot do ukladu kamery (cam_m00)
+        lea     cam_m00,a2
+        move.w  d0,d3
+        muls.w  (a2),d3
+        move.w  d1,d4
+        muls.w  2(a2),d4
+        add.l   d4,d3
+        move.w  d2,d4
+        muls.w  4(a2),d4
+        add.l   d4,d3
+        asr.l   #8,d3                   ; rx
+
+        move.w  d0,d4
+        muls.w  6(a2),d4
+        move.w  d1,d5
+        muls.w  8(a2),d5
+        add.l   d5,d4
+        move.w  d2,d5
+        muls.w  10(a2),d5
+        add.l   d5,d4
+        asr.l   #8,d4                   ; ry
+
+        move.w  d0,d5
+        muls.w  12(a2),d5
+        move.w  d1,d6
+        muls.w  14(a2),d6
+        add.l   d6,d5
+        move.w  d2,d6
+        muls.w  16(a2),d6
+        add.l   d6,d5
+        asr.l   #8,d5                   ; rz
+
+        cmp.w   #36,d5
+        blt.w   .ds_nx                  ; za kamera
+
+        ; Rzut perspektywiczny glowy drobinki
+        ext.l   d3
+        asl.l   #8,d3
+        divs.w  d5,d3
+        add.w   #160,d3                 ; sx1
+
+        ext.l   d4
+        asl.l   #8,d4
+        divs.w  d5,d4
+        add.w   #116,d4                 ; sy1
+
+        cmp.w   #26,d3
+        blt.w   .ds_nx
+        cmp.w   #292,d3
+        bgt.w   .ds_nx
+        cmp.w   #20,d4
+        blt.w   .ds_nx
+        cmp.w   #182,d4
+        bgt.w   .ds_nx
+
+        ; Rysuj glowe pylu (jasny punkt)
+        move.w  d4,d0
+        mulu.w  #320,d0
+        add.w   d3,d0
+        move.b  #254,(a0,d0.l)
+
+        ; Jesli statek leci szybko (ship_speed_val >= 4), dodaj smuge ruchu w strone krawedzi szyby!
+        move.w  ship_speed_val,d6
+        cmp.w   #4,d6
+        blt.s   .ds_nx
+        move.w  d3,d1
+        sub.w   #160,d1
+        asr.w   #3,d1
+        add.w   d3,d1                   ; sx2 (rozciagniecie radialne)
+        move.w  d4,d2
+        sub.w   #116,d2
+        asr.w   #3,d2
+        add.w   d4,d2                   ; sy2
+        cmp.w   #26,d1
+        blt.s   .ds_nx
+        cmp.w   #292,d1
+        bgt.s   .ds_nx
+        cmp.w   #20,d2
+        blt.s   .ds_nx
+        cmp.w   #182,d2
+        bgt.s   .ds_nx
+        mulu.w  #320,d2
+        add.w   d1,d2
+        move.b  #156,(a0,d2.l)
+        tst.b   boost_held
+        beq.s   .ds_nx
+        move.b  #255,(a0,d2.l)          ; Na dopalaczu smugi swieca pelna biela!
+
+.ds_nx: dbf     d7,.ds_lp
+        movem.l (sp)+,d0-d7/a0-a2
+        rts
+
+af_dust_seeds:
+        dc.w 45,112,78, -190,44,210, 130,-85,340, -65,190,415
+        dc.w 220,-140,95, -240,-60,180, 18,75,290, -115,-195,460
+        dc.w 175,215,150, -35,-110,375, 95,30,490, -210,145,60
+        dc.w 155,-220,255, -80,85,310, 245,160,400, -150,-35,125
+        dc.w 30,-175,220, -230,200,350, 110,135,440, -45,-240,85
+        dc.w 200,-20,320, -170,65,475, 70,240,165, -125,-155,270
+        dc.w 140,10,395, -25,170,110, 235,-95,430, -195,-125,205
