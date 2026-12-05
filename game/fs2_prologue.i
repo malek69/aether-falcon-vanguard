@@ -533,13 +533,13 @@ fs2_stage_cmd_briefing:
         move.l  af_bg_cmd_ptr,a0
         bsr.w   af_blit_bg_screen
 
-        lea     chunky_buf+36*320+12,a0
+        lea     chunky_buf+138*320+12,a0
         move.w  #295,d0
 .cb_bh: move.b  #158,(a0,d0.w)
-        move.b  #158,96*320(a0,d0.w)
-        move.b  #148,24*320(a0,d0.w)
+        move.b  #158,106*320(a0,d0.w)
+        move.b  #148,14*320(a0,d0.w)
         dbf     d0,.cb_bh
-        move.w  #96,d1
+        move.w  #106,d1
 .cb_bv: move.b  #158,(a0)
         move.b  #158,295(a0)
         adda.w  #320,a0
@@ -572,7 +572,7 @@ fs2_stage_cmd_briefing:
         jsr     fs2_draw_mini_text
 
         move.l  8(a1),a2
-        lea     chunky_buf+1173*320+76,a3
+        lea     chunky_buf+186*320+76,a3
         jsr     fs2_draw_mini_text
 
         move.l  12(a1),a2
@@ -606,35 +606,64 @@ fs2_stage_mis_briefing:
 
         move.l  af_bg_brief_ptr,a0
         bsr.w   af_blit_bg_screen
-        addq.w  #2,cam_yaw
-        jsr     clear_zbuffer_v2
-        move.w  cam_yaw,d0
-        move.w  #48,d1
-        moveq   #0,d2
-        lea     rot_m00,a1
-        jsr     build_rot_matrix_3d
-        lea     fs2_capital_verts,a0
-        move.w  #fs2_capital_vert_count,d7
-        lea     fs2_proj_verts,a1
-        moveq   #0,d4
-        move.w  #-620,d5
-        move.w  #3600,d6
-        jsr     transform_and_project_verts
-        lea     fs2_capital_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jsr     draw_mesh_v2
+        addq.w  #1,cam_yaw
 
+        ; Gorna ramka mapy taktycznej sektora (X=12..307, Y=36..132)
         lea     chunky_buf+36*320+12,a0
         move.w  #295,d0
-.mb_bh: move.b  #190,(a0,d0.w)
-        move.b  #190,96*320(a0,d0.w)
+.mb_bh: move.b  #158,(a0,d0.w)
+        move.b  #158,96*320(a0,d0.w)
         dbf     d0,.mb_bh
         move.w  #96,d1
-.mb_bv: move.b  #190,(a0)
-        move.b  #190,295(a0)
+.mb_bv: move.b  #158,(a0)
+        move.b  #158,295(a0)
         adda.w  #320,a0
         dbf     d1,.mb_bv
+
+        ; Osie skanera taktycznego w oknie podgladu (srodek X=160, Y=84)
+        lea     chunky_buf+84*320+24,a0
+        move.w  #271,d0
+.tm_hx: move.b  #146,(a0,d0.w)
+        dbf     d0,.tm_hx
+        lea     chunky_buf+42*320+160,a0
+        move.w  #84,d0
+.tm_vy: move.b  #146,(a0)
+        adda.w  #320,a0
+        dbf     d0,.tm_vy
+
+        ; Wektory kursu i pozycje jednostek na mapie taktycznej (TCS AETHER + eskadra VANE + Brama)
+        lea     chunky_buf+82*320+96,a0
+        bsr.w   af_draw_tac_dot_ally      ; TCS AETHER (sojusznik)
+        lea     chunky_buf+64*320+214,a0
+        bsr.w   af_draw_tac_dot_enemy     ; Korsarz Vane #1
+        lea     chunky_buf+98*320+228,a0
+        bsr.w   af_draw_tac_dot_enemy     ; Korsarz Vane #2
+        lea     chunky_buf+76*320+246,a0
+        bsr.w   af_draw_tac_dot_enemy     ; Krazownik / Korweta Vane
+
+        ; Pulsujacy kursor skanera wzdluz osi X
+        move.w  cam_yaw,d0
+        and.w   #127,d0
+        add.w   #96,d0
+        lea     chunky_buf+44*320,a0
+        adda.w  d0,a0
+        move.w  #80,d1
+.tm_sc: move.b  #156,(a0)
+        adda.w  #320,a0
+        dbf     d1,.tm_sc
+
+        ; Dolna ramka tekstu odprawy (Y=138..244)
+        lea     chunky_buf+138*320+12,a0
+        move.w  #295,d0
+.mb_th: move.b  #190,(a0,d0.w)
+        move.b  #190,106*320(a0,d0.w)
+        move.b  #186,14*320(a0,d0.w)
+        dbf     d0,.mb_th
+        move.w  #106,d1
+.mb_tv: move.b  #190,(a0)
+        move.b  #190,295(a0)
+        adda.w  #320,a0
+        dbf     d1,.mb_tv
 
         lea     fs2_mb_hdr,a2
         lea     chunky_buf+144*320+56,a3
@@ -975,4 +1004,28 @@ af_blit_bg_screen:
         move.w  #20479,d0
 .bb_lp: move.l  (a0)+,(a1)+
         dbf     d0,.bb_lp
+        rts
+
+af_draw_tac_dot_ally:
+        move.b  #158,(a0)
+        move.b  #158,1(a0)
+        move.b  #158,2(a0)
+        move.b  #158,320(a0)
+        move.b  #255,321(a0)
+        move.b  #158,322(a0)
+        move.b  #158,640(a0)
+        move.b  #158,641(a0)
+        move.b  #158,642(a0)
+        rts
+
+af_draw_tac_dot_enemy:
+        move.b  #190,(a0)
+        move.b  #190,1(a0)
+        move.b  #190,2(a0)
+        move.b  #190,320(a0)
+        move.b  #255,321(a0)
+        move.b  #190,322(a0)
+        move.b  #190,640(a0)
+        move.b  #190,641(a0)
+        move.b  #190,642(a0)
         rts
