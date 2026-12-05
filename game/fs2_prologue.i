@@ -617,8 +617,8 @@ fs2_stage_mis_briefing:
         move.w  #fs2_mara_vert_count,d7
         lea     fs2_proj_verts,a1
         moveq   #0,d4
-        move.w  #-55,d5
-        move.w  #780,d6
+        move.w  #-38,d5
+        move.w  #1480,d6
         jsr     transform_and_project_verts
         lea     fs2_mara_mesh,a0
         lea     fs2_proj_verts,a1
@@ -629,7 +629,6 @@ fs2_stage_mis_briefing:
         move.w  #295,d0
 .mb_bh: move.b  #190,(a0,d0.w)
         move.b  #190,96*320(a0,d0.w)
-        move.b  #186,24*320(a0,d0.w)
         dbf     d0,.mb_bh
         move.w  #96,d1
 .mb_bv: move.b  #190,(a0)
