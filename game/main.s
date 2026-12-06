@@ -29,9 +29,9 @@ start:
     move.b  #1,cam_3d_active
 
     lea     fs2_ships+6*32,a0
-    move.l  #480<<16,(a0)
-    move.l  #-50<<16,4(a0)
-    move.l  #1280<<16,8(a0)
+    move.l  #310<<16,(a0)
+    move.l  #-40<<16,4(a0)
+    move.l  #940<<16,8(a0)
     clr.l   12(a0)
     clr.w   16(a0)
     clr.l   18(a0)
@@ -57,9 +57,9 @@ start:
     move.w  #160,player_shield
 .rl_dn:
     lea     fs2_ships+5*32,a0
-    move.l  #-420<<16,(a0)
-    move.l  #60<<16,4(a0)
-    move.l  #1050<<16,8(a0)
+    move.l  #-260<<16,(a0)
+    move.l  #45<<16,4(a0)
+    move.l  #860<<16,8(a0)
     clr.l   12(a0)
     clr.w   16(a0)
     clr.l   18(a0)

@@ -809,7 +809,7 @@ fs2_mb_go:      dc.b "PRESS FIRE TO LAUNCH FIGHTER",0
 
         even
 af_sys_idx:     dc.b 0
-af_planet_vis:  dc.b 0
+af_planet_vis:  dc.b 1
 
         even
 af_br_m1_0: dc.l af_b1_0,af_b1_1,af_b1_2,af_b1_3,af_b1_4
