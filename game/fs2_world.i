@@ -214,17 +214,17 @@ fs2_update_and_draw_world:
         move.w  12(a4),d0
         ext.l   d0
         asl.l   #8,d0
-        asl.l   #4,d0
+        asl.l   #3,d0
         add.l   d0,(a4)
         move.w  14(a4),d0
         ext.l   d0
         asl.l   #8,d0
-        asl.l   #4,d0
+        asl.l   #3,d0
         add.l   d0,4(a4)
         move.w  16(a4),d0
         ext.l   d0
         asl.l   #8,d0
-        asl.l   #4,d0
+        asl.l   #3,d0
         add.l   d0,8(a4)
 
         move.w  user_yaw,-(sp)
@@ -501,10 +501,10 @@ fs2_update_shivan_ai:
 
         ; Skladowa boczna (kazdy mysliwiec ma wlasny kierunek orbity wg slotu d7!)
         move.w  d3,d4
-        asr.w   #3,d4
+        asr.w   #2,d4
         move.w  d1,d5
         neg.w   d5
-        asr.w   #3,d5
+        asr.w   #2,d5
         btst    #1,d7
         beq.s   .orb_ok
         neg.w   d4
@@ -513,7 +513,7 @@ fs2_update_shivan_ai:
 .orb_ok:
 
         ; Strefa mijania kabiny < 220: ostry unik po przelocie (fly-by!)
-        cmp.w   #220,d6
+        cmp.w   #520,d6
         bge.s   .dist_ok
         neg.w   d1
         neg.w   d2
