@@ -2037,9 +2037,9 @@ af_setup_sector_encounter:
         movem.l d0-d4/a0-a1,-(sp)
         lea     fs2_ships,a0
         moveq   #13,d0
-.se_cl: cmp.w   #5,d0
+.se_cl: cmp.w   #8,d0                   ; slot 5 = Stacja Orbitalna Coriolis 3D
         beq.s   .se_sk
-        cmp.w   #6,d0
+        cmp.w   #7,d0                   ; slot 6 = Brama Skokowa 3D
         beq.s   .se_sk
         clr.w   24(a0)
         clr.w   26(a0)
