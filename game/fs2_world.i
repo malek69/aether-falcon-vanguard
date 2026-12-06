@@ -127,55 +127,69 @@ fs2_update_and_draw_world:
         mulu.w  #150,d0
         add.l   d0,af_credits
 
-        ; Automatyczne dokowanie po bliskim podlocie (< 780) do Stacji Coriolis (typ 4) lub Bramy (typ 5)
+        ; Wyciszenie auto-doku po wyjsciu z terminala (zapobiega petli ponownego dokowania)
+        tst.w   af_dock_cd
+        beq.s   .chk_auto_d
+        subq.w  #1,af_dock_cd
+        bra.s   .chk_jump
+
+        ; Automatyczne dokowanie po bliskim podlocie (< 620) do Stacji Coriolis (typ 4) lub Bramy (typ 5)
 .chk_auto_d:
         moveq   #4,d0
         bsr.w   af_find_obj_by_type
-        cmp.l   #780,d0
+        cmp.l   #620,d0
         bgt.s   .chk_auto_g
+        move.w  #180,af_dock_cd
         jsr     af_dock_station_terminal
         bra.w   .chk_e
 .chk_auto_g:
         moveq   #5,d0
         bsr.w   af_find_obj_by_type
-        cmp.l   #780,d0
+        cmp.l   #620,d0
         bgt.s   .chk_jump
+        move.w  #180,af_dock_cd
         jsr     af_jumpgate_computer
         bra.w   .chk_e
 
-        ; Klawisz G ($24) = zaznacza Brame 3D; otwiera Komputer Skokow gdy sektor wyzwolony lub dystans <= 1400
+        ; Klawisz G ($24): 1. wcisniecie zaznacza Brame 3D; ponowne [G] lub podlot (< 1100) otwiera Komputer Skokow!
 .chk_jump:
         cmp.b   #$24,kbd_held_raw
         bne.s   .chk_dock
         move.b  #$ff,kbd_held_raw
         moveq   #5,d0
         bsr.w   af_find_obj_by_type
-        move.w  d1,fs2_locked_idx
-        cmp.w   #2,fs2_stage
-        bge.s   .do_jump
-        cmp.l   #1400,d0
+        cmp.w   fs2_locked_idx,d1
+        beq.s   .do_jump
+        cmp.l   #1100,d0
         ble.s   .do_jump
+        move.w  d1,fs2_locked_idx
         move.w  #12,fs2_msg_id
         move.w  #120,fs2_msg_timer
         bra.w   .no_tgt
 .do_jump:
+        move.w  d1,fs2_locked_idx
+        move.w  #180,af_dock_cd
         jsr     af_jumpgate_computer
         bra.w   .chk_e
 
-        ; Klawisz D ($22) = dokowanie w Stacji Coriolis (szuka obiektu typu 4, dystans < 850)
+        ; Klawisz D ($22): 1. wcisniecie zaznacza Stacje Coriolis; ponowne [D] lub podlot (< 1100) otwiera Hangar!
 .chk_dock:
         cmp.b   #$22,kbd_held_raw
         bne.s   .chk_e
         move.b  #$ff,kbd_held_raw
         moveq   #4,d0
         bsr.w   af_find_obj_by_type
-        cmp.l   #850,d0
+        cmp.w   fs2_locked_idx,d1
+        beq.s   .do_dock
+        cmp.l   #1100,d0
         ble.s   .do_dock
         move.w  d1,fs2_locked_idx
         move.w  #11,fs2_msg_id
         move.w  #120,fs2_msg_timer
         bra.w   .no_tgt
 .do_dock:
+        move.w  d1,fs2_locked_idx
+        move.w  #180,af_dock_cd
         jsr     af_dock_station_terminal
 
 .chk_e:
@@ -2076,6 +2090,7 @@ af_liberated_cnt: dc.w 0
 af_contracts_done: dc.w 0
 af_contract_state: dc.b 0,0
 af_scan_tick:   dc.w 0
+af_dock_cd:     dc.w 0
 af_sector_ctrl: dc.b 35,20,5,15,25,30
 af_wpn_level:   dc.b 0,0
         section code,code
