@@ -3,13 +3,13 @@
 <p align="right"><a href="README.md">Polski</a> | <strong>English</strong> | <a href="CHANGELOG_EN.md">Changelog</a> | <a href="archive_proto/">Archive v0.3.x</a></p>
 
 <div align="center">
-  <h1>AETHER FALCON: VANGUARD — v0.4.0.3</h1>
+  <h1>AETHER FALCON: VANGUARD — v0.4.0.4</h1>
   <p><strong>MC68040 Assembly 3D Space Combat Simulator for THEA1200 / Amiga 1200 AGA (320×256, 256 Colors)</strong></p>
 </div>
 
 ---
 
-## Downloads (`v0.4.0.3` — THEA1200)
+## Downloads (`v0.4.0.4` — THEA1200)
 
 | Build Profile (`--profile`) | Target Hardware | Release Packages |
 | :--- | :--- | :--- |
@@ -30,7 +30,11 @@ This project targets **THEA1200 (`MC68040 + Fast RAM + AGA`, full PAL `320×256`
 
 ---
 
-## What's New in `v0.4.0.3`
+## What's New in `v0.4.0.4`
+
+- **Unified 3D Intro, Squadron Hall & Briefing Style (`game/fs2_prologue.i`):** live orbiting *TCS Aether* 3D cruiser inside the Squadron Hall and high-contrast dark cyan HUD panels across all pre-mission screens.
+- **Seamless 360° Skybox & Glitch-Free `.MOD` Audio (`game/fs2_world.i`, `assets/mod_*.mod`):** true `320 px` modulo sky rotation and strict channel isolation (`AUD0–AUD2` music, `AUD3` SFX).
+- **Responsive 360° Turn Rate & Dogfight AI (`game/fs2_flight.i`, `game/fs2_world.i`):** 2× faster mouse turn rate (`2.5 s / 360°`), balanced enemy turn-around radius, and active Coriolis Station & Jumpgate 3D on mission start.
 
 - **Unified `-m68040` 3D AGA Engine (`game/main.s`, `engine/aura3d_v2.i`):**
   - Full 3-act 3D cinematic intro (*Year 2384 — **TCS Aether** carrying 40,000 souls under attack by **Kaelen Vane** corsairs*).
@@ -48,7 +52,7 @@ This project targets **THEA1200 (`MC68040 + Fast RAM + AGA`, full PAL `320×256`
 
 ---
 
-## Gallery `v0.4.0.3` (Custom 3D AGA Meshes, Coriolis Station & Jump Gate)
+## Gallery `v0.4.0.4` (Custom 3D AGA Meshes, Coriolis Station & Jump Gate)
 
 <table>
   <tr>

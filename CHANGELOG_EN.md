@@ -4,6 +4,14 @@
 
 ---
 
+## [v0.4.0.4] — 2026-12-06 (Unified 3D Hall & Briefing Visuals, Seamless 360° Sky & Combat Balance)
+### Added & Fixed
+- **Unified Pre-Mission Visuals (`game/fs2_prologue.i`):** replaced the static 2D hall background with a live orbiting 3D *TCS Aether* cruiser and added opaque dark HUD panels behind briefing text.
+- **Seamless 360° Skybox & Audio (`game/fs2_world.i`, `assets/mod_*.mod`):** replaced bitwise sky wrap with full `320 px` modulo division and isolated `.MOD` playback on `AUD0–AUD2` so `AUD3` SFX never interrupt music.
+- **Balanced Dogfight Turn Rate & Orbital Structures (`game/fs2_flight.i`, `game/fs2_world.i`):** doubled 360° mouse turn speed, increased enemy turn-around distance, and fixed Coriolis Station & Jumpgate 3D slot preservation.
+
+---
+
 ## [v0.4.0.3] — 2026-12-02 (Animated Talking Heads, AFSC Jump Gate Cutscene & Persistent Save/Load [S]/[L])
 ### Added
 - **Animated 48×48 Talking Heads (`assets/portraits.bin`, `game/fs2_prologue.i`):** lip-synced portraits of *Cdr. Elena Vance* and squadron officers on briefing screens and in-flight radio comms.

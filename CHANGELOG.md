@@ -4,6 +4,14 @@
 
 ---
 
+## [v0.4.0.4] — 2026-12-06 (Spójna Oprawa 3D Hali i Odpraw, Płynne Tło 360° & Balans Walki)
+### Dodano i poprawiono
+- **Spójna oprawa wizualna (`game/fs2_prologue.i`):** zastąpienie statycznego tła Hali Eskadry żywym widokiem krążownika *TCS Aether* 3D na orbicie oraz dodanie czarnych paneli pod oknami odpraw.
+- **Płynne niebo 360° i ciągła muzyka `.MOD` (`game/fs2_world.i`, `assets/mod_*.mod`):** usunięcie przeskoku obrotu nieba co 64 px (pełne modulo `320`) oraz przeniesienie wszystkich bloków muzycznych na kanały `AUD0–AUD2` (kanał `AUD3` wyłącznie dla SFX).
+- **Zbalansowana walka kołowa i obiekty orbitalne (`game/fs2_flight.i`, `game/fs2_world.i`):** 2× szybszy obrót 360° myszą, optymalny dystans nawrotu wrogich myśliwców oraz zachowanie slotów Stacji Coriolis 3D i Bramy Skokowej 3D podczas inicjalizacji sektora.
+
+---
+
 ## [v0.4.0.3] — 2026-12-02 (Animowane Portrety Postaci, Film Skoku AFSC & Trwały Zapis Postępu [S]/[L])
 ### Dodano
 - **Animowane „gadające głowy” 48×48 (`assets/portraits.bin`, `game/fs2_prologue.i`):** portret *Kmd. Eleny Vance* oraz oficerów eskadry z animacją ruchu ust na odprawach i w oknie łączności radiowej podczas lotu.
