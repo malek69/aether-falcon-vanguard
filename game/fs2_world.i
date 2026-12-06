@@ -143,16 +143,18 @@ fs2_update_and_draw_world:
         jsr     af_jumpgate_computer
         bra.w   .chk_e
 
-        ; Klawisz G ($24) = Komputer Skokow Bramy (szuka obiektu typu 5, dystans < 850)
+        ; Klawisz G ($24) = zaznacza Brame 3D; otwiera Komputer Skokow gdy sektor wyzwolony lub dystans <= 1400
 .chk_jump:
         cmp.b   #$24,kbd_held_raw
         bne.s   .chk_dock
         move.b  #$ff,kbd_held_raw
         moveq   #5,d0
         bsr.w   af_find_obj_by_type
-        cmp.l   #850,d0
-        ble.s   .do_jump
         move.w  d1,fs2_locked_idx
+        cmp.w   #2,fs2_stage
+        bge.s   .do_jump
+        cmp.l   #1400,d0
+        ble.s   .do_jump
         move.w  #12,fs2_msg_id
         move.w  #120,fs2_msg_timer
         bra.w   .no_tgt
@@ -205,7 +207,7 @@ fs2_update_and_draw_world:
 .t_step:dbf     d7,.nxt_t
         bra.s   .re_tgt
 
-        ; Jesli aktualny cel nie zyje LUB jest sojusznikiem / obiektem, namierz najblizszego zywego wroga!
+        ; Jesli aktualny cel nie zyje LUB jest sojusznikiem (type < 4 i team == 0), namierz najblizszego wroga!
 .chk_valid_t:
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
@@ -213,8 +215,8 @@ fs2_update_and_draw_world:
         lea     fs2_ships,a0
         tst.w   24(a0,d0.w)
         ble.s   .re_tgt
-        cmp.b   #4,28(a0,d0.w)          ; czy to Stacja Coriolis lub Brama (typ >= 4)?
-        bge.s   .re_tgt
+        cmp.b   #4,28(a0,d0.w)          ; Brama 3D (5) i Stacja Coriolis (4) zaznaczone recznie [G]/[D] pozostaja aktywne!
+        bge.s   .no_tgt
         cmp.b   #1,29(a0,d0.w)          ; czy to wrog (FACTION == 1)?
         beq.s   .no_tgt
 .re_tgt:bsr.w   fs2_target_nearest_enemy
@@ -265,6 +267,8 @@ fs2_update_and_draw_world:
         bsr.w   fs2_update_shivan_ai
 
 .mv_ship:
+        cmp.b   #4,28(a4)               ; Stacja Coriolis i Brama Skokowa 3D sa zakotwiczone w przestrzeni!
+        bge.s   .no_mv
         move.w  12(a4),d0
         ext.l   d0
         asl.l   #8,d0
@@ -281,7 +285,7 @@ fs2_update_and_draw_world:
         asl.l   #3,d0
         add.l   d0,8(a4)
 
-        move.w  user_yaw,-(sp)
+.no_mv: move.w  user_yaw,-(sp)
         move.w  user_pitch,-(sp)
         clr.w   user_yaw
         clr.w   user_pitch
@@ -642,84 +646,12 @@ fs2_update_shivan_ai:
 fs2_spawn_player_bolts:
         movem.l d0-d6/a0-a1,-(sp)
         lea     cam_m00,a0
-        move.w  12(a0),d1               ; domyslny kierunek przodu X
-        move.w  14(a0),d4               ; domyslny kierunek przodu Y
-        move.w  16(a0),d2               ; domyslny kierunek przodu Z
+        move.w  12(a0),d1               ; kierunek celownika X (bez auto-aimu!)
+        move.w  14(a0),d4               ; kierunek celownika Y
+        move.w  16(a0),d2               ; kierunek celownika Z
         asr.w   #1,d1
         asr.w   #1,d4
         asr.w   #1,d2
-
-        ; Jesli namierzony wrog zyje i jest przed dziobem (rz > 120), skieruj wiazki prosto w niego
-        move.w  #FS2_MAX_SHIPS-1,d0
-        sub.w   fs2_locked_idx,d0
-        lsl.w   #5,d0
-        lea     fs2_ships,a1
-        adda.w  d0,a1
-        tst.w   24(a1)
-        ble.w   .aim_ok
-        cmp.b   #4,28(a1)
-        bge.w   .aim_ok
-        cmp.b   #1,29(a1)
-        bne.w   .aim_ok
-
-        move.l  (a1),d0
-        sub.l   cam_x,d0
-        asr.l   #8,d0
-        asr.l   #6,d0                   ; dx
-        move.l  4(a1),d3
-        sub.l   cam_y,d3
-        asr.l   #8,d3
-        asr.l   #6,d3                   ; dy
-        move.l  8(a1),d5
-        sub.l   cam_z,d5
-        asr.l   #8,d5
-        asr.l   #6,d5                   ; dz
-
-        move.w  d0,-(sp)
-        move.w  d3,-(sp)
-        move.w  d5,-(sp)
-        muls.w  12(a0),d0
-        muls.w  14(a0),d3
-        add.l   d3,d0
-        muls.w  16(a0),d5
-        add.l   d5,d0
-        asr.l   #8,d0                   ; rz
-        move.w  (sp)+,d5
-        move.w  (sp)+,d3
-        cmp.w   #120,d0
-        blt.s   .no_aim
-        ; Kątowy stożek celownika (|rx| <= rz/8 i |ry| <= rz/8) -> lasery trafiają w środek celownika na każdym dystansie!
-        move.w  d0,d6
-        asr.w   #3,d6                   ; stożek = 1/8 dystansu (~7 stopni = dokładnie ramka celownika!)
-        move.w  2(sp),d1
-        bpl.s   .ax_ok
-        neg.w   d1
-.ax_ok: cmp.w   d6,d1
-        bgt.w   .no_aim
-        move.w  4(sp),d1
-        bpl.s   .ay_ok
-        neg.w   d1
-.ay_ok: cmp.w   d6,d1
-        ble.w   .aim_tgt
-.no_aim:addq.l  #2,sp
-        bra.w   .aim_ok
-
-.aim_tgt:
-        move.w  d0,-(sp)
-        move.w  d3,d4
-        ext.l   d4
-        asl.l   #7,d4
-        divs.w  (sp),d4
-        move.w  d5,d2
-        ext.l   d2
-        asl.l   #7,d2
-        divs.w  (sp),d2
-        move.w  2(sp),d1
-        ext.l   d1
-        asl.l   #7,d1
-        divs.w  (sp)+,d1
-        addq.l  #2,sp
-
 .aim_ok:
         ; Wektor prawego skrzydla bezposrednio z 1. wiersza macierzy kamery (m00, m01, m02)
         lea     cam_m00,a0
@@ -936,13 +868,17 @@ fs2_update_and_draw_bolts:
         bge.w   .ht_nx
         cmp.b   #1,29(a2)               ; trafiaj WYLACZNIE wrogow (team == 1), nigdy sojusznikow!
         bne.w   .ht_nx
-        move.l  (a1),d0
+        move.w  #55,d3                  ; scisly obrys mysliwca 3D
+        cmp.b   #2,28(a2)
+        blt.s   .hb_ok
+        move.w  #135,d3                 ; obrys duzego okretu (SD Lucifer)
+.hb_ok: move.l  (a1),d0
         sub.l   (a2),d0
         asr.l   #8,d0
         asr.l   #6,d0
         bpl.s   .dxp
         neg.w   d0
-.dxp:   cmp.w   #240,d0
+.dxp:   cmp.w   d3,d0
         bgt.w   .ht_nx
         move.l  4(a1),d1
         sub.l   4(a2),d1
@@ -950,7 +886,7 @@ fs2_update_and_draw_bolts:
         asr.l   #6,d1
         bpl.s   .dyp
         neg.w   d1
-.dyp:   cmp.w   #240,d1
+.dyp:   cmp.w   d3,d1
         bgt.w   .ht_nx
         move.l  8(a1),d2
         sub.l   8(a2),d2
@@ -958,7 +894,7 @@ fs2_update_and_draw_bolts:
         asr.l   #6,d2
         bpl.s   .dzp
         neg.w   d2
-.dzp:   cmp.w   #240,d2
+.dzp:   cmp.w   d3,d2
         bgt.w   .ht_nx
 
         clr.w   18(a1)
