@@ -77,8 +77,36 @@ def build_profile(profile):
     shutil.rmtree(tmp_w, ignore_errors=True)
     print(f"[OK] Gotowe: {zip_out} ({os.path.getsize(zip_out)//1024} KB) oraz {lha_out}")
 
+def verify_profile(profile):
+    cpu, defs, _ = PROFILES[profile]
+    tmp_w = tempfile.mkdtemp(prefix="af_verify_")
+    try:
+        exe_path = os.path.join(tmp_w, "AETHER_FALCON")
+        slave_path = os.path.join(tmp_w, "AetherFalcon.slave")
+        print(f"[*] Weryfikacja kompilacji {profile} ({cpu})...")
+        subprocess.run([
+            "vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-kick1hunks", "-sd", "-no-opt", "-nosym",
+            f"-I{GAME_DIR}", f"-I{ENG_DIR}",
+            os.path.join(GAME_DIR, "main.s"), "-o", exe_path
+        ], check=True)
+        subprocess.run([
+            "vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-nosym",
+            f"-I{ENG_DIR}",
+            os.path.join(ENG_DIR, "af_whdload_slave.s"), "-o", slave_path
+        ], check=True)
+        print(f"[OK] Weryfikacja {profile} zakończona pomyślnie.")
+    finally:
+        shutil.rmtree(tmp_w, ignore_errors=True)
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", default="thea1200_pl")
+    ap.add_argument("--all", action="store_true", help="Zbuduj lub zweryfikuj profile thea1200_pl oraz thea1200_en")
+    ap.add_argument("--verify", action="store_true", help="Tylko zweryfikuj kompilację bez tworzenia paczek ZIP/LHA")
     args = ap.parse_args()
-    build_profile(args.profile)
+    targets = ["thea1200_pl", "thea1200_en"] if args.all else [args.profile]
+    for t in targets:
+        if args.verify:
+            verify_profile(t)
+        else:
+            build_profile(t)

@@ -4,12 +4,13 @@
 
 ---
 
-## [v0.4.0.5] — 2026-12-06 (6-Sector Liberation Campaign, Auto-Docking & Jumpgate 3D, 1:1 Mouse Aim)
+## [v0.4.0.5] — 2026-12-06 (6-Sector Liberation Campaign, [T] Targeting & Faction Fix, Auto-Docking & Jumpgate 3D)
 ### Added & Fixed
-- **6-Sector Liberation Campaign Loop (`game/fs2_world.i`, `game/af_station_nav.i`, `game/fs2_hud.i`):** clearing a sector permanently marks the star system with an **`OK`** badge on the Jumpgate Computer (`[G]`), awards **`+300 CR`** (plus **`+150 CR`** per enemy kill), and triggers the final campaign victory once all **6/6 sectors** are liberated.
+- **6-Sector Liberation Campaign Loop (`game/fs2_world.i`, `game/af_station_nav.i`, `game/fs2_hud.i`):** clearing all hostile ships in a sector permanently marks the star system with an **`OK`** badge on the Jumpgate Computer (`[G]`), resets mission stage across hyperspace jumps, awards **`+300 CR`** (plus **`+150 CR`** per enemy kill), and triggers final victory once **6/6 sectors** are liberated.
+- **Strict Enemy Targeting `[T]` & Projectile Collision (`game/fs2_world.i`):** restored allied faction (`team=0`) to wingman *GTVA GTF Hercules*, excluded friendly ships and orbital structures from `[T]` target cycling and player weapon hit detection so fire exclusively damages hostile ships (`team=1`).
 - **Proximity Auto-Docking & Jumpgate Entry (`game/fs2_world.i`, `game/af_station_nav.i`):** flying close to the **3D Coriolis Orbital Station** or **3D Jumpgate** automatically opens the terminal (manual **`[D]`** / **`[G]`** keys with 360° guidance also remain active), while the Jumpgate structure stays stationary in orbit.
 - **Coriolis Orbital Hangar Terminal (`game/af_station_nav.i`):** interactive 3D hangar console with shield repairs, `1T` cargo trading across systems, **Plasma Cannons Mk.II** & **Shield Generator Mk.II** upgrades, and mercenary contracts (`+450 CR`).
-- **1:1 Direct Mouse Aim & Combat Tuning (`game/fs2_flight.i`, `game/fs2_world.i`):** responsive 1:1 mouse aiming without drift after stopping the mouse, `33%` initial cruise throttle, **`[T]`** target cycling restricted to living enemies, and a tightened aim cone requiring on-hull targeting.
+- **1:1 Direct Mouse Aim & Combat Tuning (`game/fs2_flight.i`, `game/fs2_world.i`):** responsive 1:1 mouse aiming without drift after stopping the mouse, `33%` initial cruise throttle, and a tightened aim cone requiring on-hull targeting.
 
 ---
 

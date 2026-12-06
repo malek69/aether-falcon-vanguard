@@ -198,12 +198,14 @@ fs2_update_and_draw_world:
         lea     fs2_ships,a0
         tst.w   24(a0,d0.w)
         ble.s   .t_step
-        cmp.b   #1,29(a0,d0.w)
+        cmp.b   #4,28(a0,d0.w)          ; pomin Stacje Coriolis i Brame Skokowa
+        bge.s   .t_step
+        cmp.b   #1,29(a0,d0.w)          ; czy to wrog (FACTION == 1)?
         beq.s   .no_tgt
 .t_step:dbf     d7,.nxt_t
-        bra.s   .no_tgt
+        bra.s   .re_tgt
 
-        ; Jesli aktualny cel nie zyje LUB nie jest wrogiem (ani stacja/brama), automatycznie namierz najblizszego wroga!
+        ; Jesli aktualny cel nie zyje LUB jest sojusznikiem / obiektem, namierz najblizszego zywego wroga!
 .chk_valid_t:
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
@@ -211,10 +213,10 @@ fs2_update_and_draw_world:
         lea     fs2_ships,a0
         tst.w   24(a0,d0.w)
         ble.s   .re_tgt
-        cmp.b   #1,29(a0,d0.w)          ; czy to wrog?
-        beq.s   .no_tgt
         cmp.b   #4,28(a0,d0.w)          ; czy to Stacja Coriolis lub Brama (typ >= 4)?
-        bge.s   .no_tgt
+        bge.s   .re_tgt
+        cmp.b   #1,29(a0,d0.w)          ; czy to wrog (FACTION == 1)?
+        beq.s   .no_tgt
 .re_tgt:bsr.w   fs2_target_nearest_enemy
 .no_tgt:
 
@@ -331,7 +333,9 @@ fs2_update_and_draw_world:
         move.w  #fs2_hercules_vert_count,d0
         lea     fs2_hercules_mesh,a3
         bra.s   .m_go
-.m_fen: lea     fs2_fenris_verts,a0
+.m_fen: cmp.b   #1,29(a4)               ; wroga Korweta -> model Shivan (capital)
+        beq.s   .m_cap
+        lea     fs2_fenris_verts,a0
         move.w  #fs2_fenris_vert_count,d0
         lea     fs2_fenris_mesh,a3
         bra.s   .m_go
@@ -417,6 +421,7 @@ fs2_update_and_draw_world:
         bne.s   .sh_nx
         move.w  24(a4),fs2_tgt_hull
         move.b  28(a4),fs2_tgt_type
+        move.b  29(a4),fs2_tgt_team
         move.l  8(a4),d0
         sub.l   cam_z,d0
         asr.l   #8,d0
@@ -451,6 +456,8 @@ fs2_target_nearest_enemy:
 
 .tn_lp: tst.w   24(a0)                  ; czy statek zyje?
         ble.s   .tn_nx
+        cmp.b   #4,28(a0)               ; pomin Stacje i Brame
+        bge.s   .tn_nx
         cmp.b   #1,29(a0)               ; czy to wrog (Shivan)?
         bne.s   .tn_nx
 
@@ -927,8 +934,8 @@ fs2_update_and_draw_bolts:
         ble.w   .ht_nx
         cmp.b   #4,28(a2)
         bge.w   .ht_nx
-        cmp.b   #2,28(a2)
-        beq.w   .ht_nx
+        cmp.b   #1,29(a2)               ; trafiaj WYLACZNIE wrogow (team == 1), nigdy sojusznikow!
+        bne.w   .ht_nx
         move.l  (a1),d0
         sub.l   (a2),d0
         asr.l   #8,d0
@@ -1496,7 +1503,8 @@ fs2_kills:      dc.w 0
 fs2_stage:      dc.w 0
 fs2_tgt_hull:   dc.w 100
 fs2_tgt_dist:   dc.w 520
-fs2_tgt_type:   dc.b 0,0
+fs2_tgt_type:   dc.b 0
+fs2_tgt_team:   dc.b 0
 fs2_boom_timer: dc.w 0
 fs2_boom_x:     dc.l 0
 fs2_boom_y:     dc.l 0
@@ -1521,7 +1529,7 @@ fs2_ships:
         ; Statek 3: GTVA GTF Hercules (skrzydlowy Alpha 2)
         dc.l    -320<<16, 95<<16, 640<<16
         dc.w    0, 0, 0, 16, 0, 0, 110, 110
-        dc.b    1, 1
+        dc.b    1, 0
         dc.w    0
         ; Statek 4: Shivan SD Lucifer (HP=0 na starcie -> wskakuje z nadprzestrzeni w Etapie 2!)
         dc.l    680<<16, -120<<16, 1850<<16
@@ -1892,53 +1900,64 @@ fs2_mission_director:
 
 .st_eval:
         move.w  fs2_stage,d0
+        cmp.w   #2,d0
+        bge.w   .md_dn
+
+        ; Policz WSZYSTKICH zywych wrogow w sektorze (type < 4, team == 1, HP > 0)
+        lea     fs2_ships,a0
+        moveq   #FS2_MAX_SHIPS-1,d1
+        moveq   #0,d2
+.md_cnt:tst.w   24(a0)
+        ble.s   .md_cn1
+        cmp.b   #4,28(a0)
+        bge.s   .md_cn1
+        cmp.b   #1,29(a0)
+        bne.s   .md_cn1
+        addq.w  #1,d2
+.md_cn1:adda.w  #FS2_SHIP_SIZE,a0
+        dbf     d1,.md_cnt
+
+        tst.w   d2
+        bgt.w   .md_dn                  ; dopoki zyje jakikolwiek wrog, czekaj
+
+        tst.w   d0
         bne.w   .chk_st1
 
-        ; ETAP 0: Sprawdz czy obaj zwiadowcy SF Mara (slot 0 i slot 2) zostali zniszczeni
+        ; ETAP 0 -> ETAP 1: Wszyscy zwiadowcy zniszczeni! Skok okretu flagowego SD LUCIFER (slot 4)
         lea     fs2_ships,a0
-        tst.w   24(a0)                  ; slot 0 HP
-        bgt.w   .md_dn
-        tst.w   2*FS2_SHIP_SIZE+24(a0)  ; slot 2 HP
-        bgt.w   .md_dn
-
-        ; Obaj zwiadowcy zniszczeni! Aktywuj Etap 1: Skok niszczyciela SD LUCIFER (slot 4)
         move.b  #3,4*FS2_SHIP_SIZE+28(a0)
         move.b  #1,4*FS2_SHIP_SIZE+29(a0)
         move.w  #1,fs2_stage
         move.w  #220,d1
         move.b  af_sys_idx,d0
-        cmp.b   #1,d0
+        and.w   #5,d0
+        cmp.b   #5,d0
+        bne.s   .bs_hp1
+        move.w  #480,d1
+.bs_hp1:cmp.b   #3,d0
         bne.s   .bs_hp2
-        move.w  #320,d1
-        bra.s   .bs_set
+        move.w  #420,d1
 .bs_hp2:cmp.b   #2,d0
         bne.s   .bs_set
-        move.w  #450,d1
+        move.w  #360,d1
 .bs_set:move.w  d1,4*FS2_SHIP_SIZE+24(a0)
         move.w  d1,4*FS2_SHIP_SIZE+26(a0)
         move.l  cam_x,d1
         add.l   #420<<16,d1
         move.l  d1,4*FS2_SHIP_SIZE(a0)
+        move.l  cam_y,d1
+        sub.l   #80<<16,d1
+        move.l  d1,4*FS2_SHIP_SIZE+4(a0)
         move.l  cam_z,d1
-        add.l   #1250<<16,d1
+        add.l   #1550<<16,d1
         move.l  d1,4*FS2_SHIP_SIZE+8(a0)
-        move.w  #11,fs2_msg_id
+        move.w  #2,fs2_msg_id
         move.w  #220,fs2_msg_timer
-        move.w  #18,fs2_boom_timer
-        move.l  4*FS2_SHIP_SIZE(a0),fs2_boom_x
-        move.l  4*FS2_SHIP_SIZE+4(a0),fs2_boom_y
-        move.l  4*FS2_SHIP_SIZE+8(a0),fs2_boom_z
-        jsr     fs2_play_boom_sfx
         bsr.w   fs2_target_nearest_enemy
-        bra.s   .md_dn
+        bra.w   .md_dn
 
 .chk_st1:
-        cmp.w   #1,d0
-        bne.s   .md_dn
-        ; ETAP 1: Sprawdz czy okret flagowy SD LUCIFER (slot 4) zostal zniszczony
-        lea     fs2_ships,a0
-        tst.w   4*FS2_SHIP_SIZE+24(a0)
-        bgt.w   .md_dn
+        ; ETAP 1 -> SEKTOR WYZWOLONY: Okret flagowy SD LUCIFER i eskorta zniszczone!
         moveq   #0,d1
         move.b  af_sys_idx,d1
         and.w   #5,d1
@@ -2155,6 +2174,7 @@ af_ht_txt:      dc.b "HYPERSPACE JUMP ENGAGED",0
 ; ============================================================================
 af_setup_sector_encounter:
         movem.l d0-d4/a0-a1,-(sp)
+        clr.w   fs2_stage
         lea     fs2_ships,a0
         moveq   #13,d0
 .se_cl: cmp.w   #8,d0                   ; slot 5 = Stacja Orbitalna Coriolis 3D
@@ -2208,19 +2228,19 @@ af_setup_sector_encounter:
         dbf     d1,.se_lp
 
         lea     fs2_ships,a0
-        clr.w   3*32+24(a0)             ; zero nieśmiertelnych botów w slocie 3
         bsr.w   fs2_target_nearest_enemy
         movem.l (sp)+,d0-d4/a0-a1
         rts
 
 af_enc_tab:     dc.l af_e0,af_e1,af_e2,af_e3,af_e4,af_e5
-; Format wpisu: dx, dy, dz, hp, (type<<8)|team (team 0=wrog, 1=sojusznik)
+; Format wpisu: dx, dy, dz, hp, (type<<8)|team (team 1=wrog, 0=sojusznik)
+; type: 0=Mara, 1=Hercules, 2=Fenris/Korweta, 3=Flagowiec/Boss
 af_e0:  dc.w -180,80,740,90,$0001, -780,-120,1850,520,$0200, 210,-75,860,90,$0001, -120,-90,940,90,$0001, 0,0,0,0,0
-af_e1:  dc.w -200,90,780,110,$0001, -780,-120,1850,520,$0200, 220,-85,900,110,$0001, -140,-95,980,110,$0001, 0,0,0,0,0
-af_e2:  dc.w 150,70,960,340,$0301, -780,-120,1850,520,$0200, -210,95,800,120,$0001, 200,-90,920,120,$0001, 0,0,0,0,0
-af_e3:  dc.w -210,95,780,110,$0001, -750,90,1850,520,$0200, 220,-90,880,110,$0001, -150,80,960,110,$0001, 0,0,0,0,0
-af_e4:  dc.w -190,85,780,110,$0001, -760,-90,1850,520,$0200, 210,-85,890,110,$0001, 180,95,970,110,$0001, 0,0,0,0,0
-af_e5:  dc.w -190,85,780,110,$0001, -780,-120,1850,520,$0200, 210,-85,890,110,$0001, 80,75,980,340,$0301, 0,0,0,0,0
+af_e1:  dc.w -200,90,780,110,$0001, -780,-120,1850,520,$0200, 220,-85,900,110,$0001, -140,-95,980,240,$0201, 0,0,0,0,0
+af_e2:  dc.w 150,70,960,380,$0301, -780,-120,1850,520,$0200, -210,95,800,120,$0001, 200,-90,920,260,$0201, 0,0,0,0,0
+af_e3:  dc.w -210,95,780,125,$0001, -750,90,1850,520,$0200, 220,-90,880,125,$0001, -150,80,960,420,$0301, 0,0,0,0,0
+af_e4:  dc.w -190,85,780,260,$0201, -760,-90,1850,520,$0200, 210,-85,890,130,$0001, 180,95,970,260,$0201, 0,0,0,0,0
+af_e5:  dc.w -190,85,780,280,$0201, -780,-120,1850,520,$0200, 210,-85,890,280,$0201, 80,75,980,550,$0301, 0,0,0,0,0
 af_wing_fleet:
         dc.w -420,110,820,110,$0101, 420,-100,880,110,$0101, -240,-95,960,110,$0101
         dc.w -480,160,1020,100,$0001, 480,-150,1080,100,$0001, -220,190,1140,100,$0001, 240,-180,1180,100,$0001
@@ -2242,8 +2262,10 @@ fs2_draw_iff_bracket:
         cmp.w   #178,d1
         bgt.w   .ib_dn
 
-        ; Kolor IFF: wróg (team==1) -> jasnoczerwony (190), sojusznik (team==0) -> zielony (158), stacja/brama -> blekit (156)
+        ; Kolor IFF: wróg (team==1) -> jasnoczerwony (123), stacja/brama (type>=4) -> blekit (156), sojusznik (team==0) -> zielony (158)
         move.b  #156,d4
+        cmp.b   #4,28(a4)
+        bge.s   .ib_dr
         move.b  29(a4),d2
         cmp.b   #1,d2
         bne.s   .ib_al
@@ -2251,7 +2273,7 @@ fs2_draw_iff_bracket:
         bra.s   .ib_dr
 .ib_al: tst.b   d2
         bne.s   .ib_dr
-        move.b  #148,d4
+        move.b  #158,d4
 
 .ib_dr: subq.w  #7,d0
         subq.w  #7,d1

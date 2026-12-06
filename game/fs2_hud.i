@@ -659,6 +659,9 @@ fs2_draw_hud_labels:
 .t_fen: cmp.b   #2,d0
         bne.s   .t_cap
         lea     fs2_lbl_fenr,a2
+        cmp.b   #1,fs2_tgt_team
+        bne.s   .t_drw
+        lea     fs2_lbl_corv,a2
         bra.s   .t_drw
 .t_cap: cmp.b   #3,d0
         bne.s   .t_cor
@@ -776,7 +779,13 @@ af_lbl_gat:     dc.b "BRAMA 3D",0
 af_lbl_gat:     dc.b "JUMPGATE",0
         ENDC
 fs2_lbl_fenr:   dc.b "AETHER",0
-fs2_lbl_cap:    dc.b "CORSAIR",0
+        IFD LANG_PL
+fs2_lbl_corv:   dc.b "KORWETA",0
+fs2_lbl_cap:    dc.b "FLAGOWIEC",0
+        ELSE
+fs2_lbl_corv:   dc.b "CORVETTE",0
+fs2_lbl_cap:    dc.b "FLAGSHIP",0
+        ENDC
 fs2_lbl_msl_rdy:dc.b "RAK GOT",0
 fs2_lbl_msl_fir:dc.b "RAK LOT",0
         even
