@@ -646,9 +646,107 @@ fs2_update_shivan_ai:
 fs2_spawn_player_bolts:
         movem.l d0-d6/a0-a1,-(sp)
         lea     cam_m00,a0
-        move.w  12(a0),d1               ; kierunek celownika X (bez auto-aimu!)
+        move.w  12(a0),d1               ; kierunek celownika X
         move.w  14(a0),d4               ; kierunek celownika Y
         move.w  16(a0),d2               ; kierunek celownika Z
+        asr.w   #1,d1
+        asr.w   #1,d4
+        asr.w   #1,d2
+
+        ; Zbieznosc wiazek TYLKO gdy celownik jest bezposrednio na obrysie namierzonego wroga (|rx|,|ry| <= rz/18)
+        move.w  #FS2_MAX_SHIPS-1,d0
+        sub.w   fs2_locked_idx,d0
+        lsl.w   #5,d0
+        lea     fs2_ships,a1
+        adda.w  d0,a1
+        tst.w   24(a1)
+        ble.w   .aim_ok
+        cmp.b   #4,28(a1)
+        bge.w   .aim_ok
+        cmp.b   #1,29(a1)
+        bne.w   .aim_ok
+
+        move.l  (a1),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0                   ; dx
+        move.l  4(a1),d3
+        sub.l   cam_y,d3
+        asr.l   #8,d3
+        asr.l   #6,d3                   ; dy
+        move.l  8(a1),d5
+        sub.l   cam_z,d5
+        asr.l   #8,d5
+        asr.l   #6,d5                   ; dz
+
+        ; Rzutuj wektor (dx,dy,dz) na uklad kamery: rx, ry, rz
+        move.w  d0,d6
+        muls.w  12(a0),d6
+        move.w  d3,d1
+        muls.w  14(a0),d1
+        add.l   d1,d6
+        move.w  d5,d1
+        muls.w  16(a0),d1
+        add.l   d1,d6
+        asr.l   #8,d6                   ; d6 = rz (glebokosc przed dziobem)
+        cmp.w   #90,d6
+        blt.w   .aim_restore
+
+        ; Limit stozka obrysu = rz / 16 (~3.5 stopnia = obrys kadluba w celowniku)
+        move.w  d6,-(sp)                ; (sp) = rz
+        asr.w   #4,d6                   ; d6 = rz / 16
+
+        ; Sprawdz |rx| <= rz/16
+        move.w  d0,d1
+        muls.w  (a0),d1
+        move.w  d3,d2
+        muls.w  2(a0),d2
+        add.l   d2,d1
+        move.w  d5,d2
+        muls.w  4(a0),d2
+        add.l   d2,d1
+        asr.l   #8,d1                   ; rx
+        bpl.s   .rx_p
+        neg.w   d1
+.rx_p:  cmp.w   d6,d1
+        bgt.s   .aim_pop
+
+        ; Sprawdz |ry| <= rz/16
+        move.w  d0,d1
+        muls.w  6(a0),d1
+        move.w  d3,d2
+        muls.w  8(a0),d2
+        add.l   d2,d1
+        move.w  d5,d2
+        muls.w  10(a0),d2
+        add.l   d2,d1
+        asr.l   #8,d1                   ; ry
+        bpl.s   .ry_p
+        neg.w   d1
+.ry_p:  cmp.w   d6,d1
+        bgt.s   .aim_pop
+
+        ; Celownik jest na obrysie wroga -> skieruj wiazki w srodek kadluba (zbieznosc dzialek)!
+        move.w  d3,d4
+        ext.l   d4
+        asl.l   #7,d4
+        divs.w  (sp),d4
+        move.w  d5,d2
+        ext.l   d2
+        asl.l   #7,d2
+        divs.w  (sp),d2
+        move.w  d0,d1
+        ext.l   d1
+        asl.l   #7,d1
+        divs.w  (sp)+,d1
+        bra.s   .aim_ok
+
+.aim_pop:
+        addq.l  #2,sp
+.aim_restore:
+        move.w  12(a0),d1
+        move.w  14(a0),d4
+        move.w  16(a0),d2
         asr.w   #1,d1
         asr.w   #1,d4
         asr.w   #1,d2
@@ -868,10 +966,10 @@ fs2_update_and_draw_bolts:
         bge.w   .ht_nx
         cmp.b   #1,29(a2)               ; trafiaj WYLACZNIE wrogow (team == 1), nigdy sojusznikow!
         bne.w   .ht_nx
-        move.w  #55,d3                  ; scisly obrys mysliwca 3D
+        move.w  #95,d3                  ; wywazony obrys mysliwca 3D
         cmp.b   #2,28(a2)
         blt.s   .hb_ok
-        move.w  #135,d3                 ; obrys duzego okretu (SD Lucifer)
+        move.w  #165,d3                 ; obrys duzego okretu (SD Lucifer)
 .hb_ok: move.l  (a1),d0
         sub.l   (a2),d0
         asr.l   #8,d0
