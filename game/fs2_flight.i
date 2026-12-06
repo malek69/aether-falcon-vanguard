@@ -65,109 +65,69 @@ fs2_flight_update_360:
         move.b  #1,ets_eng
 .kbd_done:
 
-        ; 2. Plynny, samocentrujacy drazek myszy (kompensacja 100% skoku z thea1200_hw.i -> 1/4 czulosci)
+        ; 2. Bezposrednie, precyzyjne celowanie mysza (1:1 z ruchem dloni, zero plywania po zatrzymaniu!)
+        move.w  #160,mouse_x
+        move.w  #116,mouse_y
+
         move.w  mouse_dx,d0
-        beq.s   .spring_x
-        sub.w   d0,mouse_x
-        asr.w   #2,d0
-        add.w   mouse_x,d0
-        cmp.w   #124,d0
-        bge.s   .mx1
-        move.w  #124,d0
-.mx1:   cmp.w   #196,d0
-        ble.s   .mx2
-        move.w  #196,d0
-.mx2:   move.w  d0,mouse_x
-        bra.s   .do_stick_y
-.spring_x:
-        move.w  mouse_x,d0
-        cmp.w   #160,d0
-        beq.s   .do_stick_y
-        blt.s   .sp_x_inc
-        subq.w  #2,d0
-        cmp.w   #160,d0
-        bge.s   .sp_x_ok
-        move.w  #160,d0
-        bra.s   .sp_x_ok
-.sp_x_inc:
-        addq.w  #2,d0
-        cmp.w   #160,d0
-        ble.s   .sp_x_ok
-        move.w  #160,d0
-.sp_x_ok:
-        move.w  d0,mouse_x
-
-.do_stick_y:
-        move.w  mouse_dy,d0
-        beq.s   .spring_y
-        sub.w   d0,mouse_y
-        asr.w   #2,d0
-        add.w   mouse_y,d0
-        cmp.w   #80,d0
-        bge.s   .my1
-        move.w  #80,d0
-.my1:   cmp.w   #152,d0
-        ble.s   .my2
-        move.w  #152,d0
-.my2:   move.w  d0,mouse_y
-        bra.s   .calc_ang
-.spring_y:
-        move.w  mouse_y,d0
-        cmp.w   #116,d0
-        beq.s   .calc_ang
-        blt.s   .sp_y_inc
-        subq.w  #2,d0
-        cmp.w   #116,d0
-        bge.s   .sp_y_ok
-        move.w  #116,d0
-        bra.s   .sp_y_ok
-.sp_y_inc:
-        addq.w  #2,d0
-        cmp.w   #116,d0
-        ble.s   .sp_y_ok
-        move.w  #116,d0
-.sp_y_ok:
-        move.w  d0,mouse_y
-
-.calc_ang:
-
-        move.w  mouse_x,d0
-        sub.w   #160,d0
-        move.w  d0,d1
-        bpl.s   .ax_p
-        neg.w   d1
-.ax_p:  cmp.w   #8,d1
-        ble.s   .no_yaw
-        asr.w   #2,d0                   ; dynamiczna predkosc katowa 10-bit (2.5s / 360 st.) (-4..+4 na 1024)
+        beq.s   .m_noyaw
+        asr.w   #1,d0
+        bne.s   .m_yw_ok
+        move.w  mouse_dx,d0
+.m_yw_ok:
+        cmp.w   #18,d0
+        ble.s   .m_yw_hi
+        move.w  #18,d0
+.m_yw_hi:
+        cmp.w   #-18,d0
+        bge.s   .m_yw_lo
+        move.w  #-18,d0
+.m_yw_lo:
         add.w   d0,cam_yaw_10
-        ; Plynne dążenie przechyłu ship_bank do docelowego kąta (bez skakania 0<->8!)
-        asl.w   #1,d0
+        ; Plynny przechyl skrzydel przy skrecie
         cmp.w   ship_bank,d0
         beq.s   .do_pt
         blt.s   .bk_dec
-        addq.w  #1,ship_bank
+        addq.w  #2,ship_bank
+        cmp.w   #14,ship_bank
+        ble.s   .do_pt
+        move.w  #14,ship_bank
         bra.s   .do_pt
-.bk_dec:subq.w  #1,ship_bank
+.bk_dec:subq.w  #2,ship_bank
+        cmp.w   #-14,ship_bank
+        bge.s   .do_pt
+        move.w  #-14,ship_bank
         bra.s   .do_pt
-.no_yaw:clr.w   yaw_acc
+.m_noyaw:
+        clr.w   yaw_acc
         tst.w   ship_bank
         beq.s   .do_pt
         blt.s   .bk_inc
-        subq.w  #1,ship_bank
+        subq.w  #2,ship_bank
+        bpl.s   .do_pt
+        clr.w   ship_bank
         bra.s   .do_pt
-.bk_inc:addq.w  #1,ship_bank
+.bk_inc:addq.w  #2,ship_bank
+        ble.s   .do_pt
+        clr.w   ship_bank
 
-.do_pt: move.w  mouse_y,d0
-        sub.w   #116,d0
-        move.w  d0,d1
-        bpl.s   .ay_p
-        neg.w   d1
-.ay_p:  cmp.w   #8,d1
-        ble.s   .no_pt
-        asr.w   #2,d0
+.do_pt: move.w  mouse_dy,d0
+        beq.s   .m_nopt
+        asr.w   #1,d0
+        bne.s   .m_pt_ok
+        move.w  mouse_dy,d0
+.m_pt_ok:
+        cmp.w   #16,d0
+        ble.s   .m_pt_hi
+        move.w  #16,d0
+.m_pt_hi:
+        cmp.w   #-16,d0
+        bge.s   .m_pt_lo
+        move.w  #-16,d0
+.m_pt_lo:
         add.w   d0,cam_pitch_10
         bra.s   .skip_ctrl
-.no_pt: clr.w   pitch_acc
+.m_nopt:clr.w   pitch_acc
 
 .skip_ctrl:
         clr.w   mouse_dx
@@ -180,8 +140,18 @@ fs2_flight_update_360:
         move.w  d0,user_yaw
         move.w  d0,cam_yaw
 
+        ; Ogranicz pochylenie gora/dol do -160..+160 (+-56 st.), aby uniknac przewrotu przez zenit!
         move.w  cam_pitch_10,d0
-        and.w   #$3ff,d0
+        cmp.w   #512,d0
+        blt.s   .pt_s
+        sub.w   #1024,d0
+.pt_s:  cmp.w   #160,d0
+        ble.s   .pt_hi
+        move.w  #160,d0
+.pt_hi: cmp.w   #-160,d0
+        bge.s   .pt_lo
+        move.w  #-160,d0
+.pt_lo: and.w   #$3ff,d0
         move.w  d0,cam_pitch_10
         lsr.w   #2,d0
         move.w  d0,user_pitch

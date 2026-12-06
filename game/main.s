@@ -26,6 +26,7 @@ start:
     clr.w   mouse_dx
     clr.w   mouse_dy
     move.b  #1,in_space_mode
+    move.b  #33,ship_throttle
     move.b  #1,cam_3d_active
 
     lea     fs2_ships+6*32,a0
@@ -69,6 +70,9 @@ start:
     move.b  #4,28(a0)
     move.b  #2,29(a0)
     clr.w   30(a0)
+    lea     fs2_ships,a0
+    clr.w   3*32+24(a0)             ; usun mylacego bota Hercules ze slotu 3
+    jsr     af_setup_sector_encounter
     bsr.w   af_setup_sector_encounter
     clr.w   user_yaw
     clr.w   user_pitch

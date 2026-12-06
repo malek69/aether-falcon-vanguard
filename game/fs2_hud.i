@@ -661,8 +661,16 @@ fs2_draw_hud_labels:
         lea     fs2_lbl_fenr,a2
         bra.s   .t_drw
 .t_cap: cmp.b   #3,d0
-        bne.s   .t_drw
+        bne.s   .t_cor
         lea     fs2_lbl_cap,a2
+        bra.s   .t_drw
+.t_cor: cmp.b   #4,d0
+        bne.s   .t_gat
+        lea     af_lbl_cor,a2
+        bra.s   .t_drw
+.t_gat: cmp.b   #5,d0
+        bne.s   .t_drw
+        lea     af_lbl_gat,a2
 .t_drw: lea     chunky_buf+230*320+224,a3
         bsr.w   fs2_draw_mini_text
         lea     fs2_lbl_msl_rdy,a2
@@ -760,7 +768,13 @@ fs2_lbl_left:   dc.b "GUN SHD ENG THR",0
 fs2_lbl_shd:    dc.b "TARCZA",0
 fs2_lbl_wpn:    dc.b "BRON",0
 fs2_lbl_mara:   dc.b "SF VANE",0
-fs2_lbl_herc:   dc.b "HERCULES",0
+fs2_lbl_herc:           dc.b "HERCULES",0
+af_lbl_cor:     dc.b "CORIOLIS",0
+        IFD LANG_PL
+af_lbl_gat:     dc.b "BRAMA 3D",0
+        ELSE
+af_lbl_gat:     dc.b "JUMPGATE",0
+        ENDC
 fs2_lbl_fenr:   dc.b "AETHER",0
 fs2_lbl_cap:    dc.b "CORSAIR",0
 fs2_lbl_msl_rdy:dc.b "RAK GOT",0
@@ -820,8 +834,16 @@ fs2_draw_radio_comms:
         lea     fs2_msg_3,a2
         bra.s   .m_pr
 .m4:    cmp.w   #4,d0
-        bne.s   .m_pr
+        bne.s   .m11
         lea     fs2_msg_4,a2
+        bra.s   .m_pr
+.m11:   cmp.w   #11,d0
+        bne.s   .m12
+        lea     af_nav_msg_1,a2
+        bra.s   .m_pr
+.m12:   cmp.w   #12,d0
+        bne.s   .m_pr
+        lea     af_nav_msg_2,a2
 .m_pr:  lea     chunky_buf+11*320+14,a3
         bsr.w   fs2_draw_mini_text
 .cm_dn: rts
@@ -830,6 +852,13 @@ fs2_msg_1:      dc.b "VANCE ATAKOWAC KORSARZY VANE",0
 fs2_msg_2:      dc.b "ALFA JEDEN RAKIETA ODPALONA",0
 fs2_msg_3:      dc.b "ALFA DWA CEL ZNISZCZONY",0
 fs2_msg_4:      dc.b "ALARM KRYTYCZNY STAN TARCZ",0
+        IFD LANG_PL
+af_nav_msg_1:   dc.b "DOLOT DO STACJI (<650) [T]",0
+af_nav_msg_2:   dc.b "DOLOT DO BRAMY (<650) [T]",0
+        ELSE
+af_nav_msg_1:   dc.b "FLY TO STATION (<650) [T]",0
+af_nav_msg_2:   dc.b "FLY TO JUMPGATE (<650) [T]",0
+        ENDC
         even
 
 fs2_draw_mission_obj:
@@ -848,7 +877,19 @@ fs2_draw_mission_obj:
         move.b  #146,9*320(a0,d0.w)
         dbf     d0,.ob_h
 
-        lea     fs2_obj_1,a2
+        cmp.b   #2,af_contract_state
+        bne.s   .ob_c1
+        lea     af_obj_c2,a2
+        bra.s   .ob_drw
+.ob_c1: cmp.b   #1,af_contract_state
+        bne.s   .ob_st
+        lea     af_obj_c1,a2
+        bra.s   .ob_drw
+.ob_st: cmp.w   #3,fs2_stage
+        bne.s   .ob_s1
+        lea     af_obj_clr,a2
+        bra.s   .ob_drw
+.ob_s1: lea     fs2_obj_1,a2
         tst.w   fs2_stage
         beq.s   .ob_drw
         lea     fs2_obj_2,a2
@@ -873,8 +914,19 @@ fs2_draw_mission_obj:
 fs2_lbl_esc:    dc.b "AETHER",0
         even
 
+        IFD LANG_PL
 fs2_obj_1:      dc.b "CEL ZNISZCZ ZWIADOWCOW KORSARZY VANE",0
 fs2_obj_2:      dc.b "CEL ZNISZCZ OKRET SD CORSAIR",0
+af_obj_clr:     dc.b "SEKTOR WYZWOLONY SKOCZ G DO KOLEJN",0
+af_obj_c1:      dc.b "KONTRAKT SKOCZ BRAMA G DO NOWEGO UKL",0
+af_obj_c2:      dc.b "KONTRAKT WYKONANY DOKUJ D PO 450CR",0
+        ELSE
+fs2_obj_1:      dc.b "OBJ DESTROY VANE RAIDER SCOUTS",0
+fs2_obj_2:      dc.b "OBJ DESTROY DESTROYER SD CORSAIR",0
+af_obj_clr:     dc.b "SECTOR LIBERATED JUMP G TO NEXT",0
+af_obj_c1:      dc.b "CONTRACT JUMP G TO TARGET SYSTEM",0
+af_obj_c2:      dc.b "CONTRACT DONE DOCK D FOR 450CR",0
+        ENDC
 fs2_msg_5:      dc.b "ALARM NISZCZYCIEL CORSAIR WCHODZI",0
         even
 

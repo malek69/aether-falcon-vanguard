@@ -10,8 +10,10 @@ fs2_render_space_skybox:
         beq.w   .sk_fb
         move.l  d0,a2
         lea     chunky_buf,a1
-        move.w  cam_yaw,d4
-        asl.w   #1,d4
+        move.w  cam_yaw_10,d4
+        and.w   #$3ff,d4
+        mulu.w  #5,d4
+        lsr.w   #3,d4                   ; dokladnie 0..639 = 2 x 320 px na pelne 360 st. (zero skoku!)
         move.w  cam_pitch,d5
         asl.w   #1,d5
         moveq   #0,d6
@@ -107,7 +109,7 @@ fs2_update_and_draw_world:
         ; Klawisz V ($34) = wezwanie statku wsparcia TCS Support (tarcze + rakiety 100%)
 .chk_sup:
         cmp.b   #$34,kbd_held_raw
-        bne.s   .chk_jump
+        bne.s   .chk_pay
         move.b  #$ff,kbd_held_raw
         move.w  af_max_shield,player_shield
         move.w  #256,weapon_energy
@@ -116,21 +118,63 @@ fs2_update_and_draw_world:
         move.w  #150,fs2_msg_timer
         jsr     fs2_play_laser_sfx
         bra.w   .chk_e
+        ; Wyplata +150 CR za kazde nowe zestrzelenie wroga
+.chk_pay:
+        move.w  fs2_kills,d0
+        sub.w   af_paid_kills,d0
+        ble.s   .chk_auto_d
+        add.w   d0,af_paid_kills
+        mulu.w  #150,d0
+        add.l   d0,af_credits
 
-        ; Klawisz G ($24) = Komputer Skokow Bramy Nadprzestrzennej (wybor 6 ukladow + przerywnik!)
+        ; Automatyczne dokowanie po bliskim podlocie (< 780) do Stacji Coriolis (typ 4) lub Bramy (typ 5)
+.chk_auto_d:
+        moveq   #4,d0
+        bsr.w   af_find_obj_by_type
+        cmp.l   #780,d0
+        bgt.s   .chk_auto_g
+        jsr     af_dock_station_terminal
+        bra.w   .chk_e
+.chk_auto_g:
+        moveq   #5,d0
+        bsr.w   af_find_obj_by_type
+        cmp.l   #780,d0
+        bgt.s   .chk_jump
+        jsr     af_jumpgate_computer
+        bra.w   .chk_e
+
+        ; Klawisz G ($24) = Komputer Skokow Bramy (szuka obiektu typu 5, dystans < 850)
 .chk_jump:
         cmp.b   #$24,kbd_held_raw
         bne.s   .chk_dock
         move.b  #$ff,kbd_held_raw
-        bsr.w   af_jumpgate_computer
+        moveq   #5,d0
+        bsr.w   af_find_obj_by_type
+        cmp.l   #850,d0
+        ble.s   .do_jump
+        move.w  d1,fs2_locked_idx
+        move.w  #12,fs2_msg_id
+        move.w  #120,fs2_msg_timer
+        bra.w   .no_tgt
+.do_jump:
+        jsr     af_jumpgate_computer
         bra.w   .chk_e
 
-        ; Klawisz D ($22) = dokowanie w Stacji Orbitalnej Coriolis
+        ; Klawisz D ($22) = dokowanie w Stacji Coriolis (szuka obiektu typu 4, dystans < 850)
 .chk_dock:
         cmp.b   #$22,kbd_held_raw
         bne.s   .chk_e
         move.b  #$ff,kbd_held_raw
-        bsr.w   af_dock_station_terminal
+        moveq   #4,d0
+        bsr.w   af_find_obj_by_type
+        cmp.l   #850,d0
+        ble.s   .do_dock
+        move.w  d1,fs2_locked_idx
+        move.w  #11,fs2_msg_id
+        move.w  #120,fs2_msg_timer
+        bra.w   .no_tgt
+.do_dock:
+        jsr     af_dock_station_terminal
 
 .chk_e:
         ; Klawisz E ($12) = auto-namierzanie najblizszego wroga
@@ -140,10 +184,11 @@ fs2_update_and_draw_world:
         bsr.w   fs2_target_nearest_enemy
         bra.s   .no_tgt
 
-        ; Klawisz T ($14) = reczne przelaczanie wszystkich statkow
+        ; Klawisz T ($14) = cykliczne przelaczanie WYLACZNIE zywych wrogow (FACTION == 1)
 .chk_tk:cmp.b   #$14,kbd_held_raw
         bne.s   .chk_valid_t
         move.b  #$ff,kbd_held_raw
+        moveq   #FS2_MAX_SHIPS-1,d7
 .nxt_t: subq.w  #1,fs2_locked_idx
         bpl.s   .chk_t
         move.w  #FS2_MAX_SHIPS-1,fs2_locked_idx
@@ -152,18 +197,25 @@ fs2_update_and_draw_world:
         lsl.w   #5,d0
         lea     fs2_ships,a0
         tst.w   24(a0,d0.w)
-        ble.s   .nxt_t
+        ble.s   .t_step
+        cmp.b   #1,29(a0,d0.w)
+        beq.s   .no_tgt
+.t_step:dbf     d7,.nxt_t
         bra.s   .no_tgt
 
-        ; Jesli aktualny cel nie zyje, automatycznie namierz najblizszego wroga
+        ; Jesli aktualny cel nie zyje LUB nie jest wrogiem (ani stacja/brama), automatycznie namierz najblizszego wroga!
 .chk_valid_t:
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
         lsl.w   #5,d0
         lea     fs2_ships,a0
         tst.w   24(a0,d0.w)
-        bgt.s   .no_tgt
-        bsr.w   fs2_target_nearest_enemy
+        ble.s   .re_tgt
+        cmp.b   #1,29(a0,d0.w)          ; czy to wrog?
+        beq.s   .no_tgt
+        cmp.b   #4,28(a0,d0.w)          ; czy to Stacja Coriolis lub Brama (typ >= 4)?
+        bge.s   .no_tgt
+.re_tgt:bsr.w   fs2_target_nearest_enemy
 .no_tgt:
 
         tst.w   fs2_fire_cd
@@ -254,7 +306,6 @@ fs2_update_and_draw_world:
         move.b  28(a4),d0
         cmp.b   #5,d0
         bne.s   .m_ngate
-        subq.w  #3,22(a4)               ; obrot pierścienia Bramy Skokowej
         lea     af_jumpgate_verts,a0
         move.w  #af_jumpgate_vert_count,d0
         lea     af_jumpgate_mesh,a3
@@ -396,7 +447,7 @@ fs2_target_nearest_enemy:
         lea     fs2_ships,a0
         moveq   #FS2_MAX_SHIPS-1,d7
         move.l  #$7fffffff,d6           ; minimalny dystans 3D
-        move.w  fs2_locked_idx,d5       ; domyslnie zachowaj obecny indeks
+        moveq   #-1,d5                  ; brak celu dopoki nie znajdziemy wroga
 
 .tn_lp: tst.w   24(a0)                  ; czy statek zyje?
         ble.s   .tn_nx
@@ -415,16 +466,15 @@ fs2_target_nearest_enemy:
         asr.l   #8,d1
         asr.l   #6,d1
         bpl.s   .dy_p
-        neg.w   d1
-.dy_p:  add.w   d1,d0
+        neg.l   d1
+.dy_p:  add.l   d1,d0
         move.l  8(a0),d2
         sub.l   cam_z,d2
         asr.l   #8,d2
         asr.l   #6,d2
         bpl.s   .dz_p
-        neg.w   d2
-.dz_p:  add.w   d2,d0
-        ext.l   d0
+        neg.l   d2
+.dz_p:  add.l   d2,d0
 
         cmp.l   d6,d0
         bge.s   .tn_nx
@@ -434,7 +484,12 @@ fs2_target_nearest_enemy:
 .tn_nx: lea     FS2_SHIP_SIZE(a0),a0
         dbf     d7,.tn_lp
 
-        move.w  d5,fs2_locked_idx
+        tst.w   d5
+        bpl.s   .tn_ok
+        moveq   #4,d0
+        bsr.w   af_find_obj_by_type
+        move.w  d1,d5
+.tn_ok: move.w  d5,fs2_locked_idx
         movem.l (sp)+,d0-d7/a0
         rts
 
@@ -571,7 +626,7 @@ fs2_update_shivan_ai:
         cmp.b   #1,29(a4)
         bne.s   .ai_dn
         move.w  30(a4),d0
-        and.w   #63,d0
+        and.w   #127,d0
         cmp.w   #20,d0
         bne.s   .ai_dn
         bsr.w   fs2_spawn_enemy_bolt
@@ -594,9 +649,11 @@ fs2_spawn_player_bolts:
         lea     fs2_ships,a1
         adda.w  d0,a1
         tst.w   24(a1)
-        ble.s   .aim_ok
+        ble.w   .aim_ok
+        cmp.b   #4,28(a1)
+        bge.w   .aim_ok
         cmp.b   #1,29(a1)
-        bne.s   .aim_ok
+        bne.w   .aim_ok
 
         move.l  (a1),d0
         sub.l   cam_x,d0
@@ -623,9 +680,22 @@ fs2_spawn_player_bolts:
         move.w  (sp)+,d5
         move.w  (sp)+,d3
         cmp.w   #120,d0
-        bge.s   .aim_tgt
-        addq.l  #2,sp
-        bra.s   .aim_ok
+        blt.s   .no_aim
+        ; Kątowy stożek celownika (|rx| <= rz/8 i |ry| <= rz/8) -> lasery trafiają w środek celownika na każdym dystansie!
+        move.w  d0,d6
+        asr.w   #3,d6                   ; stożek = 1/8 dystansu (~7 stopni = dokładnie ramka celownika!)
+        move.w  2(sp),d1
+        bpl.s   .ax_ok
+        neg.w   d1
+.ax_ok: cmp.w   d6,d1
+        bgt.w   .no_aim
+        move.w  4(sp),d1
+        bpl.s   .ay_ok
+        neg.w   d1
+.ay_ok: cmp.w   d6,d1
+        ble.w   .aim_tgt
+.no_aim:addq.l  #2,sp
+        bra.w   .aim_ok
 
 .aim_tgt:
         move.w  d0,-(sp)
@@ -855,15 +925,17 @@ fs2_update_and_draw_bolts:
         moveq   #FS2_MAX_SHIPS-1,d6
 .ht_lp: tst.w   24(a2)
         ble.w   .ht_nx
-        cmp.b   #1,29(a2)
-        bne.w   .ht_nx
+        cmp.b   #4,28(a2)
+        bge.w   .ht_nx
+        cmp.b   #2,28(a2)
+        beq.w   .ht_nx
         move.l  (a1),d0
         sub.l   (a2),d0
         asr.l   #8,d0
         asr.l   #6,d0
         bpl.s   .dxp
         neg.w   d0
-.dxp:   cmp.w   #320,d0
+.dxp:   cmp.w   #240,d0
         bgt.w   .ht_nx
         move.l  4(a1),d1
         sub.l   4(a2),d1
@@ -871,7 +943,7 @@ fs2_update_and_draw_bolts:
         asr.l   #6,d1
         bpl.s   .dyp
         neg.w   d1
-.dyp:   cmp.w   #320,d1
+.dyp:   cmp.w   #240,d1
         bgt.w   .ht_nx
         move.l  8(a1),d2
         sub.l   8(a2),d2
@@ -879,7 +951,7 @@ fs2_update_and_draw_bolts:
         asr.l   #6,d2
         bpl.s   .dzp
         neg.w   d2
-.dzp:   cmp.w   #320,d2
+.dzp:   cmp.w   #240,d2
         bgt.w   .ht_nx
 
         clr.w   18(a1)
@@ -904,12 +976,12 @@ fs2_update_and_draw_bolts:
         move.w  #3,fs2_msg_id
         jsr     fs2_play_voice_kill
         move.w  #140,fs2_msg_timer
+        clr.w   24(a2)
         bsr.w   fs2_target_nearest_enemy
         jsr     fs2_play_boom_sfx
         move.l  (a2),fs2_boom_x
         move.l  4(a2),fs2_boom_y
         move.l  8(a2),fs2_boom_z
-        clr.w   24(a2)
         bra.w   .bl_nx
 
 .ht_nx: lea     FS2_SHIP_SIZE(a2),a2
@@ -1271,6 +1343,43 @@ fs2_draw_target_and_lead:
         bra.w   .ld_end
 
 .off_screen:
+        ; Wylicz prawdziwy kierunek celu w ukladzie kamery (rx, ry), nawet gdy cel jest za kamera (rz <= 0)!
+        movem.l d2-d6/a2,-(sp)
+        move.l  (a4),d3
+        sub.l   cam_x,d3
+        asr.l   #8,d3
+        asr.l   #6,d3
+        move.l  4(a4),d4
+        sub.l   cam_y,d4
+        asr.l   #8,d4
+        asr.l   #6,d4
+        move.l  8(a4),d5
+        sub.l   cam_z,d5
+        asr.l   #8,d5
+        asr.l   #6,d5
+        lea     cam_m00,a2
+        move.w  d3,d0
+        muls.w  (a2),d0
+        move.w  d4,d1
+        muls.w  2(a2),d1
+        add.l   d1,d0
+        move.w  d5,d1
+        muls.w  4(a2),d1
+        add.l   d1,d0
+        asr.l   #8,d0                   ; rx (+ prawo, - lewo)
+        move.w  d3,d1
+        muls.w  6(a2),d1
+        move.w  d4,d2
+        muls.w  8(a2),d2
+        add.l   d2,d1
+        move.w  d5,d2
+        muls.w  10(a2),d2
+        add.l   d2,d1
+        asr.l   #8,d1                   ; ry (+ gora, - dol)
+        neg.w   d1
+        add.w   #160,d0
+        add.w   #116,d1
+        movem.l (sp)+,d2-d6/a2
         cmp.w   #24,d0
         bge.s   .ox1
         move.w  #24,d0
@@ -1411,8 +1520,8 @@ fs2_ships:
         dc.w    0
         ; Statek 3: GTVA GTF Hercules (skrzydlowy Alpha 2)
         dc.l    -320<<16, 95<<16, 640<<16
-        dc.w    0, 0, 0, 16, 0, 0, 150, 150
-        dc.b    1, 0
+        dc.w    0, 0, 0, 16, 0, 0, 110, 110
+        dc.b    1, 1
         dc.w    0
         ; Statek 4: Shivan SD Lucifer (HP=0 na starcie -> wskakuje z nadprzestrzeni w Etapie 2!)
         dc.l    680<<16, -120<<16, 1850<<16
@@ -1776,25 +1885,10 @@ fs2_mission_director:
         movem.l d0-d2/a0,-(sp)
         lea     fs2_ships,a0
 
-        ; Co 45 klatek wrogowie zadaja obrazenia krazownikowi GTC Fenris (slot 1), jesli jeszcze zyja!
-        move.w  vbl_tick+2,d0
-        and.w   #63,d0
-        bne.s   .chk_fen_hp
-        tst.w   24(a0)                  ; czy SF Mara #1 zyje?
-        bgt.s   .hit_fen
-        tst.w   2*FS2_SHIP_SIZE+24(a0)  ; czy SF Mara #2 zyje?
-        bgt.s   .hit_fen
-        tst.w   4*FS2_SHIP_SIZE+24(a0)  ; czy SD Lucifer zyje?
-        ble.s   .chk_fen_hp
-.hit_fen:
-        subq.w  #8,1*FS2_SHIP_SIZE+24(a0) ; krazownik traci kadlub pod ostrzalem!
-
-.chk_fen_hp:
-        ; Jesli krazownik GTC Fenris (slot 1) zostal zniszczony -> porazka misji!
-        tst.w   1*FS2_SHIP_SIZE+24(a0)
-        bgt.s   .st_eval
-        clr.w   player_shield           ; wyzwala ekran porazki misji!
-        bra.w   .md_dn
+        ; Krazownik AETHER nie wywoluje nagłego Game Over podczas swobodnego lotu i dokowania
+        cmp.w   #100,1*FS2_SHIP_SIZE+24(a0)
+        bge.s   .st_eval
+        move.w  #100,1*FS2_SHIP_SIZE+24(a0)
 
 .st_eval:
         move.w  fs2_stage,d0
@@ -1808,6 +1902,8 @@ fs2_mission_director:
         bgt.w   .md_dn
 
         ; Obaj zwiadowcy zniszczeni! Aktywuj Etap 1: Skok niszczyciela SD LUCIFER (slot 4)
+        move.b  #3,4*FS2_SHIP_SIZE+28(a0)
+        move.b  #1,4*FS2_SHIP_SIZE+29(a0)
         move.w  #1,fs2_stage
         move.w  #220,d1
         move.b  af_sys_idx,d0
@@ -1826,7 +1922,7 @@ fs2_mission_director:
         move.l  cam_z,d1
         add.l   #1250<<16,d1
         move.l  d1,4*FS2_SHIP_SIZE+8(a0)
-        move.w  #5,fs2_msg_id
+        move.w  #11,fs2_msg_id
         move.w  #220,fs2_msg_timer
         move.w  #18,fs2_boom_timer
         move.l  4*FS2_SHIP_SIZE(a0),fs2_boom_x
@@ -1843,7 +1939,26 @@ fs2_mission_director:
         lea     fs2_ships,a0
         tst.w   4*FS2_SHIP_SIZE+24(a0)
         bgt.w   .md_dn
-        move.w  #2,fs2_stage            ; Etap 2 -> wyzwala ekran zwyciestwa misji!
+        moveq   #0,d1
+        move.b  af_sys_idx,d1
+        and.w   #5,d1
+        lea     af_sector_ctrl,a0
+        tst.b   (a0,d1.w)
+        beq.s   .sec_alr
+        clr.b   (a0,d1.w)
+        addq.w  #1,af_liberated_cnt
+        add.l   #300,af_credits
+.sec_alr:
+        cmp.w   #6,af_liberated_cnt
+        blt.s   .sec_clr
+        move.w  #2,fs2_stage
+        jsr     af_save_progress_disk
+        bra.w   .md_dn
+.sec_clr:
+        move.w  #3,fs2_stage
+        move.w  #1,fs2_msg_id
+        move.w  #240,fs2_msg_timer
+        jsr     af_save_progress_disk
 .md_dn: movem.l (sp)+,d0-d2/a0
         rts
 
@@ -1851,28 +1966,62 @@ fs2_mission_director:
 ; ============================================================================
 ; TERMINAL PORTU ORBITALNEGO CORIOLIS ([D]) — SERWIS & ULEPSZENIA
 ; ============================================================================
-af_dock_station_terminal:
-        movem.l d0-d1,-(sp)
-        move.w  #160,af_max_shield
-        move.w  #160,player_shield
-        move.w  #256,weapon_energy
-        clr.w   fs2_msl_cd
-        cmp.w   #2,fs2_kills
-        blt.s   .dk_sv
-        move.b  #1,af_wpn_level
-.dk_sv: move.w  #1,fs2_msg_id
-        move.w  #180,fs2_msg_timer
-        jsr     fs2_play_laser_sfx
-        jsr     af_save_progress_disk
-        movem.l (sp)+,d0-d1
+
+
+; ============================================================================
+; Znajdz obiekt typu d0.b (4=Coriolis, 5=Brama) w fs2_ships
+; Zwraca: d0.l = dystans 3D (lub $7fffffff), d1.w = fs2_locked_idx
+; ============================================================================
+af_find_obj_by_type:
+        movem.l d2-d5/a0,-(sp)
+        move.b  d0,d4
+        move.l  #$7fffffff,d0
+        move.w  fs2_locked_idx,d1
+        lea     fs2_ships,a0
+        moveq   #FS2_MAX_SHIPS-1,d5
+.fo_lp: tst.w   24(a0)
+        ble.s   .fo_nx
+        cmp.b   28(a0),d4
+        bne.s   .fo_nx
+        move.l  (a0),d2
+        sub.l   cam_x,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        bpl.s   .fx_p
+        neg.l   d2
+.fx_p:  move.l  4(a0),d3
+        sub.l   cam_y,d3
+        asr.l   #8,d3
+        asr.l   #6,d3
+        bpl.s   .fy_p
+        neg.l   d3
+.fy_p:  add.l   d3,d2
+        move.l  8(a0),d3
+        sub.l   cam_z,d3
+        asr.l   #8,d3
+        asr.l   #6,d3
+        bpl.s   .fz_p
+        neg.l   d3
+.fz_p:  add.l   d3,d2
+        move.l  d2,d0
+        move.w  d5,d1
+        bra.s   .fo_dn
+.fo_nx: adda.w  #32,a0
+        dbf     d5,.fo_lp
+.fo_dn: movem.l (sp)+,d2-d5/a0
         rts
 
+        include "af_station_nav.i"
         section fastram_data,data
         even
 af_max_shield:  dc.w 100
 af_credits:     dc.l 800
 af_cargo_tons:  dc.w 2
 af_paid_kills:  dc.w 0
+af_hangar_rot:  dc.w 0
+af_liberated_cnt: dc.w 0
+af_contracts_done: dc.w 0
+af_contract_state: dc.b 0,0
 af_scan_tick:   dc.w 0
 af_sector_ctrl: dc.b 35,20,5,15,25,30
 af_wpn_level:   dc.b 0,0
@@ -1882,41 +2031,12 @@ af_wpn_level:   dc.b 0,0
 ; ============================================================================
 ; KOMPUTER SKOKOW BRAMY NADPRZESTRZENNEJ ([G]) — 6 UKLADOW GWIEZDNYCH
 ; ============================================================================
-af_jumpgate_computer:
-        movem.l d0-d1/a0,-(sp)
-        addq.b  #1,af_sys_idx
-        cmp.b   #6,af_sys_idx
-        blt.s   .jg_go
-        clr.b   af_sys_idx
-.jg_go: bsr.w   af_play_hyperspace_tunnel
-        lea     fs2_ships,a0
-        move.l  cam_x,d1
-        sub.l   #420<<16,d1
-        move.l  d1,5*32(a0)
-        move.l  cam_z,d1
-        add.l   #1100<<16,d1
-        move.l  d1,5*32+8(a0)
-        move.l  cam_x,d1
-        add.l   #460<<16,d1
-        move.l  d1,6*32(a0)
-        move.l  cam_z,d1
-        add.l   #1250<<16,d1
-        move.l  d1,6*32+8(a0)
-        clr.w   fs2_stage
-        bsr.w   af_setup_sector_encounter
-        move.w  #1,fs2_msg_id
-        move.w  #200,fs2_msg_timer
-        movem.l (sp)+,d0-d1/a0
-        rts
-
 ; ============================================================================
 ; Kinowy 45-klatkowy tunel skoku nadprzestrzennego (Brama Skokowa [G])
 ; ============================================================================
 af_play_hyperspace_tunnel:
         ; Najpierw odtworz pelny filmik wektorowy skoku Eon (AFSC)!
-        jsr     af_play_vector_jump
         movem.l d0-d7/a0-a3,-(sp)
-        jsr     fs2_play_laser_sfx
         moveq   #44,d7
 .ht_lp: movem.l d7,-(sp)
         jsr     wait_vbl
@@ -2087,21 +2207,23 @@ af_setup_sector_encounter:
         adda.w  #32,a0
         dbf     d1,.se_lp
 
+        lea     fs2_ships,a0
+        clr.w   3*32+24(a0)             ; zero nieśmiertelnych botów w slocie 3
         bsr.w   fs2_target_nearest_enemy
         movem.l (sp)+,d0-d4/a0-a1
         rts
 
 af_enc_tab:     dc.l af_e0,af_e1,af_e2,af_e3,af_e4,af_e5
 ; Format wpisu: dx, dy, dz, hp, (type<<8)|team (team 0=wrog, 1=sojusznik)
-af_e0:  dc.w -220,110,1150,110,$0101, 260,-95,1450,110,$0101, -820,-140,2100,520,$0200, 0,0,0,0,0, 0,0,0,0,0
-af_e1:  dc.w -260,130,1200,140,$0101, 280,-110,1500,140,$0101, -780,-120,1950,520,$0200, 0,0,0,0,0, 0,0,0,0,0
-af_e2:  dc.w 180,85,1750,420,$0301, -290,140,1350,150,$0101, -820,-130,2050,520,$0200, 0,0,0,0,0, 0,0,0,0,0
-af_e3:  dc.w -310,150,1200,120,$0101, 310,-140,1380,120,$0101, -750,90,1900,520,$0200, 0,0,0,0,0, 0,0,0,0,0
-af_e4:  dc.w -760,-90,1850,520,$0200, -240,120,1300,130,$0101, 250,-110,1480,130,$0101, 0,0,0,0,0, 0,0,0,0,0
-af_e5:  dc.w -230,110,1250,130,$0101, 240,-105,1420,130,$0101, 80,95,1850,380,$0301, 0,0,0,0,0, 0,0,0,0,0
+af_e0:  dc.w -180,80,740,90,$0001, -780,-120,1850,520,$0200, 210,-75,860,90,$0001, -120,-90,940,90,$0001, 0,0,0,0,0
+af_e1:  dc.w -200,90,780,110,$0001, -780,-120,1850,520,$0200, 220,-85,900,110,$0001, -140,-95,980,110,$0001, 0,0,0,0,0
+af_e2:  dc.w 150,70,960,340,$0301, -780,-120,1850,520,$0200, -210,95,800,120,$0001, 200,-90,920,120,$0001, 0,0,0,0,0
+af_e3:  dc.w -210,95,780,110,$0001, -750,90,1850,520,$0200, 220,-90,880,110,$0001, -150,80,960,110,$0001, 0,0,0,0,0
+af_e4:  dc.w -190,85,780,110,$0001, -760,-90,1850,520,$0200, 210,-85,890,110,$0001, 180,95,970,110,$0001, 0,0,0,0,0
+af_e5:  dc.w -190,85,780,110,$0001, -780,-120,1850,520,$0200, 210,-85,890,110,$0001, 80,75,980,340,$0301, 0,0,0,0,0
 af_wing_fleet:
-        dc.w -520,130,980,160,$0100, 520,-120,1080,160,$0100, -280,-110,1220,150,$0100
-        dc.w -680,210,1480,100,$0001, 680,-195,1580,100,$0001, -240,260,1720,110,$0001, 290,-240,1780,110,$0001
+        dc.w -420,110,820,110,$0101, 420,-100,880,110,$0101, -240,-95,960,110,$0101
+        dc.w -480,160,1020,100,$0001, 480,-150,1080,100,$0001, -220,190,1140,100,$0001, 240,-180,1180,100,$0001
 
 ; ============================================================================
 ; Wyrazne ramki IFF wokol kazdego statku 3D: czerwona=wrog (1), zielona=sojusznik (0)
