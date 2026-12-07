@@ -2374,7 +2374,7 @@ af_wpn_level:   dc.b 0,0
 ; Kinowy 45-klatkowy tunel skoku nadprzestrzennego (Brama Skokowa [G])
 ; ============================================================================
 af_play_hyperspace_tunnel:
-        jsr     af_vec_cinema_jump
+        jsr     vec_play_jump
         rts
 
 ; ============================================================================

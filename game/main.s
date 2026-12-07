@@ -209,7 +209,7 @@ fs2_check_victory:
         bne.w   .cv_dn
         movem.l d0-d7/a0-a3,-(sp)
         jsr     fs2_play_voice_kill
-        jsr     af_vec_cinema_victory
+        jsr     vec_play_victory
 
 .vc_lp: jsr     wait_vbl
         jsr     input_update_controls
@@ -401,7 +401,6 @@ fs2_def_3:      dc.b "SEKTOR SOLIS UTRACONY",0
 fs2_def_4:      dc.b "WCISNIJ OGIEN LUB SPACJE ABY PONOWIC",0
         even
     include "af_save_load.i"
-    include "af_cutscene_player.i"
     include "fs2_prologue.i"
     include "fs2_story_data.i"
 
@@ -592,7 +591,7 @@ aga_pal256:     incbin "../assets/pal256.bin"
     include "fs2_audio.i"
     include "fs2_texgen.i"
     include "af_vec_briefing.i"
-    include "af_vec_cinema.i"
+    include "vector_engine_unified.i"
 
     section sintab_p,data_p
     even

@@ -1,23 +1,21 @@
         section code,code
 ; ============================================================================
-; ENGINE/AF_VEC_CINEMA.I — 5. Tryb Silnika Wektorowego (M68040 Flat-Shaded 3D)
-; Pelne sceny wieloobiektowe 50 FPS: Intro, Skok [G] i Outro 6/6 (PL/EN)
-; Zero LoadSeg, ciagla muzyka .MOD, Z-buffer + kierunkowe cieniowanie 3D
+; ENGINE/VECTOR_ENGINE_UNIFIED.I — Zunifikowany Silnik Wektorowy AGA (v2.0)
+; Laczy w jednym module:
+;   1. Flat-Shaded 3D Multi-Mesh + Z-Buffer + Edge Highlights
+;   2. 2D N-gon Polygon Rasterizer (Another World / Eon style)
+;   3. Tactical 3D Hologram Briefing + Cinema Letterbox (50 FPS, continuous MOD)
 ; ============================================================================
 
-; af_vc_draw_shaded_mesh
-; Wejscie: a0 = *_mesh (count.w, [i0,i1,i2, uv0,uv1,uv2, tex, col] * count)
-;          a1 = fs2_proj_verts (po transform_and_project_verts: x.w, y.w, z.w)
-;          d5.b = bazowy kolor cieniowania (np. 148=turkus GTVA, 176=miedz Vane)
-af_vc_draw_shaded_mesh:
+; --- RDZEN 3D: Cieniowany wielokatny renderer z Z-buforem i konturami ---
+vec_draw_3d_mesh:
         movem.l d0-d7/a0-a5,-(sp)
         move.w  (a0)+,d7
         subq.w  #1,d7
-        blt.w   .vsm_done
-        move.b  d5,af_vc_base_col
+        blt.w   .v3_done
+        move.b  d5,vec_base_col
 
-.vsm_lp:
-        move.w  (a0)+,d0
+.v3_lp: move.w  (a0)+,d0
         move.w  (a0)+,d1
         move.w  (a0)+,d2
         addq.l  #8,a0
@@ -36,43 +34,41 @@ af_vc_draw_shaded_mesh:
         add.w   4(a4),d3
         divs.w  #3,d3
         cmp.w   #40,d3
-        ble.w   .vsm_skip
-        move.w  d3,af_vc_tri_z
+        ble.w   .v3_skip
+        move.w  d3,vec_tri_z
 
-        ; Cross product (widocznosc i pole trojkata)
         move.w  (a3),d0
-        sub.w   (a2),d0                 ; dx1
+        sub.w   (a2),d0
         move.w  2(a4),d1
-        sub.w   2(a2),d1                 ; dy2
+        sub.w   2(a2),d1
         muls.w  d1,d0
 
         move.w  2(a3),d2
-        sub.w   2(a2),d2                 ; dy1
+        sub.w   2(a2),d2
         move.w  (a4),d3
-        sub.w   (a2),d3                 ; dx2
+        sub.w   (a2),d3
         muls.w  d3,d2
-        sub.l   d2,d0                   ; cross > 0 -> widoczna sciana
-        ble.w   .vsm_skip
+        sub.l   d2,d0
+        ble.w   .v3_skip
 
-        ; 32-stopniowe cieniowanie kierunkowe w rampie (base_col + 2..28)
         moveq   #12,d4
         move.w  2(a3),d1
         sub.w   2(a2),d1
         add.w   2(a4),d1
-        sub.w   2(a2),d1                 ; nachylenie Y (swiatlo z gory)
+        sub.w   2(a2),d1
         asr.w   #2,d1
         sub.w   d1,d4
         move.w  (a3),d1
         sub.w   (a2),d1
         asr.w   #3,d1
-        sub.w   d1,d4                   ; swiatlo z lewej
+        sub.w   d1,d4
         cmp.w   #3,d4
-        bge.s   .sh_min
+        bge.s   .smin
         moveq   #3,d4
-.sh_min:cmp.w   #26,d4
-        ble.s   .sh_max
+.smin:  cmp.w   #26,d4
+        ble.s   .smax
         moveq   #26,d4
-.sh_max:add.b   af_vc_base_col,d4
+.smax:  add.b   vec_base_col,d4
         move.b  d4,d6
 
         move.w  (a2),d0
@@ -81,36 +77,145 @@ af_vc_draw_shaded_mesh:
         move.w  2(a3),d3
         move.w  (a4),d4
         move.w  2(a4),d5
-        bsr.w   af_vc_fill_z_tri
+        bsr.w   vec_fill_z_tri
 
-        ; Ostre konturowanie krawedzi trojkata jasniejszym odcieniem (+5 w rampie)
-        move.b  af_vc_cur_col,d6
+        move.b  vec_cur_col,d6
         addq.b  #5,d6
         move.w  (a2),d0
         move.w  2(a2),d1
         move.w  (a3),d2
         move.w  2(a3),d3
-        bsr.w   af_vc_draw_edge
+        bsr.w   vec_draw_z_edge
         move.w  (a3),d0
         move.w  2(a3),d1
         move.w  (a4),d2
         move.w  2(a4),d3
-        bsr.w   af_vc_draw_edge
+        bsr.w   vec_draw_z_edge
         move.w  (a4),d0
         move.w  2(a4),d1
         move.w  (a2),d2
         move.w  2(a2),d3
-        bsr.w   af_vc_draw_edge
+        bsr.w   vec_draw_z_edge
 
-.vsm_skip:
+.v3_skip:
         movem.l (sp)+,d7/a0-a1
-        dbf     d7,.vsm_lp
-.vsm_done:
+        dbf     d7,.v3_lp
+.v3_done:
         movem.l (sp)+,d0-d7/a0-a5
         rts
 
-; Szybka linia krawedzi wektorowej z testem Z-buffera
-af_vc_draw_edge:
+vec_fill_z_tri:
+        movem.l d0-d7/a0-a5,-(sp)
+        move.b  d6,vec_cur_col
+        cmp.w   d3,d1
+        ble.s   .s1
+        exg     d0,d2
+        exg     d1,d3
+.s1:    cmp.w   d5,d1
+        ble.s   .s2
+        exg     d0,d4
+        exg     d1,d5
+.s2:    cmp.w   d5,d3
+        ble.s   .s3
+        exg     d2,d4
+        exg     d3,d5
+.s3:    move.w  d0,vec_vx0
+        move.w  d1,vec_vy0
+        move.w  d2,vec_vx1
+        move.w  d3,vec_vy1
+        move.w  d4,vec_vx2
+        move.w  d5,vec_vy2
+
+        move.w  d1,d6
+        move.w  d5,d7
+        cmp.w   d7,d6
+        beq.w   .zt_end
+        tst.w   d6
+        bge.s   .ymn
+        moveq   #0,d6
+.ymn:   cmp.w   #255,d7
+        ble.s   .ymx
+        move.w  #255,d7
+.ymx:   cmp.w   d7,d6
+        bgt.w   .zt_end
+
+.ylp:   move.w  vec_vy2,d3
+        sub.w   vec_vy0,d3
+        beq.w   .nxt
+        move.w  vec_vx2,d4
+        sub.w   vec_vx0,d4
+        move.w  d6,d2
+        sub.w   vec_vy0,d2
+        muls.w  d2,d4
+        divs.w  d3,d4
+        add.w   vec_vx0,d4
+
+        move.w  vec_vy1,d3
+        cmp.w   d3,d6
+        bge.s   .bh
+        sub.w   vec_vy0,d3
+        beq.s   .xb0
+        move.w  vec_vx1,d5
+        sub.w   vec_vx0,d5
+        muls.w  d2,d5
+        divs.w  d3,d5
+        add.w   vec_vx0,d5
+        bra.s   .sp
+.xb0:   move.w  vec_vx0,d5
+        bra.s   .sp
+
+.bh:    move.w  vec_vy2,d3
+        sub.w   vec_vy1,d3
+        beq.s   .xb1
+        move.w  vec_vx2,d5
+        sub.w   vec_vx1,d5
+        move.w  d6,d2
+        sub.w   vec_vy1,d2
+        muls.w  d2,d5
+        divs.w  d3,d5
+        add.w   vec_vx1,d5
+        bra.s   .sp
+.xb1:   move.w  vec_vx1,d5
+
+.sp:    cmp.w   d5,d4
+        ble.s   .lr
+        exg     d4,d5
+.lr:    tst.w   d4
+        bge.s   .xl
+        moveq   #0,d4
+.xl:    cmp.w   #319,d5
+        ble.s   .xr
+        move.w  #319,d5
+.xr:    sub.w   d4,d5
+        blt.s   .nxt
+
+        moveq   #0,d0
+        move.w  d6,d0
+        mulu.w  #320,d0
+        add.w   d4,d0
+        lea     chunky_buf,a3
+        add.l   d0,a3
+        lea     zbuf_3d,a4
+        add.l   d0,d0
+        add.l   d0,a4
+        move.b  vec_cur_col,d1
+        move.w  vec_tri_z,d2
+
+.px:    cmp.w   (a4),d2
+        bge.s   .skp
+        move.w  d2,(a4)
+        move.b  d1,(a3)
+.skp:   addq.l  #2,a4
+        addq.l  #1,a3
+        dbf     d5,.px
+
+.nxt:   addq.w  #1,d6
+        cmp.w   d7,d6
+        ble.w   .ylp
+.zt_end:movem.l (sp)+,d0-d7/a0-a5
+        rts
+
+vec_draw_z_edge:
         movem.l d0-d7/a0-a1,-(sp)
         move.w  d2,d4
         sub.w   d0,d4
@@ -131,17 +236,17 @@ af_vc_draw_edge:
         sub.w   d0,d5
         ext.l   d5
         asl.l   #8,d5
-        divs.w  d4,d5                   ; step_x (8.8)
+        divs.w  d4,d5
         move.w  d3,d7
         sub.w   d1,d7
         ext.l   d7
         asl.l   #8,d7
-        divs.w  d4,d7                   ; step_y (8.8)
+        divs.w  d4,d7
         asl.w   #8,d0
         asl.w   #8,d1
         lea     chunky_buf,a0
         lea     zbuf_3d,a1
-        move.w  af_vc_tri_z,d2
+        move.w  vec_tri_z,d2
         subq.w  #4,d2
 .ed_lp: move.w  d0,d3
         asr.w   #8,d3
@@ -165,118 +270,7 @@ af_vc_draw_edge:
 .ed_dn: movem.l (sp)+,d0-d7/a0-a1
         rts
 
-af_vc_fill_z_tri:
-        movem.l d0-d7/a0-a5,-(sp)
-        move.b  d6,af_vc_cur_col
-        cmp.w   d3,d1
-        ble.s   .s1
-        exg     d0,d2
-        exg     d1,d3
-.s1:    cmp.w   d5,d1
-        ble.s   .s2
-        exg     d0,d4
-        exg     d1,d5
-.s2:    cmp.w   d5,d3
-        ble.s   .s3
-        exg     d2,d4
-        exg     d3,d5
-.s3:    move.w  d0,af_vx0
-        move.w  d1,af_vy0
-        move.w  d2,af_vx1
-        move.w  d3,af_vy1
-        move.w  d4,af_vx2
-        move.w  d5,af_vy2
-
-        move.w  d1,d6                   ; y = y0
-        move.w  d5,d7                   ; y_end = y2
-        cmp.w   d7,d6
-        beq.w   .zt_end
-        tst.w   d6
-        bge.s   .ymn
-        moveq   #0,d6
-.ymn:   cmp.w   #255,d7
-        ble.s   .ymx
-        move.w  #255,d7
-.ymx:   cmp.w   d7,d6
-        bgt.w   .zt_end
-
-.ylp:   move.w  af_vy2,d3
-        sub.w   af_vy0,d3
-        beq.w   .nxt
-        move.w  af_vx2,d4
-        sub.w   af_vx0,d4
-        move.w  d6,d2
-        sub.w   af_vy0,d2
-        muls.w  d2,d4
-        divs.w  d3,d4
-        add.w   af_vx0,d4               ; x_long
-
-        move.w  af_vy1,d3
-        cmp.w   d3,d6
-        bge.s   .bh
-        sub.w   af_vy0,d3
-        beq.s   .xb0
-        move.w  af_vx1,d5
-        sub.w   af_vx0,d5
-        muls.w  d2,d5
-        divs.w  d3,d5
-        add.w   af_vx0,d5
-        bra.s   .sp
-.xb0:   move.w  af_vx0,d5
-        bra.s   .sp
-
-.bh:    move.w  af_vy2,d3
-        sub.w   af_vy1,d3
-        beq.s   .xb1
-        move.w  af_vx2,d5
-        sub.w   af_vx1,d5
-        move.w  d6,d2
-        sub.w   af_vy1,d2
-        muls.w  d2,d5
-        divs.w  d3,d5
-        add.w   af_vx1,d5
-        bra.s   .sp
-.xb1:   move.w  af_vx1,d5
-
-.sp:    cmp.w   d5,d4
-        ble.s   .lr
-        exg     d4,d5
-.lr:    tst.w   d4
-        bge.s   .xl
-        moveq   #0,d4
-.xl:    cmp.w   #319,d5
-        ble.s   .xr
-        move.w  #319,d5
-.xr:    sub.w   d4,d5
-        blt.s   .nxt
-
-        moveq   #0,d0
-        move.w  d6,d0
-        mulu.w  #320,d0
-        add.w   d4,d0
-        lea     chunky_buf,a3
-        add.l   d0,a3
-        lea     zbuf_3d,a4
-        add.l   d0,d0
-        add.l   d0,a4
-        move.b  af_vc_cur_col,d1
-        move.w  af_vc_tri_z,d2
-
-.px:    cmp.w   (a4),d2
-        bge.s   .skp
-        move.w  d2,(a4)
-        move.b  d1,(a3)
-.skp:   addq.l  #2,a4
-        addq.l  #1,a3
-        dbf     d5,.px
-
-.nxt:   addq.w  #1,d6
-        cmp.w   d7,d6
-        ble.w   .ylp
-.zt_end:movem.l (sp)+,d0-d7/a0-a5
-        rts
-
-af_vc_set_rot_y:
+vec_set_rot_y:
         lea     sin_tab_1024,a0
         and.w   #$3ff,d0
         move.w  (a0,d0.w*2),d3
@@ -296,7 +290,7 @@ af_vc_set_rot_y:
         move.w  d1,16(a2)
         rts
 
-af_vec_cinema_intro:
+vec_play_intro:
         movem.l d0-d7/a0-a5,-(sp)
         move.w  #360,fs2_pr_timer
         move.b  #$ff,kbd_held_raw
@@ -306,9 +300,8 @@ af_vec_cinema_intro:
         jsr     thea1200_read_peripherals
         jsr     pt_music
         jsr     fs2_audio_tick
-
-        bsr.w   af_vc_clear_with_nebula
-        bsr.w   af_vc_draw_stars
+        bsr.w   vec_clear_nebula
+        bsr.w   vec_draw_stars
 
         lea     zbuf_3d,a0
         move.w  #40959,d0
@@ -324,7 +317,7 @@ af_vec_cinema_intro:
 
         move.w  d2,d0
         muls.w  #3,d0
-        bsr.w   af_vc_set_rot_y
+        bsr.w   vec_set_rot_y
         move.w  d2,d6
         muls.w  #5,d6
         neg.w   d6
@@ -338,10 +331,10 @@ af_vec_cinema_intro:
         lea     af_coriolis_mesh,a0
         lea     fs2_proj_verts,a1
         move.b  #32,d5
-        bsr.w   af_vc_draw_shaded_mesh
+        bsr.w   vec_draw_3d_mesh
 
         move.w  #170,d0
-        bsr.w   af_vc_set_rot_y
+        bsr.w   vec_set_rot_y
         lea     fs2_fenris_verts,a0
         move.w  #fs2_fenris_vert_count,d7
         lea     fs2_proj_verts,a1
@@ -352,7 +345,7 @@ af_vec_cinema_intro:
         lea     fs2_fenris_mesh,a0
         lea     fs2_proj_verts,a1
         move.b  #96,d5
-        bsr.w   af_vc_draw_shaded_mesh
+        bsr.w   vec_draw_3d_mesh
 
         move.w  d2,d0
         and.w   #15,d0
@@ -363,14 +356,14 @@ af_vec_cinema_intro:
         move.w  #108,d1
         move.w  #104,d3
         move.b  #125,d6
-        bsr.w   af_vc_draw_beam
+        bsr.w   vec_draw_beam
 
         cmp.w   #195,d0
         blt.w   .vci_hud
         move.w  #215,d0
         move.w  #102,d1
         move.w  #18,d2
-        bsr.w   af_vc_draw_explosion
+        bsr.w   vec_draw_explosion
         bra.w   .vci_hud
 
 .vci_a23:
@@ -380,7 +373,7 @@ af_vec_cinema_intro:
         sub.w   #120,d2
         move.w  #32,d0
         add.w   d2,d0
-        bsr.w   af_vc_set_rot_y
+        bsr.w   vec_set_rot_y
         move.w  d2,d6
         muls.w  #15,d6
         neg.w   d6
@@ -394,7 +387,7 @@ af_vec_cinema_intro:
         lea     fs2_capital_mesh,a0
         lea     fs2_proj_verts,a1
         move.b  #96,d5
-        bsr.w   af_vc_draw_shaded_mesh
+        bsr.w   vec_draw_3d_mesh
 
         move.w  d6,d3
         sub.w   #250,d3
@@ -408,7 +401,7 @@ af_vec_cinema_intro:
         lea     fs2_mara_mesh,a0
         lea     fs2_proj_verts,a1
         move.b  #98,d5
-        bsr.w   af_vc_draw_shaded_mesh
+        bsr.w   vec_draw_3d_mesh
 
         lea     fs2_mara_verts,a0
         move.w  #fs2_mara_vert_count,d7
@@ -419,7 +412,7 @@ af_vec_cinema_intro:
         lea     fs2_mara_mesh,a0
         lea     fs2_proj_verts,a1
         move.b  #98,d5
-        bsr.w   af_vc_draw_shaded_mesh
+        bsr.w   vec_draw_3d_mesh
         bra.w   .vci_hud
 
 .vci_a3:
@@ -457,16 +450,16 @@ af_vec_cinema_intro:
         lea     fs2_hercules_mesh,a0
         lea     fs2_proj_verts,a1
         move.b  #34,d5
-        bsr.w   af_vc_draw_shaded_mesh
+        bsr.w   vec_draw_3d_mesh
 
         move.w  #160,d0
         move.w  #112,d1
         and.w   #7,d2
         addq.w  #6,d2
-        bsr.w   af_vc_draw_explosion
+        bsr.w   vec_draw_explosion
 
 .vci_hud:
-        bsr.w   af_vc_draw_letterbox
+        bsr.w   vec_draw_letterbox
         lea     fs2_in_a1_0,a2
         lea     chunky_buf+10*320+52,a3
         jsr     fs2_draw_mini_text
@@ -513,7 +506,7 @@ af_vec_cinema_intro:
         movem.l (sp)+,d0-d7/a0-a5
         rts
 
-af_vec_cinema_jump:
+vec_play_jump:
         movem.l d0-d7/a0-a5,-(sp)
         move.w  #120,fs2_pr_timer
         move.b  #$ff,kbd_held_raw
@@ -521,8 +514,8 @@ af_vec_cinema_jump:
 .vcj_lp:jsr     wait_vbl
         jsr     pt_music
         jsr     fs2_audio_tick
-        bsr.w   af_vc_clear_with_nebula
-        bsr.w   af_vc_draw_stars
+        bsr.w   vec_clear_nebula
+        bsr.w   vec_draw_stars
 
         lea     zbuf_3d,a0
         move.w  #40959,d0
@@ -565,7 +558,7 @@ af_vec_cinema_jump:
         lea     af_jumpgate_mesh,a0
         lea     fs2_proj_verts,a1
         move.b  #128,d5
-        bsr.w   af_vc_draw_shaded_mesh
+        bsr.w   vec_draw_3d_mesh
 
         add.w   #750,d6
         lea     af_jumpgate_verts,a0
@@ -577,10 +570,10 @@ af_vec_cinema_jump:
         lea     af_jumpgate_mesh,a0
         lea     fs2_proj_verts,a1
         move.b  #132,d5
-        bsr.w   af_vc_draw_shaded_mesh
+        bsr.w   vec_draw_3d_mesh
 
-        bsr.w   af_vc_draw_letterbox
-        lea     af_vcj_txt(pc),a2
+        bsr.w   vec_draw_letterbox
+        lea     vec_jg_txt(pc),a2
         lea     chunky_buf+226*320+40,a3
         jsr     fs2_draw_mini_text
 
@@ -590,7 +583,7 @@ af_vec_cinema_jump:
         movem.l (sp)+,d0-d7/a0-a5
         rts
 
-af_vec_cinema_victory:
+vec_play_victory:
         movem.l d0-d7/a0-a5,-(sp)
         move.w  #360,fs2_pr_timer
         move.b  #$ff,kbd_held_raw
@@ -600,8 +593,8 @@ af_vec_cinema_victory:
         jsr     thea1200_read_peripherals
         jsr     pt_music
         jsr     fs2_audio_tick
-        bsr.w   af_vc_clear_with_nebula
-        bsr.w   af_vc_draw_stars
+        bsr.w   vec_clear_nebula
+        bsr.w   vec_draw_stars
 
         lea     zbuf_3d,a0
         move.w  #40959,d0
@@ -617,7 +610,7 @@ af_vec_cinema_victory:
 
         move.w  d2,d0
         muls.w  #6,d0
-        bsr.w   af_vc_set_rot_y
+        bsr.w   vec_set_rot_y
         lea     fs2_capital_verts,a0
         move.w  #fs2_capital_vert_count,d7
         lea     fs2_proj_verts,a1
@@ -628,13 +621,13 @@ af_vec_cinema_victory:
         lea     fs2_capital_mesh,a0
         lea     fs2_proj_verts,a1
         move.b  #96,d5
-        bsr.w   af_vc_draw_shaded_mesh
+        bsr.w   vec_draw_3d_mesh
 
         move.w  #160,d0
         move.w  #108,d1
         lsr.w   #1,d2
         addq.w  #8,d2
-        bsr.w   af_vc_draw_explosion
+        bsr.w   vec_draw_explosion
         bra.w   .vcv_hud
 
 .vcv_a23:
@@ -644,7 +637,7 @@ af_vec_cinema_victory:
         sub.w   #120,d2
         move.w  d2,d0
         muls.w  #4,d0
-        bsr.w   af_vc_set_rot_y
+        bsr.w   vec_set_rot_y
         lea     af_jumpgate_verts,a0
         move.w  #af_jumpgate_vert_count,d7
         lea     fs2_proj_verts,a1
@@ -655,13 +648,13 @@ af_vec_cinema_victory:
         lea     af_jumpgate_mesh,a0
         lea     fs2_proj_verts,a1
         move.b  #128,d5
-        bsr.w   af_vc_draw_shaded_mesh
+        bsr.w   vec_draw_3d_mesh
         bra.w   .vcv_hud
 
 .vcv_a3:
         sub.w   #240,d2
         move.w  d2,d0
-        bsr.w   af_vc_set_rot_y
+        bsr.w   vec_set_rot_y
         lea     af_coriolis_verts,a0
         move.w  #af_coriolis_vert_count,d7
         lea     fs2_proj_verts,a1
@@ -672,7 +665,7 @@ af_vec_cinema_victory:
         lea     af_coriolis_mesh,a0
         lea     fs2_proj_verts,a1
         move.b  #32,d5
-        bsr.w   af_vc_draw_shaded_mesh
+        bsr.w   vec_draw_3d_mesh
 
         move.w  d2,d6
         muls.w  #8,d6
@@ -687,11 +680,11 @@ af_vec_cinema_victory:
         lea     fs2_hercules_mesh,a0
         lea     fs2_proj_verts,a1
         move.b  #34,d5
-        bsr.w   af_vc_draw_shaded_mesh
+        bsr.w   vec_draw_3d_mesh
 
 .vcv_hud:
-        bsr.w   af_vc_draw_letterbox
-        lea     af_out_a1_0,a2
+        bsr.w   vec_draw_letterbox
+        lea     vec_out_a1_0,a2
         lea     chunky_buf+10*320+44,a3
         jsr     fs2_draw_mini_text
 
@@ -700,14 +693,14 @@ af_vec_cinema_victory:
         bgt.s   .ot1
         cmp.w   #120,d0
         bgt.s   .ot2
-        lea     af_out_a3_1,a4
-        lea     af_out_a3_2,a5
+        lea     vec_out_a3_1,a4
+        lea     vec_out_a3_2,a5
         bra.s   .otd
-.ot2:   lea     af_out_a2_1,a4
-        lea     af_out_a2_2,a5
+.ot2:   lea     vec_out_a2_1,a4
+        lea     vec_out_a2_2,a5
         bra.s   .otd
-.ot1:   lea     af_out_a1_1,a4
-        lea     af_out_a1_2,a5
+.ot1:   lea     vec_out_a1_1,a4
+        lea     vec_out_a1_2,a5
 .otd:   move.l  a4,a2
         lea     chunky_buf+222*320+24,a3
         jsr     fs2_draw_mini_text
@@ -737,7 +730,7 @@ af_vec_cinema_victory:
         movem.l (sp)+,d0-d7/a0-a5
         rts
 
-af_vc_clear_with_nebula:
+vec_clear_nebula:
         lea     chunky_buf,a0
         move.w  #255,d0
         moveq   #0,d1
@@ -763,7 +756,7 @@ af_vc_clear_with_nebula:
         dbf     d0,.nb_y
         rts
 
-af_vc_draw_beam:
+vec_draw_beam:
         movem.l d0-d7/a0,-(sp)
         lea     chunky_buf,a0
         mulu.w  #320,d1
@@ -779,7 +772,7 @@ af_vc_draw_beam:
 .bm_dn: movem.l (sp)+,d0-d7/a0
         rts
 
-af_vc_draw_explosion:
+vec_draw_explosion:
         movem.l d0-d7/a0-a1,-(sp)
         cmp.w   #48,d2
         ble.s   .ex_r
@@ -822,7 +815,7 @@ af_vc_draw_explosion:
         movem.l (sp)+,d0-d7/a0-a1
         rts
 
-af_vc_draw_letterbox:
+vec_draw_letterbox:
         lea     chunky_buf,a0
         move.w  #26*80-1,d0
         moveq   #0,d1
@@ -834,7 +827,7 @@ af_vc_draw_letterbox:
         dbf     d0,.vl2
         rts
 
-af_vc_draw_stars:
+vec_draw_stars:
         lea     chunky_buf+28*320,a0
         move.w  vbl_tick+2,d2
         moveq   #119,d3
@@ -864,36 +857,36 @@ af_vc_draw_stars:
         rts
 
         ifd LANG_PL
-af_vcj_txt:  dc.b "SKOK NADPRZESTRZENNY  TUNEL GTVA",0
-af_out_a1_0: dc.b "KAMPANIA VANGUARD  ZWYCIESTWO 6/6",0
-af_out_a1_1: dc.b "AKT I  ARMADA KAELENA VANE ROZBITA",0
-af_out_a1_2: dc.b "OKRET FLAGOWY SD LUCIFER ZNISZCZONY",0
-af_out_a2_1: dc.b "AKT II  SZESC SEKTOROW WYZWOLONYCH",0
-af_out_a2_2: dc.b "SZLAK NADPRZESTRZENNY GTVA OTWARTY",0
-af_out_a3_1: dc.b "AKT III  POWROT ESKADRY NA TCS AETHER",0
-af_out_a3_2: dc.b "DZIEKUJEMY ZA GRE  MISJA WYKONANA",0
+vec_jg_txt:   dc.b "SKOK NADPRZESTRZENNY  TUNEL GTVA",0
+vec_out_a1_0: dc.b "KAMPANIA VANGUARD  ZWYCIESTWO 6/6",0
+vec_out_a1_1: dc.b "AKT I  ARMADA KAELENA VANE ROZBITA",0
+vec_out_a1_2: dc.b "OKRET FLAGOWY SD LUCIFER ZNISZCZONY",0
+vec_out_a2_1: dc.b "AKT II  SZESC SEKTOROW WYZWOLONYCH",0
+vec_out_a2_2: dc.b "SZLAK NADPRZESTRZENNY GTVA OTWARTY",0
+vec_out_a3_1: dc.b "AKT III  POWROT ESKADRY NA TCS AETHER",0
+vec_out_a3_2: dc.b "DZIEKUJEMY ZA GRE  MISJA WYKONANA",0
         else
-af_vcj_txt:  dc.b "HYPERSPACE TRANSIT  GTVA CONDUIT",0
-af_out_a1_0: dc.b "VANGUARD CAMPAIGN  VICTORY 6/6",0
-af_out_a1_1: dc.b "ACT I  KAELEN VANE ARMADA DEFEATED",0
-af_out_a1_2: dc.b "FLAGSHIP SD LUCIFER DESTROYED",0
-af_out_a2_1: dc.b "ACT II  ALL SIX SECTORS LIBERATED",0
-af_out_a2_2: dc.b "GTVA SUBSPACE CORRIDORS SECURED",0
-af_out_a3_1: dc.b "ACT III  VANGUARD RETURNS TO AETHER",0
-af_out_a3_2: dc.b "THANK YOU FOR PLAYING  MISSION DONE",0
+vec_jg_txt:   dc.b "HYPERSPACE TRANSIT  GTVA CONDUIT",0
+vec_out_a1_0: dc.b "VANGUARD CAMPAIGN  VICTORY 6/6",0
+vec_out_a1_1: dc.b "ACT I  KAELEN VANE ARMADA DEFEATED",0
+vec_out_a1_2: dc.b "FLAGSHIP SD LUCIFER DESTROYED",0
+vec_out_a2_1: dc.b "ACT II  ALL SIX SECTORS LIBERATED",0
+vec_out_a2_2: dc.b "GTVA SUBSPACE CORRIDORS SECURED",0
+vec_out_a3_1: dc.b "ACT III  VANGUARD RETURNS TO AETHER",0
+vec_out_a3_2: dc.b "THANK YOU FOR PLAYING  MISSION DONE",0
         endif
         even
 
         section fastram_bss,bss
         even
-af_vc_tri_z:    ds.w 1
-af_vx0:         ds.w 1
-af_vy0:         ds.w 1
-af_vx1:         ds.w 1
-af_vy1:         ds.w 1
-af_vx2:         ds.w 1
-af_vy2:         ds.w 1
-af_vc_base_col: ds.b 1
-af_vc_cur_col:  ds.b 1
+vec_tri_z:    ds.w 1
+vec_vx0:      ds.w 1
+vec_vy0:      ds.w 1
+vec_vx1:      ds.w 1
+vec_vy1:      ds.w 1
+vec_vx2:      ds.w 1
+vec_vy2:      ds.w 1
+vec_base_col: ds.b 1
+vec_cur_col:  ds.b 1
         even
         section code,code
