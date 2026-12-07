@@ -192,7 +192,7 @@ vec_draw_gouraud_mesh:
         sub.w   (a2),d3
         muls.w  d3,d2
         sub.l   d2,d0
-        ble.w   .dgm_sk
+        beq.w   .dgm_sk
 
         move.w  (a2),d0
         move.w  2(a2),d1
@@ -546,7 +546,7 @@ vec_play_intro:
         add.w   #105,d0
         move.w  d0,d2
         add.w   #26,d2
-        move.w  #112,d1
+        move.w  #123,d1
         move.b  #158,d6
         bsr.w   vec_draw_beam
         cmp.w   #195,d0
@@ -566,9 +566,9 @@ vec_play_intro:
         add.w   d2,d0
         bsr.w   vec_set_rot_y
         move.w  d2,d6
-        muls.w  #10,d6
+        muls.w  #5,d6
         neg.w   d6
-        add.w   #1480,d6
+        add.w   #1080,d6
         lea     hp_lucifer_verts,a0
         move.w  #hp_lucifer_vcount,d7
         clr.w   d4
