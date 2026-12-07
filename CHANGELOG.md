@@ -6,11 +6,15 @@
 
 
 
-## [v0.4.1] — 2026-12-07 (Eksplozje 3D z Kulą Ognia, Wstrząsy Kamery & Pełny Zapis Kampanii)
+
+
+## [v0.4.1] — 2026-12-07 (Hologram Taktyczny 3D VectorCutscene3D, Eksplozje Kuli Ognia, Celownik Wyprzedzenia 3D & Pełny Zapis)
 ### Dodano i poprawiono
-- **3-warstwowe eksplozje 3D i odłamki (`game/fs2_world.i`):** po zestrzeleniu wroga lub trafieniu rakietą MX-50 (`[R]`) generowana jest wypełniona, 3-warstwowa kula ognia (żółty rdzeń, pomarańczowy środek, czerwona otoczka z palety AGA `pal256.bin`) z 8 rozlatującymi się odłamkami pancerza.
+- **Interaktywna odprawa wektorowa 3D (`game/fs2_prologue.i`, `game/af_vec_briefing.i`, `cutscenes_vec3d/VectorCutscene3D`):** przed startem z hangaru uruchamiany jest prawdziwy silnik wektorowy 3D z polem gwiazd i obracającą się siatką `scene_mesh.vec` przez protokół IPC `"VECT"` (z ciągłą muzyką `.MOD` i wyborem konfiguracji bojowej `[1] SZTURM: DZIALA` / `[2] ZWIAD: TARCZE`).
+- **3-warstwowe eksplozje 3D i odłamki (`game/fs2_world.i`):** wypełniona, 3-warstwowa kula ognia (żółty rdzeń, pomarańczowy środek, czerwona otoczka z palety AGA `pal256.bin`) z 8 rozlatującymi się odłamkami pancerza wycentrowana na `Y = 128`.
+- **Celownik wyprzedzenia 3D i kalibracja balistyki (`game/fs2_world.i`):** zsynchronizowano projekcję punktu wyprzedzenia `P_ship + ((V_ship * (rz >> 7)) >> 3)` z prędkością wiązek laserowych (`128 u/klatkę`), zbieżnością działek oraz zasięgiem wiązek (`75 klatek`).
 - **System wstrząsów kamery (`game/fs2_flight.i`, `game/fs2_world.i`):** aktywowano licznik `screen_shake_cnt` generujący odrzut celownika i kabiny przy otrzymaniu trafienia, bliskiej eksplozji oraz wibrację ciągu na dopalaczu (`[TAB]` / PPM).
-- **Pełny zapis postępu kampanii 6 sektorów (`game/af_save_load.i`, `game/main.s`):** rozszerzono 32-bajtowy format `VGSV` o kredyty (`af_credits`), licznik wyzwolonych układów (`af_liberated_cnt`) oraz tablicę 6 sektorów (`af_sector_ctrl`) z automatycznym odczytem `assets/vanguard.sav` przy starcie gry.
+- **Pełny zapis postępu kampanii 6 sektorów (`game/af_save_load.i`, `game/af_station_nav.i`, `game/main.s`):** rozszerzono 32-bajtowy format `VGSV` o kredyty (`af_credits`), licznik wyzwolonych układów (`af_liberated_cnt`) oraz tablicę 6 sektorów (`af_sector_ctrl`), dodano wskaźnik `SEC X/6` w terminalu Coriolis i bezpieczny odczyt `assets/vanguard.sav` po inicjalizacji sprzętu.
 
 ---
 

@@ -10,11 +10,15 @@
 
 
 
-## [v0.4.1] — 2026-12-07 (3D Fireball Explosions, Camera Shake & Full Campaign Save)
+
+
+## [v0.4.1] — 2026-12-07 (3D Vector Tactical Hologram, Fireball Explosions, 3D Lead Reticle & Full Campaign Save)
 ### Added & Fixed
-- **3-Layer 3D Fireball Explosions & Debris (`game/fs2_world.i`):** destroying an enemy or landing an MX-50 missile (`[R]`) spawns a filled 3-layer fireball (yellow core, orange mid-ring, red outer rim sampled from `pal256.bin`) with 8 flying hull fragments.
+- **Interactive 3D Vector Tactical Briefing (`game/fs2_prologue.i`, `game/af_vec_briefing.i`, `cutscenes_vec3d/VectorCutscene3D`):** launches the true 3D starfield vector engine with rotating `scene_mesh.vec` geometry over the `"VECT"` IPC protocol before takeoff (with continuous `.MOD` music and `[1] ASSAULT: GUNS` / `[2] RECON: SHIELDS` loadout selection).
+- **3-Layer 3D Fireball Explosions & Debris (`game/fs2_world.i`):** filled 3-layer fireball (yellow core, orange mid-ring, red outer rim sampled from `pal256.bin`) with 8 flying hull fragments centered at `Y = 128`.
+- **3D Lead Reticle & Ballistics Calibration (`game/fs2_world.i`):** synchronized 3D lead point projection `P_ship + ((V_ship * (rz >> 7)) >> 3)` with laser bolt velocity (`128 u/frame`), gun convergence cone, and bolt range (`75 frames`).
 - **Camera Shake System (`game/fs2_flight.i`, `game/fs2_world.i`):** wired up `screen_shake_cnt` to deliver cockpit/camera recoil on hull hits, nearby explosions, and subtle thrust vibration during Afterburner (`[TAB]` / RMB).
-- **Full 6-Sector Campaign Save/Load (`game/af_save_load.i`, `game/main.s`):** extended the 32-byte `VGSV` save format to persist credits (`af_credits`), liberated sector count, and all 6 sector status flags (`af_sector_ctrl`), auto-loading `assets/vanguard.sav` on boot.
+- **Full 6-Sector Campaign Save/Load (`game/af_save_load.i`, `game/af_station_nav.i`, `game/main.s`):** extended the 32-byte `VGSV` save format to persist credits (`af_credits`), liberated sector count, and all 6 sector status flags (`af_sector_ctrl`), added `SEC X/6` status in the Coriolis terminal, and safely auto-loaded `assets/vanguard.sav` after hardware init.
 
 ---
 

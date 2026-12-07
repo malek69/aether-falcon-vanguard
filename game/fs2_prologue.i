@@ -641,6 +641,9 @@ fs2_stage_cmd_briefing:
         rts
 
 fs2_stage_mis_briefing:
+        jsr     af_run_vector_briefing_ipc
+        rts
+.mb_legacy:
 .mb_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
