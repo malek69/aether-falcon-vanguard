@@ -209,6 +209,7 @@ fs2_check_victory:
         bne.w   .cv_dn
         movem.l d0-d7/a0-a3,-(sp)
         jsr     fs2_play_voice_kill
+        jsr     af_vec_cinema_victory
 
 .vc_lp: jsr     wait_vbl
         jsr     input_update_controls
@@ -591,6 +592,7 @@ aga_pal256:     incbin "../assets/pal256.bin"
     include "fs2_audio.i"
     include "fs2_texgen.i"
     include "af_vec_briefing.i"
+    include "af_vec_cinema.i"
 
     section sintab_p,data_p
     even

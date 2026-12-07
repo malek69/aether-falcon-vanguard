@@ -6,7 +6,7 @@ fs2_run_full_prologue:
         movem.l d0-d7/a0-a4,-(sp)
 
 .pr_intro:
-        bsr.w   fs2_stage_intro_video
+        jsr     af_vec_cinema_intro
 
 .pr_hall:
         bsr.w   fs2_stage_main_hall
