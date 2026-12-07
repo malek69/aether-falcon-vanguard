@@ -52,6 +52,7 @@ Projekt jest rozwijany **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast
 
 ---
 
+
 ## Galeria `v0.4.0.5` (Autorskie Modele 3D AGA, Stacja Coriolis & Brama Skokowa)
 
 <table>

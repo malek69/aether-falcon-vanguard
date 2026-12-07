@@ -52,6 +52,7 @@ This project targets **THEA1200 (`MC68040 + Fast RAM + AGA`, full PAL `320×256`
 
 ---
 
+
 ## Gallery `v0.4.0.5` (Custom 3D AGA Meshes, Coriolis Station & Jumpgate)
 
 <table>
