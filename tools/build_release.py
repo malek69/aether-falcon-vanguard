@@ -99,6 +99,8 @@ def verify_profile(profile):
         shutil.rmtree(tmp_w, ignore_errors=True)
 
 if __name__ == "__main__":
+    subprocess.run(["python3", os.path.join(ROOT, "tools", "gen_vec_cutscenes.py")], check=True)
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", default="thea1200_pl")
     ap.add_argument("--all", action="store_true", help="Zbuduj lub zweryfikuj profile thea1200_pl oraz thea1200_en")

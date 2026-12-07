@@ -2374,118 +2374,96 @@ af_wpn_level:   dc.b 0,0
 ; Kinowy 45-klatkowy tunel skoku nadprzestrzennego (Brama Skokowa [G])
 ; ============================================================================
 af_play_hyperspace_tunnel:
-        ; Najpierw odtworz pelny filmik wektorowy skoku Eon (AFSC)!
-        movem.l d0-d7/a0-a3,-(sp)
-        moveq   #44,d7
-.ht_lp: movem.l d7,-(sp)
+        movem.l d0-d7/a0-a4,-(sp)
+        moveq   #6,d2
+.ht_deb:
         jsr     wait_vbl
-        jsr     pt_music
-        movem.l (sp)+,d7
+        dbf     d2,.ht_deb
+        move.b  #$ff,kbd_held_raw
 
-        lea     chunky_buf,a0
-        move.w  #20479,d0
-        moveq   #0,d1
-.ht_cl: move.l  d1,(a0)+
-        dbf     d0,.ht_cl
+        moveq   #0,d0
+        move.b  af_sys_idx,d0
+        cmp.w   #6,d0
+        blo.s   .ht_idx_ok
+        moveq   #0,d0
+.ht_idx_ok:
+        lea     af_jg_sys_names,a0
+        lsl.w   #3,d0
+        add.w   d0,a0
+        lea     af_jg_vec_sys_slot1,a1
+        lea     af_jg_vec_sys_slot3,a2
+        moveq   #7,d1
+.cp_sn: move.b  (a0),(a1)+
+        move.b  (a0)+,(a2)+
+        dbf     d1,.cp_sn
 
-        ; Rysuj koncentryczne pierscienie skoku i pedzace smugi gwiazd
-        move.w  #45,d5
-        sub.w   d7,d5                   ; klatka 1..45
-        moveq   #15,d6
-.ht_st: move.w  d6,d0
-        mulu.w  #23,d0
-        add.w   d5,d0
-        and.w   #63,d0
-        addq.w  #4,d0                   ; promien 4..67
-        move.w  #160,d1
-        move.w  #128,d2
-        btst    #0,d6
-        beq.s   .ht_rx
-        add.w   d0,d1
-        bra.s   .ht_ry
-.ht_rx: sub.w   d0,d1
-.ht_ry: btst    #1,d6
-        beq.s   .ht_ry2
-        add.w   d0,d2
-        bra.s   .ht_px
-.ht_ry2:sub.w   d0,d2
-.ht_px: cmp.w   #2,d1
-        blt.s   .ht_nx
-        cmp.w   #316,d1
-        bge.s   .ht_nx
-        cmp.w   #2,d2
-        blt.s   .ht_nx
-        cmp.w   #252,d2
-        bge.s   .ht_nx
-        mulu.w  #320,d2
-        add.w   d1,d2
-        lea     chunky_buf,a0
-        move.b  #159,(a0,d2.l)
-        move.b  #255,1(a0,d2.l)
-        move.b  #159,320(a0,d2.l)
-.ht_nx: dbf     d6,.ht_st
+        lea     af_vec_path_jg_entry(pc),a1
+        lea     af_jg_phase1_texts,a2
+        move.w  #95,d0
+        move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),d1
+        move.l  #150,d2
+        jsr     af_run_vec_tunnel_phase
 
-        ; Zblizajaca sie 3D Brama Skokowa z wirujacym pierscieniem plazmowym (Z: 1350 -> 270)!
-        lea     zbuf_3d,a0
-        move.w  #40959,d0
-        move.l  #$7fff7fff,d1
-.ht_zb: move.l  d1,(a0)+
-        dbf     d0,.ht_zb
+        lea     af_vec_path_jg_tunnel(pc),a1
+        lea     af_jg_phase2_texts,a2
+        move.w  #125,d0
+        move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),d1
+        move.l  #160,d2
+        jsr     af_run_vec_tunnel_phase
 
-        lea     sin_tab_1024,a0
-        move.w  d5,d0
-        lsl.w   #4,d0
-        and.w   #$3ff,d0
-        move.w  (a0,d0.w*2),d3
-        add.w   #256,d0
-        and.w   #$3ff,d0
-        move.w  (a0,d0.w*2),d1
-        lea     rot_m00,a2
-        move.w  d1,(a2)
-        move.w  d3,2(a2)
-        clr.w   4(a2)
-        neg.w   d3
-        move.w  d3,6(a2)
-        move.w  d1,8(a2)
-        clr.w   10(a2)
-        clr.w   12(a2)
-        clr.w   14(a2)
-        move.w  #256,16(a2)
+        lea     af_vec_path_jg_exit(pc),a1
+        lea     af_jg_phase3_texts,a2
+        move.w  #95,d0
+        move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),d1
+        move.l  #235,d2
+        jsr     af_run_vec_tunnel_phase
 
-        move.w  d5,d6
-        muls.w  #24,d6
-        neg.w   d6
-        add.w   #1350,d6                ; Z: 1350 -> 270 (przelot przez portal!)
-        movem.l d7,-(sp)
-        lea     af_jumpgate_verts,a0
-        move.w  #af_jumpgate_vert_count,d7
-        lea     fs2_proj_verts,a1
-        clr.w   d4
-        clr.w   d5
-        jsr     transform_and_project_verts
-        movem.l (sp)+,d7
-
-        lea     af_jumpgate_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jsr     draw_mesh_v2
-
-        lea     af_ht_txt,a2
-        lea     chunky_buf+206*320+74,a3
-        jsr     fs2_draw_mini_text
-
-        jsr     c2p_160x128_to_aga
-        dbf     d7,.ht_lp
-        movem.l (sp)+,d0-d7/a0-a3
+        jsr     af_restore_aga_aura_display
+        movem.l (sp)+,d0-d7/a0-a4
         rts
 
         section fastram_data,data
         even
-        IFD LANG_PL
-af_ht_txt:      dc.b "SKOK NADPRZESTRZENNY AKTYWNY",0
-        ELSE
-af_ht_txt:      dc.b "HYPERSPACE JUMP ENGAGED",0
-        ENDC
+af_jg_sys_names:
+        dc.b    "AETHER  ","VEGA    ","KRYON   ","ORION   ","DRACO   ","ZERO    "
+
+af_jg_phase1_texts: dc.l af_jg_p1_0,af_jg_p1_1,af_jg_p1_2,af_jg_p1_3
+af_jg_phase2_texts: dc.l af_jg_p2_0,af_jg_p2_1,af_jg_p2_2,af_jg_p2_3
+af_jg_phase3_texts: dc.l af_jg_p3_0,af_jg_p3_1,af_jg_p3_2,af_jg_p3_3
+
+        ifd LANG_PL
+af_jg_p1_0: dc.b "BRAMA NADPRZESTRZENNA GTVA",0
+af_jg_p1_1: dc.b "WLOT DO BRAMY // CEL: "
+af_jg_vec_sys_slot1: dc.b "AETHER  ",0
+af_jg_p1_2: dc.b "OTWARCIE HORYZONTU ZDARZEN",0
+af_jg_p1_3: dc.b "[OGIEN / LMB] POMIN SKOK",0
+af_jg_p2_0: dc.b "TUNEL NADPRZESTRZENNY // FAZA II",0
+af_jg_p2_1: dc.b "PRZELOT PRZEZ KORYTARZ KWANTOWY",0
+af_jg_p2_2: dc.b "PREDKOSC NADSWIETLNA STABILNA",0
+af_jg_p2_3: dc.b "[OGIEN / LMB] POMIN SKOK",0
+af_jg_p3_0: dc.b "WYLOT Z TUNELU SKOKOWEGO",0
+af_jg_p3_1: dc.b "NOWY SEKTOR: "
+af_jg_vec_sys_slot3: dc.b "AETHER  ",0
+af_jg_p3_2: dc.b "SYSTEMY BOJOWE GOTOWE DO AKCJI",0
+af_jg_p3_3: dc.b "[OGIEN / LMB] POWROT DO KOKPITU",0
+        else
+af_jg_p1_0: dc.b "GTVA SUBSPACE JUMPGATE",0
+af_jg_p1_1: dc.b "ENTERING GATE // TARGET: "
+af_jg_vec_sys_slot1: dc.b "AETHER  ",0
+af_jg_p1_2: dc.b "EVENT HORIZON INITIALIZED",0
+af_jg_p1_3: dc.b "[FIRE / LMB] SKIP JUMP",0
+af_jg_p2_0: dc.b "HYPERSPACE CONDUIT // PHASE II",0
+af_jg_p2_1: dc.b "TRANSITING QUANTUM TUNNEL",0
+af_jg_p2_2: dc.b "SUPERLUMINAL VECTOR LOCKED",0
+af_jg_p2_3: dc.b "[FIRE / LMB] SKIP JUMP",0
+af_jg_p3_0: dc.b "EXITING SUBSPACE CONDUIT",0
+af_jg_p3_1: dc.b "ARRIVED AT: "
+af_jg_vec_sys_slot3: dc.b "AETHER  ",0
+af_jg_p3_2: dc.b "COMBAT SYSTEMS ONLINE",0
+af_jg_p3_3: dc.b "[FIRE / LMB] RETURN TO COCKPIT",0
+        endif
+        even
+
         section code,code
         even
 
