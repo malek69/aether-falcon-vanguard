@@ -1,40 +1,172 @@
         section code,code
 ; ============================================================================
-; ENGINE/VECTOR_ENGINE_UNIFIED.I — Zunifikowany Silnik Wektorowy AGA (v2.0)
-; Laczy w jednym module:
-;   1. Flat-Shaded 3D Multi-Mesh + Z-Buffer + Edge Highlights
-;   2. 2D N-gon Polygon Rasterizer (Another World / Eon style)
-;   3. Tactical 3D Hologram Briefing + Cinema Letterbox (50 FPS, continuous MOD)
+; ENGINE/VECTOR_ENGINE_UNIFIED.I — VectorEngine AGA 3.0 (Gouraud + High-Poly)
 ; ============================================================================
 
-; --- RDZEN 3D: Cieniowany wielokatny renderer z Z-buforem i konturami ---
-vec_draw_3d_mesh:
+vec_transform_hp_mesh:
+        movem.l d0-d7/a0-a3,-(sp)
+        subq.w  #1,d7
+        bmi.w   .thp_dn
+        lea     rot_m00,a2
+        lea     hp_proj_buf,a1
+
+.thp_lp:
+        move.w  (a0)+,d0
+        move.w  (a0)+,d1
+        move.w  (a0)+,d2
+
+        move.w  d0,d3
+        muls.w  (a2),d3
+        move.w  d1,-(sp)
+        muls.w  2(a2),d1
+        add.l   d1,d3
+        move.w  d2,d1
+        muls.w  4(a2),d1
+        add.l   d1,d3
+        asr.l   #8,d3
+        add.w   d4,d3
+        move.w  (sp)+,d1
+
+        move.w  d3,-(sp)
+        move.w  d0,d3
+        muls.w  6(a2),d3
+        move.w  d1,-(sp)
+        muls.w  8(a2),d1
+        add.l   d1,d3
+        move.w  d2,d1
+        muls.w  10(a2),d1
+        add.l   d1,d3
+        asr.l   #8,d3
+        add.w   d5,d3
+        move.w  (sp)+,d1
+
+        muls.w  12(a2),d0
+        muls.w  14(a2),d1
+        add.l   d1,d0
+        muls.w  16(a2),d2
+        add.l   d2,d0
+        asr.l   #8,d0
+        add.w   d6,d0
+        move.w  d0,d2
+        move.w  d3,d1
+        move.w  (sp)+,d0
+
+        cmp.w   #48,d2
+        bge.s   .z_ok
+        clr.l   (a1)+
+        move.w  #$7fff,(a1)+
+        clr.w   (a1)+
+        addq.l  #6,a0
+        dbf     d7,.thp_lp
+        bra.w   .thp_dn
+
+.z_ok:  ext.l   d0
+        asl.l   #8,d0
+        divs.w  d2,d0
+        add.w   #160,d0
+        move.w  d0,(a1)+
+
+        ext.l   d1
+        asl.l   #8,d1
+        divs.w  d2,d1
+        neg.w   d1
+        add.w   #118,d1
+        move.w  d1,(a1)+
+        move.w  d2,(a1)+
+
+        move.w  (a0)+,d0
+        move.w  (a0)+,d1
+        move.w  (a0)+,d2
+
+        move.w  d0,d3
+        muls.w  (a2),d3
+        move.w  d1,-(sp)
+        muls.w  2(a2),d1
+        add.l   d1,d3
+        move.w  d2,d1
+        muls.w  4(a2),d1
+        add.l   d1,d3
+        asr.l   #8,d3
+        move.w  (sp)+,d1
+
+        move.w  d3,-(sp)
+        move.w  d0,d3
+        muls.w  6(a2),d3
+        move.w  d1,-(sp)
+        muls.w  8(a2),d1
+        add.l   d1,d3
+        move.w  d2,d1
+        muls.w  10(a2),d1
+        add.l   d1,d3
+        asr.l   #8,d3
+        move.w  (sp)+,d1
+
+        muls.w  12(a2),d0
+        muls.w  14(a2),d1
+        add.l   d1,d0
+        muls.w  16(a2),d2
+        add.l   d2,d0
+        asr.l   #8,d0
+        move.w  (sp)+,d1
+
+        muls.w  #115,d1
+        muls.w  #165,d3
+        add.l   d3,d1
+        muls.w  #155,d0
+        sub.l   d0,d1
+        asr.l   #8,d1
+
+        add.w   #256,d1
+        asr.w   #4,d1
+        cmp.w   #24,d1
+        blt.s   .no_spec
+        addq.w  #3,d1
+.no_spec:
+        cmp.w   #2,d1
+        bge.s   .s_mn
+        moveq   #2,d1
+.s_mn:  cmp.w   #31,d1
+        ble.s   .s_mx
+        moveq   #31,d1
+.s_mx:  lsl.w   #8,d1
+        move.w  d1,(a1)+
+        dbf     d7,.thp_lp
+.thp_dn:movem.l (sp)+,d0-d7/a0-a3
+        rts
+
+vec_draw_gouraud_mesh:
         movem.l d0-d7/a0-a5,-(sp)
         move.w  (a0)+,d7
         subq.w  #1,d7
-        blt.w   .v3_done
+        blt.w   .dgm_dn
         move.b  d5,vec_base_col
+        lea     hp_proj_buf,a1
 
-.v3_lp: move.w  (a0)+,d0
+.dgm_lp:
+        move.w  (a0)+,d0
         move.w  (a0)+,d1
         move.w  (a0)+,d2
-        addq.l  #8,a0
-        move.w  (a0)+,d6
-
         movem.l d7/a0-a1,-(sp)
-        mulu.w  #6,d0
-        mulu.w  #6,d1
-        mulu.w  #6,d2
+
+        lsl.w   #3,d0
+        lsl.w   #3,d1
+        lsl.w   #3,d2
         lea     (a1,d0.w),a2
         lea     (a1,d1.w),a3
         lea     (a1,d2.w),a4
 
         move.w  4(a2),d3
-        add.w   4(a3),d3
-        add.w   4(a4),d3
+        cmp.w   #$7fff,d3
+        beq.w   .dgm_sk
+        move.w  4(a3),d4
+        cmp.w   #$7fff,d4
+        beq.w   .dgm_sk
+        move.w  4(a4),d5
+        cmp.w   #$7fff,d5
+        beq.w   .dgm_sk
+        add.w   d4,d3
+        add.w   d5,d3
         divs.w  #3,d3
-        cmp.w   #40,d3
-        ble.w   .v3_skip
         move.w  d3,vec_tri_z
 
         move.w  (a3),d0
@@ -42,232 +174,189 @@ vec_draw_3d_mesh:
         move.w  2(a4),d1
         sub.w   2(a2),d1
         muls.w  d1,d0
-
         move.w  2(a3),d2
         sub.w   2(a2),d2
         move.w  (a4),d3
         sub.w   (a2),d3
         muls.w  d3,d2
         sub.l   d2,d0
-        ble.w   .v3_skip
-
-        moveq   #12,d4
-        move.w  2(a3),d1
-        sub.w   2(a2),d1
-        add.w   2(a4),d1
-        sub.w   2(a2),d1
-        asr.w   #2,d1
-        sub.w   d1,d4
-        move.w  (a3),d1
-        sub.w   (a2),d1
-        asr.w   #3,d1
-        sub.w   d1,d4
-        cmp.w   #3,d4
-        bge.s   .smin
-        moveq   #3,d4
-.smin:  cmp.w   #26,d4
-        ble.s   .smax
-        moveq   #26,d4
-.smax:  add.b   vec_base_col,d4
-        move.b  d4,d6
+        ble.w   .dgm_sk
 
         move.w  (a2),d0
         move.w  2(a2),d1
+        move.w  6(a2),vec_vs0
         move.w  (a3),d2
         move.w  2(a3),d3
+        move.w  6(a3),vec_vs1
         move.w  (a4),d4
         move.w  2(a4),d5
-        bsr.w   vec_fill_z_tri
+        move.w  6(a4),vec_vs2
+        bsr.w   vec_fill_gouraud_tri
 
-        move.b  vec_cur_col,d6
-        addq.b  #5,d6
-        move.w  (a2),d0
-        move.w  2(a2),d1
-        move.w  (a3),d2
-        move.w  2(a3),d3
-        bsr.w   vec_draw_z_edge
-        move.w  (a3),d0
-        move.w  2(a3),d1
-        move.w  (a4),d2
-        move.w  2(a4),d3
-        bsr.w   vec_draw_z_edge
-        move.w  (a4),d0
-        move.w  2(a4),d1
-        move.w  (a2),d2
-        move.w  2(a2),d3
-        bsr.w   vec_draw_z_edge
-
-.v3_skip:
-        movem.l (sp)+,d7/a0-a1
-        dbf     d7,.v3_lp
-.v3_done:
-        movem.l (sp)+,d0-d7/a0-a5
+.dgm_sk:movem.l (sp)+,d7/a0-a1
+        dbf     d7,.dgm_lp
+.dgm_dn:movem.l (sp)+,d0-d7/a0-a5
         rts
 
-vec_fill_z_tri:
+vec_fill_gouraud_tri:
         movem.l d0-d7/a0-a5,-(sp)
-        move.b  d6,vec_cur_col
+        move.w  vec_vs0,d6
+        move.w  vec_vs1,d7
+        move.w  vec_vs2,a5
+
         cmp.w   d3,d1
-        ble.s   .s1
+        ble.s   .g1
         exg     d0,d2
         exg     d1,d3
-.s1:    cmp.w   d5,d1
-        ble.s   .s2
+        exg     d6,d7
+.g1:    cmp.w   d5,d1
+        ble.s   .g2
         exg     d0,d4
         exg     d1,d5
-.s2:    cmp.w   d5,d3
-        ble.s   .s3
+        exg     d6,a5
+.g2:    cmp.w   d5,d3
+        ble.s   .g3
         exg     d2,d4
         exg     d3,d5
-.s3:    move.w  d0,vec_vx0
+        exg     d7,a5
+.g3:    move.w  d0,vec_vx0
         move.w  d1,vec_vy0
+        move.w  d6,vec_vs0
         move.w  d2,vec_vx1
         move.w  d3,vec_vy1
+        move.w  d7,vec_vs1
         move.w  d4,vec_vx2
         move.w  d5,vec_vy2
+        move.w  a5,vec_vs2
 
         move.w  d1,d6
         move.w  d5,d7
         cmp.w   d7,d6
-        beq.w   .zt_end
+        beq.w   .gt_end
         tst.w   d6
-        bge.s   .ymn
+        bge.s   .gymn
         moveq   #0,d6
-.ymn:   cmp.w   #255,d7
-        ble.s   .ymx
+.gymn:  cmp.w   #255,d7
+        ble.s   .gymx
         move.w  #255,d7
-.ymx:   cmp.w   d7,d6
-        bgt.w   .zt_end
+.gymx:  cmp.w   d7,d6
+        bgt.w   .gt_end
 
-.ylp:   move.w  vec_vy2,d3
+.gylp:  move.w  vec_vy2,d3
         sub.w   vec_vy0,d3
-        beq.w   .nxt
-        move.w  vec_vx2,d4
-        sub.w   vec_vx0,d4
+        beq.w   .gnxt
         move.w  d6,d2
         sub.w   vec_vy0,d2
+
+        move.w  vec_vx2,d4
+        sub.w   vec_vx0,d4
         muls.w  d2,d4
         divs.w  d3,d4
         add.w   vec_vx0,d4
 
+        move.w  vec_vs2,d0
+        sub.w   vec_vs0,d0
+        muls.w  d2,d0
+        divs.w  d3,d0
+        add.w   vec_vs0,d0
+        move.w  d0,vec_sl
+
         move.w  vec_vy1,d3
         cmp.w   d3,d6
-        bge.s   .bh
+        bge.s   .gbh
         sub.w   vec_vy0,d3
-        beq.s   .xb0
+        beq.s   .gxb0
         move.w  vec_vx1,d5
         sub.w   vec_vx0,d5
         muls.w  d2,d5
         divs.w  d3,d5
         add.w   vec_vx0,d5
-        bra.s   .sp
-.xb0:   move.w  vec_vx0,d5
-        bra.s   .sp
+        move.w  vec_vs1,d0
+        sub.w   vec_vs0,d0
+        muls.w  d2,d0
+        divs.w  d3,d0
+        add.w   vec_vs0,d0
+        move.w  d0,vec_sr
+        bra.s   .gsp
+.gxb0:  move.w  vec_vx0,d5
+        move.w  vec_vs0,vec_sr
+        bra.s   .gsp
 
-.bh:    move.w  vec_vy2,d3
+.gbh:   move.w  vec_vy2,d3
         sub.w   vec_vy1,d3
-        beq.s   .xb1
-        move.w  vec_vx2,d5
-        sub.w   vec_vx1,d5
+        beq.s   .gxb1
         move.w  d6,d2
         sub.w   vec_vy1,d2
+        move.w  vec_vx2,d5
+        sub.w   vec_vx1,d5
         muls.w  d2,d5
         divs.w  d3,d5
         add.w   vec_vx1,d5
-        bra.s   .sp
-.xb1:   move.w  vec_vx1,d5
+        move.w  vec_vs2,d0
+        sub.w   vec_vs1,d0
+        muls.w  d2,d0
+        divs.w  d3,d0
+        add.w   vec_vs1,d0
+        move.w  d0,vec_sr
+        bra.s   .gsp
+.gxb1:  move.w  vec_vx1,d5
+        move.w  vec_vs1,vec_sr
 
-.sp:    cmp.w   d5,d4
-        ble.s   .lr
+.gsp:   move.w  vec_sl,d0
+        move.w  vec_sr,d1
+        cmp.w   d5,d4
+        ble.s   .glr
         exg     d4,d5
-.lr:    tst.w   d4
-        bge.s   .xl
-        moveq   #0,d4
-.xl:    cmp.w   #319,d5
-        ble.s   .xr
-        move.w  #319,d5
-.xr:    sub.w   d4,d5
-        blt.s   .nxt
+        exg     d0,d1
+.glr:   move.w  d5,d3
+        sub.w   d4,d3
+        ble.w   .gnxt
 
-        moveq   #0,d0
-        move.w  d6,d0
-        mulu.w  #320,d0
-        add.w   d4,d0
-        lea     chunky_buf,a3
-        add.l   d0,a3
-        lea     zbuf_3d,a4
-        add.l   d0,d0
-        add.l   d0,a4
-        move.b  vec_cur_col,d1
-        move.w  vec_tri_z,d2
+        sub.w   d0,d1
+        ext.l   d1
+        divs.w  d3,d1
 
-.px:    cmp.w   (a4),d2
-        bge.s   .skp
-        move.w  d2,(a4)
-        move.b  d1,(a3)
-.skp:   addq.l  #2,a4
-        addq.l  #1,a3
-        dbf     d5,.px
-
-.nxt:   addq.w  #1,d6
-        cmp.w   d7,d6
-        ble.w   .ylp
-.zt_end:movem.l (sp)+,d0-d7/a0-a5
-        rts
-
-vec_draw_z_edge:
-        movem.l d0-d7/a0-a1,-(sp)
-        move.w  d2,d4
-        sub.w   d0,d4
-        bpl.s   .dxp
+        tst.w   d4
+        bge.s   .gxl
         neg.w   d4
-.dxp:   move.w  d3,d5
-        sub.w   d1,d5
-        bpl.s   .dyp
-        neg.w   d5
-.dyp:   cmp.w   d5,d4
-        bge.s   .st_ok
-        move.w  d5,d4
-.st_ok: tst.w   d4
-        beq.s   .ed_dn
-        cmp.w   #220,d4
-        bgt.s   .ed_dn
-        move.w  d2,d5
-        sub.w   d0,d5
-        ext.l   d5
-        asl.l   #8,d5
-        divs.w  d4,d5
-        move.w  d3,d7
-        sub.w   d1,d7
-        ext.l   d7
-        asl.l   #8,d7
-        divs.w  d4,d7
-        asl.w   #8,d0
-        asl.w   #8,d1
-        lea     chunky_buf,a0
-        lea     zbuf_3d,a1
+        move.w  d4,d2
+        muls.w  d1,d2
+        add.w   d2,d0
+        moveq   #0,d4
+.gxl:   cmp.w   #319,d5
+        ble.s   .gxr
+        move.w  #319,d5
+.gxr:   sub.w   d4,d5
+        blt.s   .gnxt
+
+        moveq   #0,d2
+        move.w  d6,d2
+        mulu.w  #320,d2
+        add.w   d4,d2
+        lea     chunky_buf,a3
+        add.l   d2,a3
+        lea     zbuf_3d,a4
+        add.l   d2,d2
+        add.l   d2,a4
         move.w  vec_tri_z,d2
-        subq.w  #4,d2
-.ed_lp: move.w  d0,d3
-        asr.w   #8,d3
-        bmi.s   .ed_nx
-        cmp.w   #319,d3
-        bgt.s   .ed_nx
-        move.w  d1,-(sp)
-        asr.w   #8,d1
-        bmi.s   .ed_pp
-        cmp.w   #255,d1
-        bgt.s   .ed_pp
-        mulu.w  #320,d1
-        add.w   d3,d1
-        cmp.w   (a1,d1.l*2),d2
-        bgt.s   .ed_pp
-        move.b  d6,(a0,d1.l)
-.ed_pp: move.w  (sp)+,d1
-.ed_nx: add.w   d5,d0
-        add.w   d7,d1
-        dbf     d4,.ed_lp
-.ed_dn: movem.l (sp)+,d0-d7/a0-a1
+        move.b  vec_base_col,d4
+
+.gpx:   cmp.w   (a4),d2
+        bge.s   .gsk
+        move.w  d2,(a4)
+        move.w  d0,d3
+        lsr.w   #8,d3
+        add.b   d4,d3
+        move.b  d3,(a3)
+.gsk:   add.w   d1,d0
+        addq.l  #2,a4
+        addq.l  #1,a3
+        dbf     d5,.gpx
+
+.gnxt:  addq.w  #1,d6
+        cmp.w   d7,d6
+        ble.w   .gylp
+.gt_end:movem.l (sp)+,d0-d7/a0-a5
         rts
 
 vec_set_rot_y:
@@ -319,51 +408,47 @@ vec_play_intro:
         muls.w  #3,d0
         bsr.w   vec_set_rot_y
         move.w  d2,d6
-        muls.w  #5,d6
+        muls.w  #3,d6
         neg.w   d6
-        add.w   #1850,d6
-        lea     af_coriolis_verts,a0
-        move.w  #af_coriolis_vert_count,d7
-        lea     fs2_proj_verts,a1
-        move.w  #260,d4
-        move.w  #-65,d5
-        jsr     transform_and_project_verts
-        lea     af_coriolis_mesh,a0
-        lea     fs2_proj_verts,a1
+        add.w   #1150,d6
+        lea     hp_coriolis_verts,a0
+        move.w  #hp_coriolis_vcount,d7
+        move.w  #135,d4
+        move.w  #-25,d5
+        bsr.w   vec_transform_hp_mesh
+        lea     hp_coriolis_tris,a0
         move.b  #32,d5
-        bsr.w   vec_draw_3d_mesh
+        bsr.w   vec_draw_gouraud_mesh
 
-        move.w  #170,d0
+        move.w  #195,d0
         bsr.w   vec_set_rot_y
-        lea     fs2_fenris_verts,a0
-        move.w  #fs2_fenris_vert_count,d7
-        lea     fs2_proj_verts,a1
-        move.w  #-340,d4
-        move.w  #-35,d5
-        move.w  #1450,d6
-        jsr     transform_and_project_verts
-        lea     fs2_fenris_mesh,a0
-        lea     fs2_proj_verts,a1
-        move.b  #96,d5
-        bsr.w   vec_draw_3d_mesh
+        move.w  d2,d4
+        muls.w  #2,d4
+        sub.w   #240,d4
+        lea     hp_falcon_verts,a0
+        move.w  #hp_falcon_vcount,d7
+        move.w  #-25,d5
+        move.w  #820,d6
+        bsr.w   vec_transform_hp_mesh
+        lea     hp_falcon_tris,a0
+        move.b  #128,d5
+        bsr.w   vec_draw_gouraud_mesh
 
         move.w  d2,d0
         and.w   #15,d0
-        muls.w  #9,d0
-        add.w   #95,d0
+        muls.w  #8,d0
+        add.w   #105,d0
         move.w  d0,d2
-        add.w   #24,d2
-        move.w  #108,d1
-        move.w  #104,d3
-        move.b  #125,d6
+        add.w   #26,d2
+        move.w  #112,d1
+        move.b  #158,d6
         bsr.w   vec_draw_beam
-
         cmp.w   #195,d0
         blt.w   .vci_hud
         move.w  #215,d0
-        move.w  #102,d1
-        move.w  #18,d2
-        bsr.w   vec_draw_explosion
+        move.w  #108,d1
+        move.w  #24,d2
+        bsr.w   vec_draw_particles
         bra.w   .vci_hud
 
 .vci_a23:
@@ -371,48 +456,21 @@ vec_play_intro:
         ble.w   .vci_a3
 
         sub.w   #120,d2
-        move.w  #32,d0
+        move.w  #36,d0
         add.w   d2,d0
         bsr.w   vec_set_rot_y
         move.w  d2,d6
-        muls.w  #15,d6
+        muls.w  #10,d6
         neg.w   d6
-        add.w   #2850,d6
-        lea     fs2_capital_verts,a0
-        move.w  #fs2_capital_vert_count,d7
-        lea     fs2_proj_verts,a1
+        add.w   #1480,d6
+        lea     hp_lucifer_verts,a0
+        move.w  #hp_lucifer_vcount,d7
         clr.w   d4
-        move.w  #-45,d5
-        jsr     transform_and_project_verts
-        lea     fs2_capital_mesh,a0
-        lea     fs2_proj_verts,a1
+        move.w  #-15,d5
+        bsr.w   vec_transform_hp_mesh
+        lea     hp_lucifer_tris,a0
         move.b  #96,d5
-        bsr.w   vec_draw_3d_mesh
-
-        move.w  d6,d3
-        sub.w   #250,d3
-        move.w  d3,d6
-        lea     fs2_mara_verts,a0
-        move.w  #fs2_mara_vert_count,d7
-        lea     fs2_proj_verts,a1
-        move.w  #-260,d4
-        move.w  #-95,d5
-        jsr     transform_and_project_verts
-        lea     fs2_mara_mesh,a0
-        lea     fs2_proj_verts,a1
-        move.b  #98,d5
-        bsr.w   vec_draw_3d_mesh
-
-        lea     fs2_mara_verts,a0
-        move.w  #fs2_mara_vert_count,d7
-        lea     fs2_proj_verts,a1
-        move.w  #260,d4
-        move.w  #-95,d5
-        jsr     transform_and_project_verts
-        lea     fs2_mara_mesh,a0
-        lea     fs2_proj_verts,a1
-        move.b  #98,d5
-        bsr.w   vec_draw_3d_mesh
+        bsr.w   vec_draw_gouraud_mesh
         bra.w   .vci_hud
 
 .vci_a3:
@@ -428,42 +486,33 @@ vec_play_intro:
         lea     rot_m00,a2
         move.w  d1,(a2)
         move.w  d3,2(a2)
-        move.w  #40,4(a2)
+        move.w  #45,4(a2)
         neg.w   d3
         move.w  d3,6(a2)
         move.w  d1,8(a2)
         clr.w   10(a2)
-        move.w  #-40,12(a2)
+        move.w  #-45,12(a2)
         clr.w   14(a2)
         move.w  #252,16(a2)
 
         move.w  d2,d6
-        muls.w  #9,d6
+        muls.w  #6,d6
         neg.w   d6
-        add.w   #1850,d6
-        lea     fs2_hercules_verts,a0
-        move.w  #fs2_hercules_vert_count,d7
-        lea     fs2_proj_verts,a1
+        add.w   #960,d6
+        lea     hp_falcon_verts,a0
+        move.w  #hp_falcon_vcount,d7
         clr.w   d4
-        move.w  #-55,d5
-        jsr     transform_and_project_verts
-        lea     fs2_hercules_mesh,a0
-        lea     fs2_proj_verts,a1
-        move.b  #34,d5
-        bsr.w   vec_draw_3d_mesh
-
-        move.w  #160,d0
-        move.w  #112,d1
-        and.w   #7,d2
-        addq.w  #6,d2
-        bsr.w   vec_draw_explosion
+        move.w  #-20,d5
+        bsr.w   vec_transform_hp_mesh
+        lea     hp_falcon_tris,a0
+        move.b  #32,d5
+        bsr.w   vec_draw_gouraud_mesh
 
 .vci_hud:
         bsr.w   vec_draw_letterbox
         lea     fs2_in_a1_0,a2
         lea     chunky_buf+10*320+52,a3
         jsr     fs2_draw_mini_text
-
         move.w  fs2_pr_timer,d0
         cmp.w   #240,d0
         bgt.s   .it1
@@ -499,7 +548,6 @@ vec_play_intro:
         cmp.b   #$45,d0
         beq.s   .vci_end
         bra.w   .vci_lp
-
 .vci_end:
         move.b  #$ff,kbd_held_raw
         bsr.w   fs2_wait_release
@@ -508,75 +556,38 @@ vec_play_intro:
 
 vec_play_jump:
         movem.l d0-d7/a0-a5,-(sp)
-        move.w  #120,fs2_pr_timer
-        move.b  #$ff,kbd_held_raw
-
+        move.w  #110,fs2_pr_timer
 .vcj_lp:jsr     wait_vbl
         jsr     pt_music
         jsr     fs2_audio_tick
         bsr.w   vec_clear_nebula
         bsr.w   vec_draw_stars
-
         lea     zbuf_3d,a0
         move.w  #40959,d0
         move.l  #$7fff7fff,d1
 .vcj_zb:move.l  d1,(a0)+
         dbf     d0,.vcj_zb
-
-        move.w  #120,d2
+        move.w  #110,d2
         sub.w   fs2_pr_timer,d2
-        lea     sin_tab_1024,a0
         move.w  d2,d0
-        muls.w  #7,d0
-        and.w   #$3ff,d0
-        move.w  (a0,d0.w*2),d3
-        add.w   #256,d0
-        and.w   #$3ff,d0
-        move.w  (a0,d0.w*2),d1
-        lea     rot_m00,a2
-        move.w  d1,(a2)
-        move.w  d3,2(a2)
-        clr.w   4(a2)
-        neg.w   d3
-        move.w  d3,6(a2)
-        move.w  d1,8(a2)
-        clr.w   10(a2)
-        clr.w   12(a2)
-        clr.w   14(a2)
-        move.w  #256,16(a2)
-
+        muls.w  #6,d0
+        bsr.w   vec_set_rot_y
         move.w  d2,d6
-        muls.w  #15,d6
+        muls.w  #8,d6
         neg.w   d6
-        add.w   #1950,d6
-        lea     af_jumpgate_verts,a0
-        move.w  #af_jumpgate_vert_count,d7
-        lea     fs2_proj_verts,a1
+        add.w   #1250,d6
+        lea     hp_coriolis_verts,a0
+        move.w  #hp_coriolis_vcount,d7
         clr.w   d4
-        move.w  #-50,d5
-        jsr     transform_and_project_verts
-        lea     af_jumpgate_mesh,a0
-        lea     fs2_proj_verts,a1
+        clr.w   d5
+        bsr.w   vec_transform_hp_mesh
+        lea     hp_coriolis_tris,a0
         move.b  #128,d5
-        bsr.w   vec_draw_3d_mesh
-
-        add.w   #750,d6
-        lea     af_jumpgate_verts,a0
-        move.w  #af_jumpgate_vert_count,d7
-        lea     fs2_proj_verts,a1
-        clr.w   d4
-        move.w  #-50,d5
-        jsr     transform_and_project_verts
-        lea     af_jumpgate_mesh,a0
-        lea     fs2_proj_verts,a1
-        move.b  #132,d5
-        bsr.w   vec_draw_3d_mesh
-
+        bsr.w   vec_draw_gouraud_mesh
         bsr.w   vec_draw_letterbox
         lea     vec_jg_txt(pc),a2
         lea     chunky_buf+226*320+40,a3
         jsr     fs2_draw_mini_text
-
         jsr     c2p_160x128_to_aga
         subq.w  #1,fs2_pr_timer
         bgt.w   .vcj_lp
@@ -587,7 +598,6 @@ vec_play_victory:
         movem.l d0-d7/a0-a5,-(sp)
         move.w  #360,fs2_pr_timer
         move.b  #$ff,kbd_held_raw
-
 .vcv_lp:jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
@@ -595,13 +605,11 @@ vec_play_victory:
         jsr     fs2_audio_tick
         bsr.w   vec_clear_nebula
         bsr.w   vec_draw_stars
-
         lea     zbuf_3d,a0
         move.w  #40959,d0
         move.l  #$7fff7fff,d1
 .vcv_zb:move.l  d1,(a0)+
         dbf     d0,.vcv_zb
-
         move.w  #360,d2
         sub.w   fs2_pr_timer,d2
         move.w  fs2_pr_timer,d0
@@ -609,85 +617,65 @@ vec_play_victory:
         ble.w   .vcv_a23
 
         move.w  d2,d0
-        muls.w  #6,d0
+        muls.w  #5,d0
         bsr.w   vec_set_rot_y
-        lea     fs2_capital_verts,a0
-        move.w  #fs2_capital_vert_count,d7
-        lea     fs2_proj_verts,a1
+        lea     hp_lucifer_verts,a0
+        move.w  #hp_lucifer_vcount,d7
         clr.w   d4
-        move.w  #-55,d5
-        move.w  #1650,d6
-        jsr     transform_and_project_verts
-        lea     fs2_capital_mesh,a0
-        lea     fs2_proj_verts,a1
+        move.w  #-15,d5
+        move.w  #1050,d6
+        bsr.w   vec_transform_hp_mesh
+        lea     hp_lucifer_tris,a0
         move.b  #96,d5
-        bsr.w   vec_draw_3d_mesh
-
+        bsr.w   vec_draw_gouraud_mesh
         move.w  #160,d0
-        move.w  #108,d1
+        move.w  #112,d1
         lsr.w   #1,d2
-        addq.w  #8,d2
-        bsr.w   vec_draw_explosion
+        add.w   #12,d2
+        bsr.w   vec_draw_particles
         bra.w   .vcv_hud
 
 .vcv_a23:
         cmp.w   #120,d0
         ble.w   .vcv_a3
-
         sub.w   #120,d2
         move.w  d2,d0
         muls.w  #4,d0
         bsr.w   vec_set_rot_y
-        lea     af_jumpgate_verts,a0
-        move.w  #af_jumpgate_vert_count,d7
-        lea     fs2_proj_verts,a1
+        lea     hp_coriolis_verts,a0
+        move.w  #hp_coriolis_vcount,d7
         clr.w   d4
-        move.w  #-60,d5
-        move.w  #1400,d6
-        jsr     transform_and_project_verts
-        lea     af_jumpgate_mesh,a0
-        lea     fs2_proj_verts,a1
+        clr.w   d5
+        move.w  #980,d6
+        bsr.w   vec_transform_hp_mesh
+        lea     hp_coriolis_tris,a0
         move.b  #128,d5
-        bsr.w   vec_draw_3d_mesh
+        bsr.w   vec_draw_gouraud_mesh
         bra.w   .vcv_hud
 
 .vcv_a3:
         sub.w   #240,d2
         move.w  d2,d0
+        muls.w  #3,d0
         bsr.w   vec_set_rot_y
-        lea     af_coriolis_verts,a0
-        move.w  #af_coriolis_vert_count,d7
-        lea     fs2_proj_verts,a1
-        move.w  #320,d4
-        move.w  #-75,d5
-        move.w  #1750,d6
-        jsr     transform_and_project_verts
-        lea     af_coriolis_mesh,a0
-        lea     fs2_proj_verts,a1
-        move.b  #32,d5
-        bsr.w   vec_draw_3d_mesh
-
         move.w  d2,d6
-        muls.w  #8,d6
+        muls.w  #4,d6
         neg.w   d6
-        add.w   #1750,d6
-        lea     fs2_hercules_verts,a0
-        move.w  #fs2_hercules_vert_count,d7
-        lea     fs2_proj_verts,a1
-        move.w  #-120,d4
-        move.w  #-55,d5
-        jsr     transform_and_project_verts
-        lea     fs2_hercules_mesh,a0
-        lea     fs2_proj_verts,a1
-        move.b  #34,d5
-        bsr.w   vec_draw_3d_mesh
+        add.w   #1050,d6
+        lea     hp_falcon_verts,a0
+        move.w  #hp_falcon_vcount,d7
+        clr.w   d4
+        move.w  #-15,d5
+        bsr.w   vec_transform_hp_mesh
+        lea     hp_falcon_tris,a0
+        move.b  #32,d5
+        bsr.w   vec_draw_gouraud_mesh
 
 .vcv_hud:
         bsr.w   vec_draw_letterbox
         lea     vec_out_a1_0,a2
         lea     chunky_buf+10*320+44,a3
         jsr     fs2_draw_mini_text
-
         move.w  fs2_pr_timer,d0
         cmp.w   #240,d0
         bgt.s   .ot1
@@ -707,7 +695,6 @@ vec_play_victory:
         move.l  a5,a2
         lea     chunky_buf+236*320+24,a3
         jsr     fs2_draw_mini_text
-
         jsr     c2p_160x128_to_aga
         subq.w  #1,fs2_pr_timer
         ble.s   .vcv_end
@@ -723,7 +710,6 @@ vec_play_victory:
         cmp.b   #$45,d0
         beq.s   .vcv_end
         bra.w   .vcv_lp
-
 .vcv_end:
         move.b  #$ff,kbd_held_raw
         bsr.w   fs2_wait_release
@@ -739,7 +725,7 @@ vec_clear_nebula:
         bpl.s   .nb_p
         neg.w   d2
 .nb_p:  lsr.w   #4,d2
-        moveq   #10,d3
+        moveq   #12,d3
         sub.w   d2,d3
         bpl.s   .nb_c
         moveq   #1,d3
@@ -772,47 +758,44 @@ vec_draw_beam:
 .bm_dn: movem.l (sp)+,d0-d7/a0
         rts
 
-vec_draw_explosion:
-        movem.l d0-d7/a0-a1,-(sp)
-        cmp.w   #48,d2
-        ble.s   .ex_r
-        moveq   #48,d2
-.ex_r:  move.w  d2,d7
-        neg.w   d7
-.ex_y:  move.w  d1,d4
-        add.w   d7,d4
-        cmp.w   #26,d4
-        blt.s   .ex_ny
-        cmp.w   #211,d4
-        bgt.s   .ex_ny
-        mulu.w  #320,d4
+vec_draw_particles:
+        movem.l d0-d7/a0,-(sp)
         lea     chunky_buf,a0
-        add.l   d4,a0
-        move.w  d2,d6
-        neg.w   d6
-.ex_x:  move.w  d0,d5
-        add.w   d6,d5
-        cmp.w   #4,d5
-        blt.s   .ex_nx
-        cmp.w   #315,d5
-        bgt.s   .ex_nx
-        move.w  d7,d3
-        muls.w  d3,d3
+        moveq   #63,d7
+        move.w  #$2b9d,d6
+.pt_lp: rol.w   #5,d6
+        eor.w   #$4d27,d6
+        move.w  d6,d3
+        ext.w   d3
+        muls.w  d2,d3
+        asr.l   #7,d3
+        add.w   d0,d3
+        cmp.w   #4,d3
+        blt.s   .pt_nx
+        cmp.w   #315,d3
+        bgt.s   .pt_nx
+
+        rol.w   #3,d6
         move.w  d6,d4
-        muls.w  d4,d4
-        add.w   d4,d3
-        move.w  d2,d4
-        muls.w  d4,d4
-        cmp.w   d4,d3
-        bgt.s   .ex_nx
-        move.b  #92,(a0,d5.w)
-.ex_nx: addq.w  #1,d6
-        cmp.w   d2,d6
-        ble.s   .ex_x
-.ex_ny: addq.w  #1,d7
-        cmp.w   d2,d7
-        ble.s   .ex_y
-        movem.l (sp)+,d0-d7/a0-a1
+        ext.w   d4
+        muls.w  d2,d4
+        asr.l   #7,d4
+        add.w   d1,d4
+        cmp.w   #27,d4
+        blt.s   .pt_nx
+        cmp.w   #210,d4
+        bgt.s   .pt_nx
+
+        mulu.w  #320,d4
+        add.w   d3,d4
+        move.b  #94,d5
+        cmp.w   #20,d7
+        bge.s   .pt_c
+        move.b  #255,d5
+.pt_c:  move.b  d5,(a0,d4.l)
+        move.b  #90,1(a0,d4.l)
+.pt_nx: dbf     d7,.pt_lp
+        movem.l (sp)+,d0-d7/a0
         rts
 
 vec_draw_letterbox:
@@ -848,7 +831,7 @@ vec_draw_stars:
         add.w   d5,d1
         mulu.w  #320,d1
         add.w   d0,d1
-        move.b  #56,d6
+        move.b  #58,d6
         cmp.w   #3,d5
         blo.s   .st_p
         move.b  #254,d6
@@ -877,15 +860,23 @@ vec_out_a3_2: dc.b "THANK YOU FOR PLAYING  MISSION DONE",0
         endif
         even
 
+        include "/home/malek69/aether-falcon-vanguard/data/hp_meshes.i"
+
         section fastram_bss,bss
         even
+hp_proj_buf:  ds.l 256
 vec_tri_z:    ds.w 1
 vec_vx0:      ds.w 1
 vec_vy0:      ds.w 1
+vec_vs0:      ds.w 1
 vec_vx1:      ds.w 1
 vec_vy1:      ds.w 1
+vec_vs1:      ds.w 1
 vec_vx2:      ds.w 1
 vec_vy2:      ds.w 1
+vec_vs2:      ds.w 1
+vec_sl:       ds.w 1
+vec_sr:       ds.w 1
 vec_base_col: ds.b 1
 vec_cur_col:  ds.b 1
         even
