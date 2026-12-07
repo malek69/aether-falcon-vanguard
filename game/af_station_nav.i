@@ -115,7 +115,13 @@ af_dock_station_terminal:
         jsr     draw_mesh_v2
         bsr.w   af_draw_term_box
         lea     af_dk_hdr(pc),a2
-        lea     chunky_buf+115*320+44,a3
+        lea     chunky_buf+115*320+24,a3
+        jsr     fs2_draw_mini_text
+        move.w  af_liberated_cnt,d0
+        add.b   #'0',d0
+        move.b  d0,af_dk_sec_num
+        lea     af_dk_sec(pc),a2
+        lea     chunky_buf+115*320+252,a3
         jsr     fs2_draw_mini_text
         lea     af_dk_st1(pc),a2
         lea     chunky_buf+130*320+24,a3
@@ -355,6 +361,8 @@ af_jumpgate_computer:
         rts
 
 af_jg_ok_tag: dc.b "OK",0
+af_dk_sec:    dc.b "SEC " 
+af_dk_sec_num:dc.b "0/6",0
         IFD LANG_PL
 af_dk_hdr: dc.b "TERMINAL PORTU ORBITALNEGO CORIOLIS",0
 af_dk_st1: dc.b "CR:",0

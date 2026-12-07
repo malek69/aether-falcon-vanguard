@@ -9,6 +9,15 @@
 ---
 
 
+
+## [v0.4.1] — 2026-12-07 (3D Fireball Explosions, Camera Shake & Full Campaign Save)
+### Added & Fixed
+- **3-Layer 3D Fireball Explosions & Debris (`game/fs2_world.i`):** destroying an enemy or landing an MX-50 missile (`[R]`) spawns a filled 3-layer fireball (yellow core, orange mid-ring, red outer rim sampled from `pal256.bin`) with 8 flying hull fragments.
+- **Camera Shake System (`game/fs2_flight.i`, `game/fs2_world.i`):** wired up `screen_shake_cnt` to deliver cockpit/camera recoil on hull hits, nearby explosions, and subtle thrust vibration during Afterburner (`[TAB]` / RMB).
+- **Full 6-Sector Campaign Save/Load (`game/af_save_load.i`, `game/main.s`):** extended the 32-byte `VGSV` save format to persist credits (`af_credits`), liberated sector count, and all 6 sector status flags (`af_sector_ctrl`), auto-loading `assets/vanguard.sav` on boot.
+
+---
+
 ## [v0.4.0.5] — 2026-12-07 (6-Sector Campaign, Upgraded 3D Meshes, On-Hull Aiming & Terminals)
 ### Added & Fixed
 - **6-Sector Liberation Campaign & Victory Screen (`game/fs2_world.i`, `game/main.s`):** clearing a sector marks it with **`OK`** on the Jumpgate Computer (`[G]`), awards **`+300 CR`** plus **`+150 CR`** per kill, and triggers the final victory screen once **6/6 sectors** are liberated.

@@ -5,6 +5,15 @@
 ---
 
 
+
+## [v0.4.1] — 2026-12-07 (Eksplozje 3D z Kulą Ognia, Wstrząsy Kamery & Pełny Zapis Kampanii)
+### Dodano i poprawiono
+- **3-warstwowe eksplozje 3D i odłamki (`game/fs2_world.i`):** po zestrzeleniu wroga lub trafieniu rakietą MX-50 (`[R]`) generowana jest wypełniona, 3-warstwowa kula ognia (żółty rdzeń, pomarańczowy środek, czerwona otoczka z palety AGA `pal256.bin`) z 8 rozlatującymi się odłamkami pancerza.
+- **System wstrząsów kamery (`game/fs2_flight.i`, `game/fs2_world.i`):** aktywowano licznik `screen_shake_cnt` generujący odrzut celownika i kabiny przy otrzymaniu trafienia, bliskiej eksplozji oraz wibrację ciągu na dopalaczu (`[TAB]` / PPM).
+- **Pełny zapis postępu kampanii 6 sektorów (`game/af_save_load.i`, `game/main.s`):** rozszerzono 32-bajtowy format `VGSV` o kredyty (`af_credits`), licznik wyzwolonych układów (`af_liberated_cnt`) oraz tablicę 6 sektorów (`af_sector_ctrl`) z automatycznym odczytem `assets/vanguard.sav` przy starcie gry.
+
+---
+
 ## [v0.4.0.5] — 2026-12-07 (Kampania 6 Sektorów, Nowe Bryły 3D, Precyzyjne Celowanie & Dokowanie)
 ### Dodano i poprawiono
 - **Kampania 6 sektorów i ekran zwycięstwa (`game/fs2_world.i`, `game/main.s`):** oczyszczenie sektora oznacza układ znacznikiem **`OK`** w Komputerze Skoków (`[G]`), nagradza premią **`+300 CR`** oraz **`+150 CR`** za zestrzelenie, a wyzwolenie **6/6 sektorów** uruchamia finałowy ekran zwycięstwa.

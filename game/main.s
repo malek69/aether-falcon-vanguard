@@ -14,6 +14,7 @@ start:
     move.l  #0,vbl_tick
     jsr     hud_fps_init
     jsr     thea1200_init_hw
+    jsr     af_load_progress_disk
     jsr     fs2_audio_init
     jsr     pt_init
     jsr     fs2_build_ship_textures

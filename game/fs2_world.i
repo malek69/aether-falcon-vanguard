@@ -693,7 +693,7 @@ fs2_spawn_player_bolts:
         asr.l   #8,d5
         asr.l   #6,d5                   ; dz
 
-        ; Rzutuj wektor (dx,dy,dz) na uklad kamery: rx, ry, rz
+        ; Wstepne rz do obliczenia czasu dolotu pocisku t_flight = rz / 128
         move.w  d0,d6
         muls.w  12(a0),d6
         move.w  d3,d1
@@ -702,15 +702,48 @@ fs2_spawn_player_bolts:
         move.w  d5,d1
         muls.w  16(a0),d1
         add.l   d1,d6
-        asr.l   #8,d6                   ; d6 = rz (glebokosc przed dziobem)
+        asr.l   #8,d6                   ; d6 = rz
         cmp.w   #90,d6
         blt.w   .aim_restore
 
-        ; Limit stozka obrysu = rz / 16 (~3.5 stopnia = obrys kadluba w celowniku)
-        move.w  d6,-(sp)                ; (sp) = rz
-        asr.w   #4,d6                   ; d6 = rz / 16
+        ; Dodaj dokladne przesuniecie wyprzedzenia celu: P_lead = P_ship + ((V_ship * (rz >> 7)) >> 3)
+        move.w  d6,d1
+        lsr.w   #7,d1                   ; t_flight = rz / 128 klatek
+        cmp.w   #40,d1
+        ble.s   .atf_ok
+        moveq   #40,d1
+.atf_ok:move.w  12(a1),d2
+        muls.w  d1,d2
+        asr.l   #3,d2                   ; V_ship jest w skali <<11, a dx/dy/dz w >>14 (roznica >>3!)
+        add.w   d2,d0                   ; dx_lead
+        move.w  14(a1),d2
+        muls.w  d1,d2
+        asr.l   #3,d2
+        add.w   d2,d3                   ; dy_lead
+        move.w  16(a1),d2
+        muls.w  d1,d2
+        asr.l   #3,d2
+        add.w   d2,d5                   ; dz_lead
 
-        ; Sprawdz |rx| <= rz/16
+        ; Przelicz rz_lead dla punktu wyprzedzenia
+        move.w  d0,d6
+        muls.w  12(a0),d6
+        move.w  d3,d1
+        muls.w  14(a0),d1
+        add.l   d1,d6
+        move.w  d5,d1
+        muls.w  16(a0),d1
+        add.l   d1,d6
+        asr.l   #8,d6                   ; d6 = rz_lead
+        cmp.w   #90,d6
+        blt.w   .aim_restore
+
+        ; Stozek zbieznosci wokol zoltego celownika wyprzedzenia (~rz / 10)
+        move.w  d6,-(sp)                ; (sp) = rz_lead
+        ext.l   d6
+        divs.w  #7,d6                   ; d6 = rz_lead / 7
+
+        ; Sprawdz |rx_lead| <= rz_lead / 10
         move.w  d0,d1
         muls.w  (a0),d1
         move.w  d3,d2
@@ -719,13 +752,13 @@ fs2_spawn_player_bolts:
         move.w  d5,d2
         muls.w  4(a0),d2
         add.l   d2,d1
-        asr.l   #8,d1                   ; rx
+        asr.l   #8,d1                   ; rx_lead
         bpl.s   .rx_p
         neg.w   d1
 .rx_p:  cmp.w   d6,d1
         bgt.s   .aim_pop
 
-        ; Sprawdz |ry| <= rz/16
+        ; Sprawdz |ry_lead| <= rz_lead / 10
         move.w  d0,d1
         muls.w  6(a0),d1
         move.w  d3,d2
@@ -734,13 +767,13 @@ fs2_spawn_player_bolts:
         move.w  d5,d2
         muls.w  10(a0),d2
         add.l   d2,d1
-        asr.l   #8,d1                   ; ry
+        asr.l   #8,d1                   ; ry_lead
         bpl.s   .ry_p
         neg.w   d1
 .ry_p:  cmp.w   d6,d1
         bgt.s   .aim_pop
 
-        ; Celownik jest na obrysie wroga -> skieruj wiazki w srodek kadluba (zbieznosc dzialek)!
+        ; Celownik na zoltym punkcie wyprzedzenia -> skieruj wiazki w P_lead!
         move.w  d3,d4
         ext.l   d4
         asl.l   #7,d4
@@ -803,7 +836,7 @@ fs2_spawn_player_bolts:
         move.w  d1,12(a1)
         move.w  d4,14(a1)
         move.w  d2,16(a1)
-        move.w  #55,18(a1)
+        move.w  #75,18(a1)
         clr.b   20(a1)
 
         ; Prawy laser (+wing)
@@ -824,7 +857,7 @@ fs2_spawn_player_bolts:
         move.w  d1,12(a1)
         move.w  d4,14(a1)
         move.w  d2,16(a1)
-        move.w  #55,18(a1)
+        move.w  #75,18(a1)
         clr.b   20(a1)
 .sb_dn: movem.l (sp)+,d0-d6/a0-a1
         rts
@@ -1013,7 +1046,9 @@ fs2_update_and_draw_bolts:
         move.w  #6,hit_marker_timer
         cmp.b   #2,20(a1)
         bne.s   .no_mbm
-        move.w  #10,fs2_boom_timer
+        move.w  #45,fs2_boom_timer
+        move.w  #4,screen_shake_cnt
+        move.w  #4,screen_shake_cnt
         move.l  (a2),fs2_boom_x
         move.l  4(a2),fs2_boom_y
         move.l  8(a2),fs2_boom_z
@@ -1026,7 +1061,9 @@ fs2_update_and_draw_bolts:
         moveq   #60,d0                  ; Rakieta MX-50 zadaje 45 obrazen!
 .ap_dmg:sub.w   d0,24(a2)
         bgt.w   .bl_nx
-        move.w  #12,fs2_boom_timer
+        move.w  #75,fs2_boom_timer
+        move.w  #6,screen_shake_cnt
+        move.w  #6,screen_shake_cnt
         addq.w  #1,fs2_kills
         move.w  #3,fs2_msg_id
         jsr     fs2_play_voice_kill
@@ -1066,7 +1103,8 @@ fs2_update_and_draw_bolts:
 .pzp:   cmp.w   #95,d2
         bgt.s   .proj_bolt
         clr.w   18(a1)
-        move.w  #5,screen_shake_cnt
+        move.w  #8,screen_shake_cnt
+        move.w  #10,hit_marker_timer
         jsr     fs2_play_laser_sfx
         subq.w  #6,player_shield
         bpl.w   .bl_nx
@@ -1376,25 +1414,141 @@ fs2_draw_target_and_lead:
         move.b  d3,12*320-12(a0,d1.l)
         move.b  d3,12*320+12(a0,d1.l)
 
-        move.w  (a1),d0
-        add.w   12(a4),d0
-        move.w  2(a1),d1
-        add.w   14(a4),d1
-        cmp.w   #56,d0
-        blt.w   .ld_end
-        cmp.w   #300,d0
-        bgt.w   .ld_end
-        cmp.w   #56,d1
-        blt.w   .ld_end
-        cmp.w   #185,d1
-        bgt.w   .ld_end
+        ; Prawdziwa projekcja 3D punktu wyprzedzenia: P_lead = P_ship + ((V_ship * (rz >> 7)) >> 3)
+        movem.l d2-d7/a2,-(sp)
+        move.l  (a4),d3
+        sub.l   cam_x,d3
+        asr.l   #8,d3
+        asr.l   #6,d3                   ; dx
+
+        move.l  4(a4),d4
+        sub.l   cam_y,d4
+        asr.l   #8,d4
+        asr.l   #6,d4                   ; dy
+
+        move.l  8(a4),d5
+        sub.l   cam_z,d5
+        asr.l   #8,d5
+        asr.l   #6,d5                   ; dz
+
+        ; Wylicz prawdziwe rz celu w ukladzie kamery
+        lea     cam_m00,a2
+        move.w  d3,d7
+        muls.w  12(a2),d7
+        move.w  d4,d0
+        muls.w  14(a2),d0
+        add.l   d0,d7
+        move.w  d5,d0
+        muls.w  16(a2),d0
+        add.l   d0,d7
+        asr.l   #8,d7                   ; d7 = rz
+        cmp.w   #48,d7
+        blt.w   .ld_pop
+
+        lsr.w   #7,d7                   ; t_flight = rz / 128 klatek
+        cmp.w   #40,d7
+        ble.s   .tf_ok
+        moveq   #40,d7
+.tf_ok:
+        move.w  12(a4),d0
+        muls.w  d7,d0
+        asr.l   #3,d0
+        add.w   d0,d3                   ; dx_lead
+
+        move.w  14(a4),d0
+        muls.w  d7,d0
+        asr.l   #3,d0
+        add.w   d0,d4                   ; dy_lead
+
+        move.w  16(a4),d0
+        muls.w  d7,d0
+        asr.l   #3,d0
+        add.w   d0,d5                   ; dz_lead
+
+        ; Obrot punktu wyprzedzenia przez pelna macierz kamery cam_m00..22
+        lea     cam_m00,a2
+        move.w  d3,d0
+        muls.w  (a2),d0
+        move.w  d4,d1
+        muls.w  2(a2),d1
+        add.l   d1,d0
+        move.w  d5,d1
+        muls.w  4(a2),d1
+        add.l   d1,d0
+        asr.l   #8,d0                   ; d0 = rx_lead
+
+        move.w  d3,d1
+        muls.w  6(a2),d1
+        move.w  d4,d2
+        muls.w  8(a2),d2
+        add.l   d2,d1
+        move.w  d5,d2
+        muls.w  10(a2),d2
+        add.l   d2,d1
+        asr.l   #8,d1                   ; d1 = ry_lead
+
+        muls.w  12(a2),d3
+        muls.w  14(a2),d4
+        add.l   d4,d3
+        muls.w  16(a2),d5
+        add.l   d5,d3
+        asr.l   #8,d3                   ; d3 = rz_lead
+        cmp.w   #48,d3
+        blt.w   .ld_pop
+
+        ; Rzut perspektywiczny punktu wyprzedzenia na ekran (160, 128)
+        ext.l   d0
+        asl.l   #8,d0
+        divs.w  d3,d0
+        add.w   #160,d0                 ; sx_lead
+
+        ext.l   d1
+        asl.l   #8,d1
+        divs.w  d3,d1
+        add.w   #128,d1                 ; sy_lead
+
+        ; Zapisz wspolrzedne wyprzedzenia dla korekcji zbieznosci dzialek
+        move.w  d0,target_aim_x
+        move.w  d1,target_aim_y
+
+        cmp.w   #32,d0
+        blt.w   .ld_pop
+        cmp.w   #288,d0
+        bgt.w   .ld_pop
+        cmp.w   #28,d1
+        blt.w   .ld_pop
+        cmp.w   #178,d1
+        bgt.w   .ld_pop
+
+        ; Rysuj lacznik (kropke posrednia) miedzy srodkiem statku a punktem wyprzedzenia
+        move.w  (a1),d2
+        add.w   d0,d2
+        asr.w   #1,d2
+        move.w  2(a1),d3
+        add.w   d1,d3
+        asr.w   #1,d3
+        mulu.w  #320,d3
+        add.w   d2,d3
+        move.b  #95,(a0,d3.l)
+
+        ; Rysuj wyrazny celownik wyprzedzenia (romb + krzyzyk w bieli #255 i zolci #95)
         mulu.w  #320,d1
         add.w   d0,d1
         move.b  #255,(a0,d1.l)
-        move.b  #190,-2(a0,d1.l)
-        move.b  #190,2(a0,d1.l)
-        move.b  #190,-640(a0,d1.l)
-        move.b  #190,640(a0,d1.l)
+        move.b  #95,-2(a0,d1.l)
+        move.b  #95,-3(a0,d1.l)
+        move.b  #95,2(a0,d1.l)
+        move.b  #95,3(a0,d1.l)
+        move.b  #95,-640(a0,d1.l)
+        move.b  #95,-960(a0,d1.l)
+        move.b  #95,640(a0,d1.l)
+        move.b  #95,960(a0,d1.l)
+        ; Narożniki rombu wokól celownika wyprzedzenia (+-4, +-4)
+        move.b  #255,-4*320-4(a0,d1.l)
+        move.b  #255,-4*320+4(a0,d1.l)
+        move.b  #255,4*320-4(a0,d1.l)
+        move.b  #255,4*320+4(a0,d1.l)
+.ld_pop:movem.l (sp)+,d2-d7/a2
         bra.w   .ld_end
 
 .off_screen:
@@ -1433,7 +1587,7 @@ fs2_draw_target_and_lead:
         asr.l   #8,d1                   ; ry (+ gora, - dol)
         neg.w   d1
         add.w   #160,d0
-        add.w   #116,d1
+        add.w   #128,d1
         movem.l (sp)+,d2-d6/a2
         cmp.w   #24,d0
         bge.s   .ox1
@@ -1906,31 +2060,148 @@ fs2_draw_explosion_3d:
         ext.l   d4
         asl.l   #8,d4
         divs.w  d0,d4
-        add.w   #116,d4
+        add.w   #128,d4
 
-        cmp.w   #28,d3
+        cmp.w   #52,d3
         blt.w   .bm_pop
-        cmp.w   #292,d3
+        cmp.w   #268,d3
         bgt.w   .bm_pop
-        cmp.w   #56,d4
+        cmp.w   #64,d4
         blt.w   .bm_pop
-        cmp.w   #178,d4
+        cmp.w   #168,d4
         bgt.w   .bm_pop
 
+        ; Duzy, dynamiczny promien wybuchu R (10..34 px) rozlozony na 75 klatek
+        move.w  #76,d5
+        sub.w   fs2_boom_timer,d5       ; faza 1..75
+        lsr.w   #1,d5                   ; 1..37
+        move.l  #18000,d1
+        divs.w  d0,d1
+        cmp.w   #12,d1
+        bge.s   .fb_p1
+        moveq   #12,d1
+.fb_p1: cmp.w   #30,d1
+        ble.s   .fb_p2
+        moveq   #30,d1
+.fb_p2: mulu.w  d1,d5
+        lsr.w   #4,d5                   ; R = 6..34 px!
+        cmp.w   #8,d5
+        bge.s   .fb_r1
+        moveq   #8,d5
+.fb_r1: cmp.w   #34,d5
+        ble.s   .fb_r2
+        moveq   #34,d5
+.fb_r2:
         lea     chunky_buf,a0
         mulu.w  #320,d4
         add.w   d3,d4
-        move.w  #13,d5
-        sub.w   fs2_boom_timer,d5       ; promien 1..12
-        move.b  #255,(a0,d4.l)
-        move.b  #190,-2(a0,d4.l)
-        move.b  #190,2(a0,d4.l)
-        move.b  #190,-640(a0,d4.l)
-        move.b  #190,640(a0,d4.l)
-        move.b  #255,-321(a0,d4.l)
-        move.b  #255,-319(a0,d4.l)
-        move.b  #255,319(a0,d4.l)
-        move.b  #255,321(a0,d4.l)
+        adda.l  d4,a0                   ; a0 = centrum eksplozji
+
+        ; 1. Pelna, wielowarstwowa ognista kula (promien R1 = R * 2 / 3 -> 6..22 px)
+        move.w  d5,d7
+        mulu.w  #2,d7
+        divu.w  #3,d7                   ; d7 = promien kuli ognia (max 22 px = 45x45 px srednicy!)
+        move.w  d7,d6
+        mulu.w  d6,d6                   ; R1^2
+        move.w  d6,d1
+        lsr.w   #1,d1                   ; granica strefy pomaranczowej
+        move.w  d6,d2
+        lsr.w   #2,d2                   ; granica zoltego jadra
+
+        move.w  d7,d3
+        neg.w   d3
+.fb_ylp:move.w  d3,d4
+        muls.w  #320,d4
+        lea     (a0,d4.l),a1
+        move.w  d3,d4
+        muls.w  d4,d4
+
+        move.w  d7,d0
+        neg.w   d0
+.fb_xlp:move.w  d0,d5
+        muls.w  d5,d5
+        add.w   d4,d5                   ; dx^2 + dy^2
+        cmp.w   d6,d5
+        bgt.s   .fb_xnx
+        cmp.w   d2,d5
+        bgt.s   .fb_mid
+        move.b  #95,(a1,d0.w)
+        cmp.w   #50,fs2_boom_timer
+        blt.s   .fb_xnx
+        move.b  #255,(a1,d0.w)
+        bra.s   .fb_xnx
+.fb_mid:cmp.w   d1,d5
+        bgt.s   .fb_out
+        move.b  #127,(a1,d0.w)
+        bra.s   .fb_xnx
+.fb_out:move.b  #127,(a1,d0.w)
+.fb_xnx:addq.w  #1,d0
+        cmp.w   d7,d0
+        ble.s   .fb_xlp
+
+        addq.w  #1,d3
+        cmp.w   d7,d3
+        ble.s   .fb_ylp
+
+        ; 2. 12 asymetrycznych odlamkow 3x3 px rozlatujacych sie poza kule ognia (do 38 px)
+        move.w  d7,d5
+        addq.w  #6,d5                   ; odleglosc odlamkow = R1 + 6
+        cmp.w   #38,d5
+        ble.s   .fb_d1
+        moveq   #38,d5
+.fb_d1: move.w  d5,d6
+        lsr.w   #1,d6                   ; polowa odleglosci do asymetrii wektorow
+
+        ; Odlamki po skosach (nie krzyzyk!): (+d5, -d6), (-d5, +d6), (+d6, +d5), (-d6, -d5)
+        move.w  d6,d4
+        neg.w   d4
+        muls.w  #320,d4
+        add.w   d5,d4
+        move.b  #95,(a0,d4.l)
+        move.b  #127,1(a0,d4.l)
+        move.b  #127,320(a0,d4.l)
+        move.b  #127,321(a0,d4.l)
+
+        move.w  d6,d4
+        muls.w  #320,d4
+        sub.w   d5,d4
+        move.b  #95,(a0,d4.l)
+        move.b  #127,-1(a0,d4.l)
+        move.b  #127,320(a0,d4.l)
+        move.b  #127,319(a0,d4.l)
+
+        move.w  d5,d4
+        muls.w  #320,d4
+        add.w   d6,d4
+        move.b  #95,(a0,d4.l)
+        move.b  #127,1(a0,d4.l)
+        move.b  #127,320(a0,d4.l)
+
+        move.w  d5,d4
+        neg.w   d4
+        muls.w  #320,d4
+        sub.w   d6,d4
+        move.b  #95,(a0,d4.l)
+        move.b  #127,-1(a0,d4.l)
+        move.b  #127,-320(a0,d4.l)
+
+        ; Druga para asymetrycznych odlamkow: (+d5, +d5-4), (-d5+3, -d5)
+        move.w  d5,d4
+        subq.w  #4,d4
+        muls.w  #320,d4
+        add.w   d5,d4
+        move.b  #127,(a0,d4.l)
+        move.b  #127,1(a0,d4.l)
+        move.b  #127,320(a0,d4.l)
+
+        move.w  d5,d4
+        neg.w   d4
+        muls.w  #320,d4
+        sub.w   d5,d4
+        addq.w  #5,d4
+        move.b  #127,(a0,d4.l)
+        move.b  #127,-1(a0,d4.l)
+        move.b  #127,-320(a0,d4.l)
 .bm_pop:movem.l (sp)+,d0-d6/a0-a2
 .bm_dn: rts
 

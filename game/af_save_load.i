@@ -13,10 +13,16 @@ af_save_progress_disk:
         move.w  af_max_shield,(a0)+
         move.w  fs2_kills,(a0)+
         move.w  af_world_seed,(a0)+
+        move.w  af_liberated_cnt,(a0)+
+        move.l  af_credits,(a0)+
+        lea     af_sector_ctrl,a1
+        move.b  (a1)+,(a0)+
+        move.b  (a1)+,(a0)+
+        move.b  (a1)+,(a0)+
+        move.b  (a1)+,(a0)+
+        move.b  (a1)+,(a0)+
+        move.b  (a1)+,(a0)+
         clr.w   (a0)+
-        clr.l   (a0)+
-        clr.l   (a0)+
-        clr.l   (a0)+
         move.b  #1,af_has_ram_save
 
         ; Probuj zapisac na dysk przez dos.library (AmigaDOS / FS-UAE)
@@ -114,6 +120,15 @@ af_load_progress_disk:
         move.w  (a0)+,af_max_shield
         move.w  (a0)+,fs2_kills
         move.w  (a0)+,af_world_seed
+        move.w  (a0)+,af_liberated_cnt
+        move.l  (a0)+,af_credits
+        lea     af_sector_ctrl,a1
+        move.b  (a0)+,(a1)+
+        move.b  (a0)+,(a1)+
+        move.b  (a0)+,(a1)+
+        move.b  (a0)+,(a1)+
+        move.b  (a0)+,(a1)+
+        move.b  (a0)+,(a1)+
         move.w  af_max_shield,player_shield
         move.b  #2,af_sav_status
         bra.s   .ld_dn

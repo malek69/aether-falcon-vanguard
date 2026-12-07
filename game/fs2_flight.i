@@ -140,6 +140,34 @@ fs2_flight_update_360:
         move.w  d0,user_yaw
         move.w  d0,cam_yaw
 
+        ; 4. Wstrzas kamery (screen_shake_cnt przy trafieniach/wybuchach + wibracja dopalacza)
+        tst.w   screen_shake_cnt
+        ble.s   .chk_ab_vib
+        subq.w  #1,screen_shake_cnt
+        move.w  screen_shake_cnt,d0
+        move.w  d0,d1
+        asl.w   #1,d1                   ; amplituda malejaca (16..2 jednostek)
+        btst    #0,d0
+        bne.s   .shk_neg
+        add.w   d1,cam_pitch_10
+        sub.w   d0,cam_yaw_10
+        bra.s   .shk_wrap
+.shk_neg:
+        sub.w   d1,cam_pitch_10
+        add.w   d0,cam_yaw_10
+.shk_wrap:
+        and.w   #$3ff,cam_yaw_10
+        bra.s   .shk_done
+.chk_ab_vib:
+        tst.b   boost_held
+        beq.s   .shk_done
+        eor.b   #1,ab_vib_flip
+        beq.s   .ab_v2
+        addq.w  #2,cam_pitch_10
+        bra.s   .shk_done
+.ab_v2: subq.w  #2,cam_pitch_10
+.shk_done:
+
         ; Ogranicz pochylenie gora/dol do -160..+160 (+-56 st.), aby uniknac przewrotu przez zenit!
         move.w  cam_pitch_10,d0
         cmp.w   #512,d0
@@ -252,3 +280,5 @@ fs2_target_speed:   dc.b 40
 cam_yaw_10:         dc.w 0
 cam_pitch_10:       dc.w 0
 
+ab_vib_flip: dc.b 0
+        even
