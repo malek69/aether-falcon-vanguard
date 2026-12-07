@@ -119,3 +119,13 @@ Gra napędzana jest dwoma autorskimi silnikami napisanymi w czystym asemblerze *
 ### Budowanie ze źródeł (Linux / macOS + `vasmm68k_mot` + `lha`)
 - Polska wersja THEA1200: `python3 tools/build_release.py --profile thea1200_pl`
 - Angielska wersja THEA1200: `python3 tools/build_release.py --profile thea1200_en`
+
+## Zrzuty ekranu (v0.4.0.5 — Amiga AGA / THEA1200)
+
+| Hala Eskadry 3D | Walka kołowa i HUD 360° |
+| :---: | :---: |
+| ![Hala Eskadry](docs/screenshots/v0405_shot1.png) | ![Walka kołowa](docs/screenshots/v0405_shot2.png) |
+
+| Stacja Coriolis / Brama 3D | Komputer Skoków `[G]` | Walka z bliska |
+| :---: | :---: | :---: |
+| ![Brama 3D](docs/screenshots/v0405_shot3.png) | ![Komputer Skoków](docs/screenshots/v0405_shot4.png) | ![Starcie](docs/screenshots/v0405_shot5.png) |

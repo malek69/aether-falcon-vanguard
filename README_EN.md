@@ -119,3 +119,13 @@ Powered by two custom pure **MC68040** assembly engines:
 ### Building from Source (Linux / macOS + `vasmm68k_mot` + `lha`)
 - English THEA1200 release: `python3 tools/build_release.py --profile thea1200_en`
 - Polish THEA1200 release: `python3 tools/build_release.py --profile thea1200_pl`
+
+## Screenshots (v0.4.0.5 — Amiga AGA / THEA1200)
+
+| 3D Squadron Hall | 360° Dogfight & Cockpit HUD |
+| :---: | :---: |
+| ![Squadron Hall](docs/screenshots/v0405_shot1.png) | ![Dogfight](docs/screenshots/v0405_shot2.png) |
+
+| Coriolis Station / 3D Jumpgate | Jump Computer `[G]` | Close-Range Combat |
+| :---: | :---: | :---: |
+| ![3D Jumpgate](docs/screenshots/v0405_shot3.png) | ![Jump Computer](docs/screenshots/v0405_shot4.png) | ![Combat](docs/screenshots/v0405_shot5.png) |
