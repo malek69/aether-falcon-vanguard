@@ -54,14 +54,17 @@ vec_transform_hp_mesh:
         move.w  (sp)+,d0
         sub.w   vec_cam_x,d0
 
-        cmp.w   #48,d2
-        bge.s   .z_ok
+        cmp.w   #8,d2
+        bgt.s   .z_clmp
         clr.l   (a1)+
         move.w  #$7fff,(a1)+
         clr.w   (a1)+
         addq.l  #6,a0
         dbf     d7,.thp_lp
         bra.w   .thp_dn
+.z_clmp:cmp.w   #48,d2
+        bge.s   .z_ok
+        moveq   #48,d2                  ; plynne ciecie na plaszczyznie przedniej Z=48
 
 .z_ok:  ext.l   d0
         asl.l   #8,d0
@@ -740,6 +743,8 @@ vec_play_victory:
         lsr.w   #1,d2
         add.w   #12,d2
         bsr.w   vec_draw_particles
+        move.b  #96,d5
+        bsr.w   vec_draw_3d_debris
         clr.w   vec_light_boost
         bra.w   .vcv_hud
 
@@ -1042,6 +1047,202 @@ vec_draw_stars_hires:
         dbf     d3,.hvl
         rts
 
+
+; ============================================================================
+; WIRUJACE 3D ODLAMKI PANCERZA W Z-BUFORZE (vec_draw_3d_debris)
+; Wejscie: d2.w = promien/czas eksplozji (1..80), d5.b = rampa koloru (np. 96)
+; ============================================================================
+vec_draw_3d_debris:
+        movem.l d0-d7/a0-a4,-(sp)
+        move.w  d2,vec_pt_rad
+        move.b  d5,vec_base_col
+        moveq   #15,d7                  ; 16 wirujacych trojkatnych odlamkow 3D
+        move.w  #$61a3,d6
+
+.db_lp: rol.w   #5,d6
+        eor.w   #$3c91,d6
+        ; Srodek odlamka w 3D (wx, wy, wz)
+        move.w  d6,d2
+        ext.w   d2
+        muls.w  vec_pt_rad,d2
+        asr.l   #5,d2
+        add.w   #1020,d2
+        sub.w   vec_cam_z,d2
+        cmp.w   #64,d2
+        ble.w   .db_nx
+        move.w  d2,vec_tri_z
+
+        rol.w   #3,d6
+        move.w  d6,d0
+        ext.w   d0
+        muls.w  vec_pt_rad,d0
+        asr.l   #5,d0
+        sub.w   vec_cam_x,d0
+        ext.l   d0
+        asl.l   #8,d0
+        divs.w  d2,d0
+        tst.b   vec_hires_mode
+        beq.s   .dx3
+        add.w   d0,d0
+        add.w   #320,d0
+        bra.s   .dx_o
+.dx3:   add.w   #160,d0
+.dx_o:  move.w  d0,d4                   ; sx srodka odlamka
+
+        rol.w   #3,d6
+        move.w  d6,d1
+        ext.w   d1
+        muls.w  vec_pt_rad,d1
+        asr.l   #5,d1
+        sub.w   #15,d1
+        sub.w   vec_cam_y,d1
+        ext.l   d1
+        asl.l   #8,d1
+        divs.w  d2,d1
+        neg.w   d1
+        add.w   #118,d1                 ; sy srodka odlamka
+
+        ; 3 wirujace wierzcholki odlamka wokol (d4, d1)
+        move.w  d4,d0
+        subq.w  #7,d0
+        move.w  d1,d2
+        addq.w  #5,d2
+        move.w  d4,d3
+        addq.w  #8,d3
+        move.w  d1,d5
+        addq.w  #3,d5
+        exg     d1,d2                   ; (x0,y0) = (d0,d1)
+        move.w  d3,d2
+        move.w  d5,d3                   ; (x1,y1) = (d2,d3)
+        subq.w  #6,d4
+        subq.w  #8,d5                   ; (x2,y2) = (d4,d5)
+        move.w  #$1a00,vec_vs0
+        move.w  #$0c00,vec_vs1
+        move.w  #$1f00,vec_vs2
+        bsr.w   vec_fill_gouraud_tri
+
+.db_nx: dbf     d7,.db_lp
+        movem.l (sp)+,d0-d7/a0-a4
+        rts
+
+; ============================================================================
+; UNIWERSALNY ODTWARZACZ OSI CZASU PRZERYWNIKOW (vec_play_cutscene)
+; Wejscie: a0 = wskaznik na tablice ujec (Shot Table):
+;   Kazdy wpis (36 bajtow):
+;     +0:  dur.w (liczba klatek, 0 = koniec filmu)
+;     +2:  verts_ptr.l, +6: tris_ptr.l
+;     +10: ramp_col.w (32=GTVA, 96=Vane, 128=Turkus)
+;     +12: z_start.w, +14: z_step.w
+;     +16: yaw_start.w, +18: yaw_step.w
+;     +20: pitch.w, +22: roll_step.w
+;     +24: fx_flags.w (bit0=particles/debris, bit1=light_pulse)
+;     +26: title_ptr.l, +30: line1_ptr.l, +34: line2_ptr.l (razem 38 bajtow)
+; ============================================================================
+vec_play_cutscene:
+        movem.l d0-d7/a0-a6,-(sp)
+        move.l  a0,a6
+        move.b  #$ff,kbd_held_raw
+
+.shot_lp:
+        move.w  (a6),d0                 ; dur
+        beq.w   .cs_done
+        move.w  d0,fs2_pr_timer
+        clr.w   vec_shot_tick
+
+.frm_lp:jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     pt_music
+        jsr     fs2_audio_tick
+
+        bsr.w   vec_clear_nebula
+        bsr.w   vec_draw_stars
+
+        lea     zbuf_3d,a0
+        move.w  #40959,d0
+        move.l  #$7fff7fff,d1
+.cs_zb: move.l  d1,(a0)+
+        dbf     d0,.cs_zb
+
+        move.w  vec_shot_tick,d4
+        ; Oblicz katy obrotu Eulera XYZ
+        move.w  d4,d0
+        muls.w  18(a6),d0
+        add.w   16(a6),d0               ; yaw
+        move.w  20(a6),d1               ; pitch
+        move.w  d4,d2
+        muls.w  22(a6),d2               ; roll
+        bsr.w   vec_set_rot_xyz
+
+        ; Oblicz glebie Z obiektu
+        move.w  d4,d6
+        muls.w  14(a6),d6
+        add.w   12(a6),d6
+
+        ; Dynamiczny blysk swiatla jesli ustawiony bit 1 w fx_flags
+        clr.w   vec_light_boost
+        btst    #1,25(a6)
+        beq.s   .no_lp
+        move.w  d4,d0
+        and.w   #15,d0
+        asr.w   #1,d0
+        move.w  d0,vec_light_boost
+.no_lp:
+        move.l  2(a6),a0                ; verts
+        move.w  -2(a0),d7               ; vcount (zapisany przed etykieta lub w naglowku)
+        clr.w   d4
+        move.w  #-15,d5
+        bsr.w   vec_transform_hp_mesh
+        move.l  6(a6),a0                ; tris
+        move.b  11(a6),d5               ; ramp_col
+        bsr.w   vec_draw_gouraud_mesh
+
+        ; Czasteczki 3D i odlamki jesli ustawiony bit 0 w fx_flags
+        btst    #0,25(a6)
+        beq.s   .no_fx
+        move.w  vec_shot_tick,d2
+        lsr.w   #1,d2
+        add.w   #10,d2
+        bsr.w   vec_draw_particles
+        move.b  11(a6),d5
+        bsr.w   vec_draw_3d_debris
+.no_fx:
+        clr.w   vec_light_boost
+        bsr.w   vec_draw_letterbox
+
+        move.l  26(a6),a2
+        lea     chunky_buf+10*320+48,a3
+        jsr     fs2_draw_mini_text
+        move.l  30(a6),a2
+        lea     chunky_buf+222*320+24,a3
+        jsr     fs2_draw_mini_text
+        move.l  34(a6),a2
+        lea     chunky_buf+236*320+24,a3
+        jsr     fs2_draw_mini_text
+
+        jsr     c2p_160x128_to_aga
+        addq.w  #1,vec_shot_tick
+        subq.w  #1,fs2_pr_timer
+        ble.s   .nxt_sh
+
+        btst    #6,CIAAPRA
+        beq.s   .cs_done
+        move.b  kbd_held_raw,d0
+        cmp.b   #$40,d0
+        beq.s   .cs_done
+        cmp.b   #$45,d0
+        beq.s   .cs_done
+        bra.w   .frm_lp
+
+.nxt_sh:lea     38(a6),a6
+        bra.w   .shot_lp
+
+.cs_done:
+        move.b  #$ff,kbd_held_raw
+        bsr.w   fs2_wait_release
+        movem.l (sp)+,d0-d7/a0-a6
+        rts
+
         ifd LANG_PL
 vec_jg_txt:   dc.b "SKOK NADPRZESTRZENNY  TUNEL GTVA",0
 vec_out_a1_0: dc.b "KAMPANIA VANGUARD  ZWYCIESTWO 6/6",0
@@ -1076,6 +1277,7 @@ vec_light_y:     dc.w 165
 vec_light_z:     dc.w -155
 vec_light_boost: dc.w 0
 vec_pt_rad:      dc.w 16
+vec_shot_tick:   dc.w 0
         section code,code
 
         section fastram_bss,bss
