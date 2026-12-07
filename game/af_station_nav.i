@@ -95,11 +95,12 @@ af_dock_station_terminal:
         clr.b   af_contract_state
         add.l   #450,af_credits
         addq.w  #1,af_contracts_done
-.dk_st0:jsr     fs2_play_laser_sfx
+.dk_st0:
         clr.w   af_hangar_rot
 .dk_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
+        jsr     fs2_audio_tick
         bsr.w   af_draw_term_bg
         lea     fs2_hercules_verts,a0
         move.w  #fs2_hercules_vert_count,d7
@@ -245,6 +246,7 @@ af_jumpgate_computer:
 .jg_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
+        jsr     fs2_audio_tick
         bsr.w   af_draw_term_bg
         lea     fs2_fenris_verts,a0
         move.w  #fs2_fenris_vert_count,d7
