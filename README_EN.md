@@ -120,12 +120,12 @@ Powered by two custom pure **MC68040** assembly engines:
 - English THEA1200 release: `python3 tools/build_release.py --profile thea1200_en`
 - Polish THEA1200 release: `python3 tools/build_release.py --profile thea1200_pl`
 
-## Screenshots (v0.4.0.5 — Amiga AGA / THEA1200)
+## Gallery v0.4.0.5 (Custom 3D AGA Meshes, Coriolis Station & Jumpgate)
 
-| 3D Squadron Hall | 360° Dogfight & Cockpit HUD |
+| 1. 3D Squadron Hall — *TCS Aether* | 2. Mission Briefing & HUD |
 | :---: | :---: |
-| ![Squadron Hall](docs/screenshots/v0405_shot1.png) | ![Dogfight](docs/screenshots/v0405_shot2.png) |
+| ![3D Squadron Hall](docs/screenshots/v0405_shot1.png) | ![Mission Briefing](docs/screenshots/v0405_shot2.png) |
 
-| Coriolis Station / 3D Jumpgate | Jump Computer `[G]` | Close-Range Combat |
+| 3. 3D Dogfight — *SF Vane* | 4. 3D Jumpgate & Computer `[G]` | 5. Coriolis Hangar Terminal `[D]` |
 | :---: | :---: | :---: |
-| ![3D Jumpgate](docs/screenshots/v0405_shot3.png) | ![Jump Computer](docs/screenshots/v0405_shot4.png) | ![Combat](docs/screenshots/v0405_shot5.png) |
+| ![3D Dogfight](docs/screenshots/v0405_shot3.png) | ![3D Jumpgate](docs/screenshots/v0405_shot4.png) | ![Coriolis Terminal](docs/screenshots/v0405_shot5.png) |

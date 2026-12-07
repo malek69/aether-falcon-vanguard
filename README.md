@@ -120,12 +120,12 @@ Gra napędzana jest dwoma autorskimi silnikami napisanymi w czystym asemblerze *
 - Polska wersja THEA1200: `python3 tools/build_release.py --profile thea1200_pl`
 - Angielska wersja THEA1200: `python3 tools/build_release.py --profile thea1200_en`
 
-## Zrzuty ekranu (v0.4.0.5 — Amiga AGA / THEA1200)
+## Galeria v0.4.0.5 (Autorskie Modele 3D AGA, Stacja Coriolis & Brama Skokowa)
 
-| Hala Eskadry 3D | Walka kołowa i HUD 360° |
+| 1. Hala Eskadry 3D — *TCS Aether* | 2. Odprawa Misji & HUD |
 | :---: | :---: |
-| ![Hala Eskadry](docs/screenshots/v0405_shot1.png) | ![Walka kołowa](docs/screenshots/v0405_shot2.png) |
+| ![Hala Eskadry 3D](docs/screenshots/v0405_shot1.png) | ![Odprawa Misji](docs/screenshots/v0405_shot2.png) |
 
-| Stacja Coriolis / Brama 3D | Komputer Skoków `[G]` | Walka z bliska |
+| 3. Walka Kołowa 3D — *SF Vane* | 4. Brama Skokowa 3D & Komputer `[G]` | 5. Terminal Portu Coriolis `[D]` |
 | :---: | :---: | :---: |
-| ![Brama 3D](docs/screenshots/v0405_shot3.png) | ![Komputer Skoków](docs/screenshots/v0405_shot4.png) | ![Starcie](docs/screenshots/v0405_shot5.png) |
+| ![Walka Kołowa 3D](docs/screenshots/v0405_shot3.png) | ![Brama Skokowa 3D](docs/screenshots/v0405_shot4.png) | ![Terminal Coriolis](docs/screenshots/v0405_shot5.png) |
