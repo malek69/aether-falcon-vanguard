@@ -235,3 +235,15 @@ All notable changes to **AETHER FALCON: VANGUARD** are documented in this file.
 - **Gameplay Loop & Multi-Lock System:** low-altitude 3D heightmap flyover, Ether Core energy harvesting, 2D/3D Lock-On reticle supporting up to 8 simultaneous target locks, and homing missile barrages.
 - **ProTracker `.MOD` + Paula SFX Audio:** 4-channel `.MOD` soundtrack paired with a bare-metal Paula channel 3 sound effects driver (`Lock-On` ping, missile launch, Ether Core pickup).
 - **3-Profile Release Build System (`tools/build_game.py`):** automated generation of `.lha` (WHDLoad Slave v17 + `.info` icon) and `_FSUAE.zip` archives for `standard` (`020`), `thea1200` (`FULL_RES`), and `060` (`MC68060`).
+
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/v0402_01.png" width="380"><br><b>1. Eon Vector Intro — Solis Prime</b></td>
+    <td align="center"><img src="docs/screenshots/v0402_02.png" width="380"><br><b>2. 3D Intro — Coriolis Station &amp; Jump Gate</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/v0402_03.png" width="380"><br><b>3. 3D Combat Cockpit — Custom Ships with 64×64 Textures</b></td>
+    <td align="center"><img src="docs/screenshots/v0402_04.png" width="380"><br><b>4. Orbital Battle — 3D Radar &amp; Mission Debrief</b></td>
+  </tr>
+</table>
