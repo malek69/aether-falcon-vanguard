@@ -360,23 +360,108 @@ vec_fill_gouraud_tri:
         rts
 
 vec_set_rot_y:
+        moveq   #0,d1
+        moveq   #0,d2
+
+; Pelna macierz obrotu 3D Euler XYZ: d0 = Yaw (Y), d1 = Pitch (X), d2 = Roll (Z) [0..1023]
+vec_set_rot_xyz:
+        movem.l d0-d7/a0-a2,-(sp)
         lea     sin_tab_1024,a0
         and.w   #$3ff,d0
-        move.w  (a0,d0.w*2),d3
+        move.w  (a0,d0.w*2),d3          ; sy
         add.w   #256,d0
         and.w   #$3ff,d0
-        move.w  (a0,d0.w*2),d1
+        move.w  (a0,d0.w*2),d4          ; cy
+
+        and.w   #$3ff,d1
+        move.w  (a0,d1.w*2),d5          ; sx
+        add.w   #256,d1
+        and.w   #$3ff,d1
+        move.w  (a0,d1.w*2),d6          ; cx
+
+        and.w   #$3ff,d2
+        move.w  (a0,d2.w*2),d7          ; sz
+        add.w   #256,d2
+        and.w   #$3ff,d2
+        move.w  (a0,d2.w*2),d0          ; cz
+
         lea     rot_m00,a2
+        ; m00 = cy*cz
+        move.w  d4,d1
+        muls.w  d0,d1
+        asr.l   #8,d1
         move.w  d1,(a2)
-        clr.w   2(a2)
+        ; m01 = -cy*sz
+        move.w  d4,d1
+        muls.w  d7,d1
+        asr.l   #8,d1
+        neg.w   d1
+        move.w  d1,2(a2)
+        ; m02 = sy
         move.w  d3,4(a2)
-        clr.w   6(a2)
-        move.w  #256,8(a2)
-        clr.w   10(a2)
-        neg.w   d3
-        move.w  d3,12(a2)
-        clr.w   14(a2)
+
+        ; m10 = cx*sz + sx*sy*cz
+        move.w  d6,d1
+        muls.w  d7,d1
+        asr.l   #8,d1
+        move.w  d5,d2
+        muls.w  d3,d2
+        asr.l   #8,d2
+        muls.w  d0,d2
+        asr.l   #8,d2
+        add.w   d2,d1
+        move.w  d1,6(a2)
+
+        ; m11 = cx*cz - sx*sy*sz
+        move.w  d6,d1
+        muls.w  d0,d1
+        asr.l   #8,d1
+        move.w  d5,d2
+        muls.w  d3,d2
+        asr.l   #8,d2
+        muls.w  d7,d2
+        asr.l   #8,d2
+        sub.w   d2,d1
+        move.w  d1,8(a2)
+
+        ; m12 = -sx*cy
+        move.w  d5,d1
+        muls.w  d4,d1
+        asr.l   #8,d1
+        neg.w   d1
+        move.w  d1,10(a2)
+
+        ; m20 = sx*sz - cx*sy*cz
+        move.w  d5,d1
+        muls.w  d7,d1
+        asr.l   #8,d1
+        move.w  d6,d2
+        muls.w  d3,d2
+        asr.l   #8,d2
+        muls.w  d0,d2
+        asr.l   #8,d2
+        sub.w   d2,d1
+        move.w  d1,12(a2)
+
+        ; m21 = sx*cz + cx*sy*sz
+        move.w  d5,d1
+        muls.w  d0,d1
+        asr.l   #8,d1
+        move.w  d6,d2
+        muls.w  d3,d2
+        asr.l   #8,d2
+        muls.w  d7,d2
+        asr.l   #8,d2
+        add.w   d2,d1
+        move.w  d1,14(a2)
+
+        ; m22 = cx*cy
+        move.w  d6,d1
+        muls.w  d4,d1
+        asr.l   #8,d1
         move.w  d1,16(a2)
+
+        movem.l (sp)+,d0-d7/a0-a2
         rts
 
 vec_play_intro:
@@ -836,6 +921,11 @@ vec_draw_stars:
         blo.s   .st_p
         move.b  #254,d6
 .st_p:  move.b  d6,(a0,d1.l)
+        cmp.w   #4,d5
+        blo.s   .st_s1
+        move.b  #48,1(a0,d1.l)
+        move.b  #40,2(a0,d1.l)
+.st_s1:
         dbf     d3,.vsl
         rts
 
@@ -860,7 +950,7 @@ vec_out_a3_2: dc.b "THANK YOU FOR PLAYING  MISSION DONE",0
         endif
         even
 
-        include "/home/malek69/aether-falcon-vanguard/data/hp_meshes.i"
+        include "hp_meshes.i"
 
         section fastram_bss,bss
         even
@@ -881,3 +971,4 @@ vec_base_col: ds.b 1
 vec_cur_col:  ds.b 1
         even
         section code,code
+
