@@ -54,88 +54,7 @@ af_copy_vec_mesh_to_active:
         even
 
 af_patch_vec_hud_strings:
-        movem.l d0-d1/a0-a3,-(sp)
-        ; 1. Wylacz dodatkowy szescian ether_core_mesh oraz zsynchronizuj swap_buffers przed wait_vbl
-        move.l  #$4e714e71,190(a1)
-        move.l  #$61001b86,354(a1)      ; najpierw swap_buffers (bezpieczne w srodku ramki)
-        move.l  #$61000616,358(a1)      ; potem wait_vbl (synchronizacja z wygaszaniem pionowym)
-
-        ; 2. Wgraj spojna z gra palete AGA (turkusowy HUD + miedziano-zlote kadluby)
-        lea     af_vec_game_pal(pc),a0
-        lea     2052(a1),a3
-        moveq   #15,d0
-.cp_pal:move.l  (a0)+,(a3)+
-        dbf     d0,.cp_pal
-
-        move.l  af_vec_tunnel_z,d0
-        beq.s   .no_tun_mode
-        move.w  #$0000,246(a1)
-        move.w  #$0000,250(a1)
-        move.w  d0,254(a1)
-        move.w  #$4e71,374(a1)
-        move.l  #$4e714e71,376(a1)
-        move.w  #$4e71,380(a1)
-        move.l  #$4e714e71,382(a1)
-        move.w  #$5c79,386(a1)
-.no_tun_mode:
-
-        ; 3. Zaktualizuj pasy kinowe w Hunk 1 (Copperlist -> gleboka czern + turkus HUD)
-        move.l  -4(a1),d0               ; BPTR do Hunk 1
-        beq.s   .no_h1
-        lsl.l   #2,d0
-        addq.l  #4,d0
-        move.l  d0,a3
-        move.w  #$0023,138(a3)          ; gorny pas kinowy: ciemny turkus kokpitu
-        move.w  #$0045,146(a3)          ; linia ramki HUD: turkus
-        move.w  #$0000,154(a3)          ; tlo kosmosu: czysta czern (zero fioletu!)
-        move.w  #$0000,162(a3)
-        move.w  #$0000,170(a3)
-        move.w  #$0000,178(a3)
-        move.w  #$0000,186(a3)
-        move.w  #$0045,198(a3)          ; dolna linia ramki HUD: turkus
-        move.w  #$0023,206(a3)          ; dolny pas kinowy: ciemny turkus kokpitu
-.no_h1:
-        move.l  a2,d0
-        beq.s   .pvs_done
-
-        move.l  0(a2),a0
-        lea     VEC_HUD_TOP_OFF(a1),a3
-        moveq   #31,d0
-        bsr.s   .copy_str
-
-        move.l  4(a2),a0
-        lea     VEC_HUD_B1_OFF(a1),a3
-        moveq   #28,d0
-        bsr.s   .copy_str
-
-        move.l  8(a2),a0
-        lea     VEC_HUD_B2_OFF(a1),a3
-        moveq   #36,d0
-        bsr.s   .copy_str
-
-        move.l  12(a2),a0
-        lea     VEC_HUD_B3_OFF(a1),a3
-        moveq   #29,d0
-        bsr.s   .copy_str
-
-.pvs_done:
-        movem.l (sp)+,d0-d1/a0-a3
-        rts
-
-.copy_str:
-        move.l  a0,d1
-        beq.s   .cs_zero
-.cs_lp: move.b  (a0)+,d1
-        beq.s   .cs_pad
-        move.b  d1,(a3)+
-        dbf     d0,.cs_lp
-        clr.b   (a3)
-        rts
-.cs_pad:
-        clr.b   (a3)+
-        dbf     d0,.cs_pad
-.cs_zero:
-        clr.b   (a3)
+        ; Teksty, tryb sceny i klatki przekazywane sa teraz natywnie przez EngineIPCBlock!
         rts
 
 vec_launch_external_v130:
@@ -294,51 +213,159 @@ af_run_vec_cutscene:
         rts
 
 af_run_vector_briefing_ipc:
-        movem.l d0-d7/a0-a6,-(sp)
+        movem.l d0-d7/a0-a4,-(sp)
+        clr.w   af_hangar_rot
+        move.b  #$ff,kbd_held_raw
 
-.br_loop:
+.br_aga_lp:
+        jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     pt_music
+        jsr     fs2_audio_tick
+
+        ; Tlo kosmosu i gwiazdy
+        lea     chunky_buf,a0
+        move.w  #20479,d0
+        moveq   #0,d1
+.br_cl: move.l  d1,(a0)+
+        dbf     d0,.br_cl
+        jsr     fs2_render_space_skybox
+
+        ; Wyczysc Z-bufor i wyrenderuj obracajacy sie model 3D mysliwca Aether Falcon
+        lea     zbuf_3d,a0
+        move.w  #40959,d0
+        move.l  #$7fff7fff,d1
+.br_zb: move.l  d1,(a0)+
+        dbf     d0,.br_zb
+
+        addq.w  #3,af_hangar_rot
+        lea     sin_tab_1024,a0
+        move.w  af_hangar_rot,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d3
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d1
+        lea     rot_m00,a2
+        move.w  d1,(a2)
+        clr.w   2(a2)
+        move.w  d3,4(a2)
+        clr.w   6(a2)
+        move.w  #256,8(a2)
+        clr.w   10(a2)
+        neg.w   d3
+        move.w  d3,12(a2)
+        clr.w   14(a2)
+        move.w  d1,16(a2)
+
+        lea     fs2_hercules_verts,a0
+        move.w  #fs2_hercules_vert_count,d7
+        lea     fs2_proj_verts,a1
+        clr.w   d4
+        move.w  #-150,d5
+        move.w  #920,d6
+        jsr     transform_and_project_verts
+        lea     fs2_hercules_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; Ramka terminala taktycznego TCS AETHER (X=20..300, Y=136..238)
+        lea     chunky_buf+136*320+20,a0
+        move.w  #279,d0
+.bh_lp: move.b  #158,(a0,d0.w)
+        move.b  #158,102*320(a0,d0.w)
+        move.b  #148,18*320(a0,d0.w)
+        dbf     d0,.bh_lp
+        move.w  #102,d1
+.bv_lp: move.b  #158,(a0)
+        move.b  #158,279(a0)
+        adda.w  #320,a0
+        dbf     d1,.bv_lp
+
+        lea     af_tb_hdr(pc),a2
+        lea     chunky_buf+143*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_tb_opt1(pc),a2
+        lea     chunky_buf+162*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     af_tb_opt2(pc),a2
+        lea     chunky_buf+176*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        ; Pokaz aktywna konfiguracje
         cmp.b   #2,af_wpn_level
-        beq.s   .br_sel_assault
+        bne.s   .tb_chk_shd
+        lea     af_tb_act_wpn(pc),a2
+        bra.s   .tb_drw_act
+.tb_chk_shd:
         cmp.w   #180,af_max_shield
-        beq.s   .br_sel_recon
+        bne.s   .tb_act_std
+        lea     af_tb_act_shd(pc),a2
+        bra.s   .tb_drw_act
+.tb_act_std:
+        lea     af_tb_act_def(pc),a2
+.tb_drw_act:
+        lea     chunky_buf+196*320+32,a3
+        jsr     fs2_draw_mini_text
 
-        lea     af_vec_path_vespera(pc),a1
-        lea     af_br_texts_default(pc),a2
-        bra.s   .br_launch
+        lea     af_tb_go(pc),a2
+        lea     chunky_buf+218*320+32,a3
+        jsr     fs2_draw_mini_text
 
-.br_sel_assault:
-        lea     af_vec_path_assault(pc),a1
-        lea     af_br_texts_assault(pc),a2
-        bra.s   .br_launch
+        jsr     c2p_160x128_to_aga
 
-.br_sel_recon:
-        lea     af_vec_path_recon(pc),a1
-        lea     af_br_texts_recon(pc),a2
-
-.br_launch:
-        move.w  #1500,d0
-        move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),d1
-        bsr.w   af_run_vec_scene_raw
-
-        cmp.w   #1,d1
-        bne.s   .chk_opt2
+        ; Obsluga wyboru [1] / [2] oraz startu [LMB / Spacja / Enter]
+        move.b  kbd_held_raw,d0
+        cmp.b   #$01,d0                 ; klawisz [1]
+        bne.s   .tb_k2
+        move.b  #$ff,kbd_held_raw
         move.b  #2,af_wpn_level
         move.w  #120,af_max_shield
         move.w  #120,player_shield
-        bra.w   .br_loop
-
-.chk_opt2:
-        cmp.w   #2,d1
-        bne.s   .vb_done
+        bra.w   .br_aga_lp
+.tb_k2: cmp.b   #$02,d0                 ; klawisz [2]
+        bne.s   .tb_go
+        move.b  #$ff,kbd_held_raw
         move.b  #1,af_wpn_level
         move.w  #180,af_max_shield
         move.w  #180,player_shield
-        bra.w   .br_loop
+        bra.w   .br_aga_lp
 
-.vb_done:
-        bsr.w   af_restore_aga_aura_display
-        movem.l (sp)+,d0-d7/a0-a6
+.tb_go: btst    #6,$bfe001
+        beq.s   .tb_start
+        cmp.b   #$40,d0                 ; Spacja
+        beq.s   .tb_start
+        cmp.b   #$44,d0                 ; Enter
+        bne.w   .br_aga_lp
+
+.tb_start:
+        move.b  #$ff,kbd_held_raw
+        bsr.w   fs2_wait_release
+        movem.l (sp)+,d0-d7/a0-a4
         rts
+
+        ifd LANG_PL
+af_tb_hdr:      dc.b "TCS AETHER  ODPRAWA TAKTYCZNA MISJI",0
+af_tb_opt1:     dc.b "1  SZTURM  PODWOJNE DZIALA SUBACH HL",0
+af_tb_opt2:     dc.b "2  ZWIAD   WZMOCNIONE TARCZE 180 MJ",0
+af_tb_act_def:  dc.b "AKTYWNY ZESTAW  STANDARD VANGUARD",0
+af_tb_act_wpn:  dc.b "AKTYWNY ZESTAW  SZTURM DZIALA MK2",0
+af_tb_act_shd:  dc.b "AKTYWNY ZESTAW  ZWIAD TARCZE 180 MJ",0
+af_tb_go:       dc.b "OGIEN LUB SPACJA  START DO KOKPITU",0
+        else
+af_tb_hdr:      dc.b "TCS AETHER  TACTICAL MISSION BRIEFING",0
+af_tb_opt1:     dc.b "1  ASSAULT  TWIN SUBACH HL CANNONS",0
+af_tb_opt2:     dc.b "2  RECON    OVERCHARGED 180 MJ SHIELD",0
+af_tb_act_def:  dc.b "ACTIVE LOADOUT  STANDARD VANGUARD",0
+af_tb_act_wpn:  dc.b "ACTIVE LOADOUT  ASSAULT GUNS MK2",0
+af_tb_act_shd:  dc.b "ACTIVE LOADOUT  RECON 180 MJ SHIELD",0
+af_tb_go:       dc.b "FIRE OR SPACE  LAUNCH TO COCKPIT",0
+        endif
+        even
 
 af_vec_path_vespera:    dc.b "cutscenes_vec3d/vespera.vec",0
 af_vec_path_assault:    dc.b "cutscenes_vec3d/vespera_assault.vec",0

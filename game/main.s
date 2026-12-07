@@ -210,26 +210,30 @@ fs2_check_victory:
         movem.l d0-d7/a0-a4,-(sp)
         jsr     fs2_play_voice_kill
 
-        ; AKT I OUTRA: UPADEK ARMADY KAELENA VANE
+        ; AKT I OUTRA HI-RES: UPADEK FLOTY KAELENA VANE
         lea     af_vec_path_victory(pc),a1
-        lea     af_outro_act1_texts(pc),a2
-        move.w  #280,d0
+        lea     af_out_a1_tbl(pc),a2
+        move.w  #150,d0
         move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),d1
-        jsr     af_run_vec_scene_raw
+        move.l  #7,d2
+        jsr     af_run_vec_tunnel_phase
 
-        ; AKT II OUTRA: WYZWOLENIE 6/6 UKLADOW GTVA
+        ; AKT II OUTRA HI-RES: OTWARCIE SZLAKU 6/6 SEKTOROW
         lea     af_vec_path_gate(pc),a1
-        lea     af_outro_act2_texts(pc),a2
-        move.w  #280,d0
+        lea     af_out_a2_tbl(pc),a2
+        move.w  #150,d0
         move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),d1
-        jsr     af_run_vec_scene_raw
+        move.l  #8,d2
+        jsr     af_run_vec_tunnel_phase
 
-        ; AKT III OUTRA: POWROT ESKADRY VANGUARD NA TCS AETHER
-        lea     af_vec_path_assault(pc),a1
-        lea     af_outro_act3_texts(pc),a2
-        move.w  #340,d0
+        ; AKT III OUTRA HI-RES: POWROT ESKADRY VANGUARD NA TCS AETHER
+        lea     af_vec_path_vespera(pc),a1
+        lea     af_out_a3_tbl(pc),a2
+        move.w  #200,d0
         move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),d1
-        jsr     af_run_vec_cutscene
+        move.l  #9,d2
+        jsr     af_run_vec_tunnel_phase
+        jsr     af_restore_aga_aura_display
 
         jsr     af_save_progress_disk
         clr.w   fs2_kills
@@ -258,47 +262,41 @@ fs2_check_victory:
         move.w  #1,fs2_msg_id
         move.w  #180,fs2_msg_timer
         move.b  #$ff,kbd_held_raw
+        bsr.w   fs2_wait_release
         jsr     fs2_stage_mis_briefing
         movem.l (sp)+,d0-d7/a0-a4
 .cv_dn: rts
 
-af_outro_act1_texts:
-        dc.l    af_out_a1_0,af_out_a1_1,af_out_a1_2,af_out_a1_3
-af_outro_act2_texts:
-        dc.l    af_out_a2_0,af_out_a2_1,af_out_a2_2,af_out_a2_3
-af_outro_act3_texts:
-        dc.l    af_out_a3_0,af_out_a3_1,af_out_a3_2,af_out_a3_3
+af_out_a1_tbl: dc.l af_out_a1_0,af_out_a1_1,af_out_a1_2,af_out_a1_3
+af_out_a2_tbl: dc.l af_out_a2_0,af_out_a2_1,af_out_a2_2,af_out_a2_3
+af_out_a3_tbl: dc.l af_out_a3_0,af_out_a3_1,af_out_a3_2,af_out_a3_3
 
         ifd LANG_PL
-af_out_a1_0: dc.b "KAMPANIA VANGUARD // FINISZ 6/6",0
-af_out_a1_1: dc.b "AKT I: UPADEK FLOTY KAELENA VANE",0
-af_out_a1_2: dc.b "OKRET SD LUCIFER ZNISZCZONY",0
-af_out_a1_3: dc.b "[OGIEN / LMB] DALEJ",0
-
+af_out_a1_0: dc.b "KAMPANIA VANGUARD // ZWYCIESTWO 6/6",0
+af_out_a1_1: dc.b "AKT I: ARMADA KAELENA VANE ROZBITA",0
+af_out_a1_2: dc.b "OKRET FLAGOWY SD LUCIFER ZNISZCZONY",0
+af_out_a1_3: dc.b "",0
 af_out_a2_0: dc.b "SZLAK NADPRZESTRZENNY OTWARTY",0
-af_out_a2_1: dc.b "AKT II: SZESC SEKTOROW WOLNYCH",0
+af_out_a2_1: dc.b "AKT II: SZESC SEKTOROW WYZWOLONYCH",0
 af_out_a2_2: dc.b "POKOJ PRZYWROCONY W SEKTORZE SOLIS",0
-af_out_a2_3: dc.b "[OGIEN / LMB] DALEJ",0
-
+af_out_a2_3: dc.b "",0
 af_out_a3_0: dc.b "LOTNISKOWIEC TCS AETHER",0
-af_out_a3_1: dc.b "AKT III: CHWALA ESKADRZE VANGUARD",0
-af_out_a3_2: dc.b "DZIEKUJEMY ZA GRE! MISJA WYKONANA",0
-af_out_a3_3: dc.b "[OGIEN / LMB] NOWA KAMPANIA",0
+af_out_a3_1: dc.b "AKT III: POWROT ESKADRY VANGUARD",0
+af_out_a3_2: dc.b "DZIEKUJEMY ZA GRE // MISJA WYKONANA",0
+af_out_a3_3: dc.b "",0
         else
-af_out_a1_0: dc.b "VANGUARD CAMPAIGN // FINALE 6/6",0
-af_out_a1_1: dc.b "ACT I: FALL OF KAELEN VANE FLEET",0
+af_out_a1_0: dc.b "VANGUARD CAMPAIGN // VICTORY 6/6",0
+af_out_a1_1: dc.b "ACT I: KAELEN VANE ARMADA DEFEATED",0
 af_out_a1_2: dc.b "FLAGSHIP SD LUCIFER DESTROYED",0
-af_out_a1_3: dc.b "[FIRE / LMB] CONTINUE",0
-
+af_out_a1_3: dc.b "",0
 af_out_a2_0: dc.b "SUBSPACE CORRIDORS SECURED",0
-af_out_a2_1: dc.b "ACT II: ALL SIX SECTORS FREE",0
+af_out_a2_1: dc.b "ACT II: ALL SIX SECTORS LIBERATED",0
 af_out_a2_2: dc.b "PEACE RESTORED TO SOLIS SECTOR",0
-af_out_a2_3: dc.b "[FIRE / LMB] CONTINUE",0
-
+af_out_a2_3: dc.b "",0
 af_out_a3_0: dc.b "CARRIER TCS AETHER",0
-af_out_a3_1: dc.b "ACT III: GLORY TO VANGUARD WING",0
-af_out_a3_2: dc.b "THANK YOU FOR PLAYING! MISSION DONE",0
-af_out_a3_3: dc.b "[FIRE / LMB] NEW CAMPAIGN",0
+af_out_a3_1: dc.b "ACT III: VANGUARD RETURNS TO AETHER",0
+af_out_a3_2: dc.b "THANK YOU FOR PLAYING // MISSION DONE",0
+af_out_a3_3: dc.b "",0
         endif
         even
 
