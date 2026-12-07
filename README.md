@@ -62,10 +62,10 @@ Projekt jest rozwijany **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/v0405_shot3.png" width="420"><br><b>3. Walka Kołowa 3D — Myśliwiec <i>SF Vane</i></b></td>
-    <td align="center"><img src="docs/screenshots/v0405_shot4.png" width="420"><br><b>4. Brama Skokowa 3D &amp; Komputer Skoków <code>[G]</code></b></td>
+    <td align="center"><img src="docs/screenshots/v0405_shot5.png" width="420"><br><b>4. Brama Skokowa 3D &amp; Komputer Skoków <code>[G]</code></b></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/screenshots/v0405_shot5.png" width="420"><br><b>5. Starcie z Bliska — Domknięte Bryły 3D AGA</b></td>
+    <td colspan="2" align="center"><img src="docs/screenshots/v0405_shot4.png" width="420"><br><b>5. Starcie z Bliska — Domknięte Bryły 3D AGA</b></td>
   </tr>
 </table>
 ## Sterowanie

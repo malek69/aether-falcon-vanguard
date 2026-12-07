@@ -62,10 +62,10 @@ This project targets **THEA1200 (`MC68040 + Fast RAM + AGA`, full PAL `320×256`
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/v0405_shot3.png" width="420"><br><b>3. 3D Dogfight — <i>SF Vane</i> Fighter</b></td>
-    <td align="center"><img src="docs/screenshots/v0405_shot4.png" width="420"><br><b>4. 3D Jumpgate &amp; Jump Computer <code>[G]</code></b></td>
+    <td align="center"><img src="docs/screenshots/v0405_shot5.png" width="420"><br><b>4. 3D Jumpgate &amp; Jump Computer <code>[G]</code></b></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/screenshots/v0405_shot5.png" width="420"><br><b>5. Close-Range Combat — Sealed 3D AGA Meshes</b></td>
+    <td colspan="2" align="center"><img src="docs/screenshots/v0405_shot4.png" width="420"><br><b>5. Close-Range Combat — Sealed 3D AGA Meshes</b></td>
   </tr>
 </table>
 ## Controls
