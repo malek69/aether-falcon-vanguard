@@ -207,98 +207,114 @@ fs2_ttl_5:      dc.b "WCISNIJ OGIEN LUB SPACJE ABY START",0
 fs2_check_victory:
         cmp.w   #2,fs2_stage
         bne.w   .cv_dn
-        movem.l d0-d7/a0-a4,-(sp)
+        movem.l d0-d7/a0-a3,-(sp)
         jsr     fs2_play_voice_kill
 
-        ; AKT I OUTRA HI-RES: UPADEK FLOTY KAELENA VANE
-        lea     af_vec_path_victory(pc),a1
-        lea     af_out_a1_tbl(pc),a2
-        move.w  #150,d0
-        move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),d1
-        move.l  #7,d2
-        jsr     af_run_vec_tunnel_phase
+.vc_lp: jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     pt_music
+        jsr     fs2_audio_tick
 
-        ; AKT II OUTRA HI-RES: OTWARCIE SZLAKU 6/6 SEKTOROW
-        lea     af_vec_path_gate(pc),a1
-        lea     af_out_a2_tbl(pc),a2
-        move.w  #150,d0
-        move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),d1
-        move.l  #8,d2
-        jsr     af_run_vec_tunnel_phase
+        lea     chunky_buf,a0
+        move.w  #20479,d0
+        moveq   #0,d1
+.cl_v:  move.l  d1,(a0)+
+        dbf     d0,.cl_v
 
-        ; AKT III OUTRA HI-RES: POWROT ESKADRY VANGUARD NA TCS AETHER
-        lea     af_vec_path_vespera(pc),a1
-        lea     af_out_a3_tbl(pc),a2
-        move.w  #200,d0
-        move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),d1
-        move.l  #9,d2
-        jsr     af_run_vec_tunnel_phase
-        jsr     af_restore_aga_aura_display
+        jsr     fs2_render_space_skybox
 
-        jsr     af_save_progress_disk
+        ; Ramka podsumowania misji VANGUARD (X=24..296, Y=48..196)
+        lea     chunky_buf+48*320+24,a0
+        move.w  #271,d0
+.vh_lp: move.b  #158,(a0,d0.w)
+        move.b  #158,148*320(a0,d0.w)
+        move.b  #148,28*320(a0,d0.w)
+        dbf     d0,.vh_lp
+        move.w  #148,d1
+.vv_lp: move.b  #158,(a0)
+        move.b  #158,271(a0)
+        adda.w  #320,a0
+        dbf     d1,.vv_lp
+
+        lea     fs2_vic_1,a2
+        lea     chunky_buf+58*320+68,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_vic_2,a2
+        lea     chunky_buf+88*320+40,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_vic_3,a2
+        lea     chunky_buf+106*320+40,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_vic_4,a2
+        lea     chunky_buf+124*320+40,a3
+        jsr     fs2_draw_mini_text
+
+        move.w  fs2_kills,d0
+        lea     fs2_num_buf,a2
+        jsr     fs2_u16_to_3dec
+        lea     fs2_num_buf,a2
+        lea     chunky_buf+124*320+194,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_vic_5,a2
+        lea     chunky_buf+168*320+60,a3
+        jsr     fs2_draw_mini_text
+
+        jsr     c2p_160x128_to_aga
+
+        btst    #6,CIAAPRA
+        beq.s   .vc_rst
+        cmp.b   #$40,kbd_held_raw
+        beq.s   .vc_rst
+        cmp.b   #$45,kbd_held_raw
+        beq.s   .vc_rst
+        bra.w   .vc_lp
+
+.vc_rst:jsr     af_save_progress_disk
         clr.w   fs2_kills
         clr.w   fs2_stage
-        clr.w   af_liberated_cnt
-        lea     af_sector_ctrl,a0
-        move.b  #35,(a0)+
-        move.b  #20,(a0)+
-        move.b  #5,(a0)+
-        move.b  #15,(a0)+
-        move.b  #25,(a0)+
-        move.b  #30,(a0)+
         addq.b  #1,af_sys_idx
-        cmp.b   #6,af_sys_idx
+        cmp.b   #3,af_sys_idx
         blt.s   .vc_s_ok
         clr.b   af_sys_idx
 .vc_s_ok:
-        move.w  #120,d1
-        lea     fs2_ships,a0
+        move.w  #90,d1
+        move.b  af_sys_idx,d0
+        cmp.b   #1,d0
+        bne.s   .vc_hp2
+        move.w  #140,d1
+        bra.s   .vc_set
+.vc_hp2:cmp.b   #2,d0
+        bne.s   .vc_set
+        move.w  #180,d1
+.vc_set:lea     fs2_ships,a0
         move.w  d1,24(a0)
         move.w  #600,1*32+24(a0)
         move.w  d1,2*32+24(a0)
         clr.w   4*32+24(a0)
         move.w  #150,af_max_shield
-        move.w  #150,player_shield
+    move.w  #150,player_shield
         move.w  #1,fs2_msg_id
         move.w  #180,fs2_msg_timer
         move.b  #$ff,kbd_held_raw
-        bsr.w   fs2_wait_release
+.rel_v: btst    #6,CIAAPRA
+        beq.s   .rel_v
+        jsr     fs2_stage_cmd_briefing
         jsr     fs2_stage_mis_briefing
-        movem.l (sp)+,d0-d7/a0-a4
+        movem.l (sp)+,d0-d7/a0-a3
 .cv_dn: rts
 
-af_out_a1_tbl: dc.l af_out_a1_0,af_out_a1_1,af_out_a1_2,af_out_a1_3
-af_out_a2_tbl: dc.l af_out_a2_0,af_out_a2_1,af_out_a2_2,af_out_a2_3
-af_out_a3_tbl: dc.l af_out_a3_0,af_out_a3_1,af_out_a3_2,af_out_a3_3
-
-        ifd LANG_PL
-af_out_a1_0: dc.b "KAMPANIA VANGUARD // ZWYCIESTWO 6/6",0
-af_out_a1_1: dc.b "AKT I: ARMADA KAELENA VANE ROZBITA",0
-af_out_a1_2: dc.b "OKRET FLAGOWY SD LUCIFER ZNISZCZONY",0
-af_out_a1_3: dc.b "",0
-af_out_a2_0: dc.b "SZLAK NADPRZESTRZENNY OTWARTY",0
-af_out_a2_1: dc.b "AKT II: SZESC SEKTOROW WYZWOLONYCH",0
-af_out_a2_2: dc.b "POKOJ PRZYWROCONY W SEKTORZE SOLIS",0
-af_out_a2_3: dc.b "",0
-af_out_a3_0: dc.b "LOTNISKOWIEC TCS AETHER",0
-af_out_a3_1: dc.b "AKT III: POWROT ESKADRY VANGUARD",0
-af_out_a3_2: dc.b "DZIEKUJEMY ZA GRE // MISJA WYKONANA",0
-af_out_a3_3: dc.b "",0
-        else
-af_out_a1_0: dc.b "VANGUARD CAMPAIGN // VICTORY 6/6",0
-af_out_a1_1: dc.b "ACT I: KAELEN VANE ARMADA DEFEATED",0
-af_out_a1_2: dc.b "FLAGSHIP SD LUCIFER DESTROYED",0
-af_out_a1_3: dc.b "",0
-af_out_a2_0: dc.b "SUBSPACE CORRIDORS SECURED",0
-af_out_a2_1: dc.b "ACT II: ALL SIX SECTORS LIBERATED",0
-af_out_a2_2: dc.b "PEACE RESTORED TO SOLIS SECTOR",0
-af_out_a2_3: dc.b "",0
-af_out_a3_0: dc.b "CARRIER TCS AETHER",0
-af_out_a3_1: dc.b "ACT III: VANGUARD RETURNS TO AETHER",0
-af_out_a3_2: dc.b "THANK YOU FOR PLAYING // MISSION DONE",0
-af_out_a3_3: dc.b "",0
-        endif
+fs2_vic_1:      dc.b "MISJA VANGUARD ZAKONCZONA SUKCESEM",0
+fs2_vic_2:      dc.b "UKLAD SEKTORA SOLIS ZABEZPIECZONY",0
+fs2_vic_3:      dc.b "FLOTA KAELENA VANE ROZBITA",0
+fs2_vic_4:      dc.b "POTWIERDZONE ZESTRZELENIA",0
+fs2_vic_5:      dc.b "WCISNIJ OGIEN LUB SPACJE ABY GRAC",0
         even
+
 
 ; ============================================================================
 ; EKRAN PORAZKI / KATAPULTOWANIA VANGUARD (GDY TARCZE GRACZA SPADNA DO ZERA)
