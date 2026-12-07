@@ -196,7 +196,7 @@ fs2_ttl_1:      dc.b "FREESPACE DWA EDYCJA AGA",0
 fs2_ttl_2:      dc.b "SEKTOR SOLIS  OBRONA VANGUARD",0
 fs2_ttl_3:      dc.b "UZBROJENIE  DZIALKA SUBACH HL",0
 fs2_ttl_4:      dc.b "RAKIETY  GLOWICE MX PIECDZIESIAT",0
-fs2_ttl_5:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY START",0
+fs2_ttl_5:      dc.b "WCISNIJ OGIEN LUB SPACJE ABY START",0
         even
 
 
@@ -311,7 +311,7 @@ fs2_vic_1:      dc.b "MISJA VANGUARD ZAKONCZONA SUKCESEM",0
 fs2_vic_2:      dc.b "UKLAD SEKTORA SOLIS ZABEZPIECZONY",0
 fs2_vic_3:      dc.b "FLOTA KAELENA VANE ROZBITA",0
 fs2_vic_4:      dc.b "POTWIERDZONE ZESTRZELENIA",0
-fs2_vic_5:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY GRAC",0
+fs2_vic_5:      dc.b "WCISNIJ OGIEN LUB SPACJE ABY GRAC",0
         even
 
 
@@ -396,7 +396,7 @@ fs2_check_defeat:
 fs2_def_1:      dc.b "KADLUB PRZEBITY  KATAPULTOWANIE",0
 fs2_def_2:      dc.b "MYSLIWIEC VANGUARD ZNISZCZONY",0
 fs2_def_3:      dc.b "SEKTOR SOLIS UTRACONY",0
-fs2_def_4:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY PONOWIC",0
+fs2_def_4:      dc.b "WCISNIJ OGIEN LUB SPACJE ABY PONOWIC",0
         even
     include "af_save_load.i"
     include "af_cutscene_player.i"
