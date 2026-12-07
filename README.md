@@ -68,7 +68,6 @@ Projekt jest rozwijany **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast
     <td colspan="2" align="center"><img src="docs/screenshots/v0405_shot5.png" width="420"><br><b>5. Starcie z Bliska — Domknięte Bryły 3D AGA</b></td>
   </tr>
 </table>
-
 ## Sterowanie
 
 ### 1. Hala Eskadry *TCS Aether* & Odprawa
@@ -123,13 +122,3 @@ Gra napędzana jest dwoma autorskimi silnikami napisanymi w czystym asemblerze *
 ### Budowanie ze źródeł (Linux / macOS + `vasmm68k_mot` + `lha`)
 - Polska wersja THEA1200: `python3 tools/build_release.py --profile thea1200_pl`
 - Angielska wersja THEA1200: `python3 tools/build_release.py --profile thea1200_en`
-
-## Galeria v0.4.0.5 (Autorskie Modele 3D AGA, Stacja Coriolis & Brama Skokowa)
-
-| 1. Hala Eskadry 3D — *TCS Aether* | 2. Odprawa Misji & HUD |
-| :---: | :---: |
-| ![Hala Eskadry 3D](docs/screenshots/v0405_shot1.png) | ![Odprawa Misji](docs/screenshots/v0405_shot2.png) |
-
-| 3. Walka Kołowa 3D — *SF Vane* | 4. Brama Skokowa 3D & Komputer `[G]` | 5. Terminal Portu Coriolis `[D]` |
-| :---: | :---: | :---: |
-| ![Walka Kołowa 3D](docs/screenshots/v0405_shot3.png) | ![Brama Skokowa 3D](docs/screenshots/v0405_shot4.png) | ![Terminal Coriolis](docs/screenshots/v0405_shot5.png) |

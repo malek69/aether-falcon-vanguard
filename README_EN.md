@@ -68,7 +68,6 @@ This project targets **THEA1200 (`MC68040 + Fast RAM + AGA`, full PAL `320×256`
     <td colspan="2" align="center"><img src="docs/screenshots/v0405_shot5.png" width="420"><br><b>5. Close-Range Combat — Sealed 3D AGA Meshes</b></td>
   </tr>
 </table>
-
 ## Controls
 
 ### 1. *TCS Aether* Flight Deck & Briefings
@@ -123,13 +122,3 @@ Powered by two custom pure **MC68040** assembly engines:
 ### Building from Source (Linux / macOS + `vasmm68k_mot` + `lha`)
 - English THEA1200 release: `python3 tools/build_release.py --profile thea1200_en`
 - Polish THEA1200 release: `python3 tools/build_release.py --profile thea1200_pl`
-
-## Gallery v0.4.0.5 (Custom 3D AGA Meshes, Coriolis Station & Jumpgate)
-
-| 1. 3D Squadron Hall — *TCS Aether* | 2. Mission Briefing & HUD |
-| :---: | :---: |
-| ![3D Squadron Hall](docs/screenshots/v0405_shot1.png) | ![Mission Briefing](docs/screenshots/v0405_shot2.png) |
-
-| 3. 3D Dogfight — *SF Vane* | 4. 3D Jumpgate & Computer `[G]` | 5. Coriolis Hangar Terminal `[D]` |
-| :---: | :---: | :---: |
-| ![3D Dogfight](docs/screenshots/v0405_shot3.png) | ![3D Jumpgate](docs/screenshots/v0405_shot4.png) | ![Coriolis Terminal](docs/screenshots/v0405_shot5.png) |
