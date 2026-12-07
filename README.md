@@ -56,12 +56,15 @@ Projekt jest rozwijany **wyłącznie pod architekturę THEA1200 (`MC68040 + Fast
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/v0402_01.png" width="420"><br><b>1. Intro Wektorowe Eon — Solis Prime</b></td>
-    <td align="center"><img src="docs/screenshots/v0402_02.png" width="420"><br><b>2. Intro 3D — Stacja Coriolis & Brama Skokowa</b></td>
+    <td align="center"><img src="docs/screenshots/v0405_shot1.png" width="420"><br><b>1. Hala Eskadry 3D — <i>TCS Aether</i></b></td>
+    <td align="center"><img src="docs/screenshots/v0405_shot2.png" width="420"><br><b>2. Odprawa Misji &amp; HUD</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/v0402_03.png" width="420"><br><b>3. Kokpit Bojowy 3D — Autorskie Statki z Teksturami 64×64</b></td>
-    <td align="center"><img src="docs/screenshots/v0402_04.png" width="420"><br><b>4. Walka na Orbicie — Radar 3D i Podsumowanie Misji</b></td>
+    <td align="center"><img src="docs/screenshots/v0405_shot3.png" width="420"><br><b>3. Walka Kołowa 3D — Myśliwiec <i>SF Vane</i></b></td>
+    <td align="center"><img src="docs/screenshots/v0405_shot4.png" width="420"><br><b>4. Brama Skokowa 3D &amp; Komputer Skoków <code>[G]</code></b></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/screenshots/v0405_shot5.png" width="420"><br><b>5. Starcie z Bliska — Domknięte Bryły 3D AGA</b></td>
   </tr>
 </table>
 
