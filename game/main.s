@@ -210,9 +210,24 @@ fs2_check_victory:
         movem.l d0-d7/a0-a4,-(sp)
         jsr     fs2_play_voice_kill
 
+        ; AKT I OUTRA: UPADEK ARMADY KAELENA VANE
         lea     af_vec_path_victory(pc),a1
-        lea     af_victory_vec_texts(pc),a2
-        move.w  #480,d0
+        lea     af_outro_act1_texts(pc),a2
+        move.w  #280,d0
+        move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),d1
+        jsr     af_run_vec_scene_raw
+
+        ; AKT II OUTRA: WYZWOLENIE 6/6 UKLADOW GTVA
+        lea     af_vec_path_gate(pc),a1
+        lea     af_outro_act2_texts(pc),a2
+        move.w  #280,d0
+        move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),d1
+        jsr     af_run_vec_scene_raw
+
+        ; AKT III OUTRA: POWROT ESKADRY VANGUARD NA TCS AETHER
+        lea     af_vec_path_assault(pc),a1
+        lea     af_outro_act3_texts(pc),a2
+        move.w  #340,d0
         move.w  #(IPC_F_KEEP_AUDIO|IPC_F_ALLOW_SKIP),d1
         jsr     af_run_vec_cutscene
 
@@ -247,18 +262,43 @@ fs2_check_victory:
         movem.l (sp)+,d0-d7/a0-a4
 .cv_dn: rts
 
-af_victory_vec_texts:
-        dc.l    .v0,.v1,.v2,.v3
+af_outro_act1_texts:
+        dc.l    af_out_a1_0,af_out_a1_1,af_out_a1_2,af_out_a1_3
+af_outro_act2_texts:
+        dc.l    af_out_a2_0,af_out_a2_1,af_out_a2_2,af_out_a2_3
+af_outro_act3_texts:
+        dc.l    af_out_a3_0,af_out_a3_1,af_out_a3_2,af_out_a3_3
+
         ifd LANG_PL
-.v0:    dc.b "KAMPANIA VANGUARD // 6/6 UKLADOW",0
-.v1:    dc.b "ZWYCIESTWO! SEKTOR SOLIS WOLNY",0
-.v2:    dc.b "ARMADA KAELENA VANE ROZBITA",0
-.v3:    dc.b "[OGIEN / LMB] NOWA KAMPANIA",0
+af_out_a1_0: dc.b "KAMPANIA VANGUARD // FINISZ 6/6",0
+af_out_a1_1: dc.b "AKT I: UPADEK FLOTY KAELENA VANE",0
+af_out_a1_2: dc.b "OKRET SD LUCIFER ZNISZCZONY",0
+af_out_a1_3: dc.b "[OGIEN / LMB] DALEJ",0
+
+af_out_a2_0: dc.b "SZLAK NADPRZESTRZENNY OTWARTY",0
+af_out_a2_1: dc.b "AKT II: SZESC SEKTOROW WOLNYCH",0
+af_out_a2_2: dc.b "POKOJ PRZYWROCONY W SEKTORZE SOLIS",0
+af_out_a2_3: dc.b "[OGIEN / LMB] DALEJ",0
+
+af_out_a3_0: dc.b "LOTNISKOWIEC TCS AETHER",0
+af_out_a3_1: dc.b "AKT III: CHWALA ESKADRZE VANGUARD",0
+af_out_a3_2: dc.b "DZIEKUJEMY ZA GRE! MISJA WYKONANA",0
+af_out_a3_3: dc.b "[OGIEN / LMB] NOWA KAMPANIA",0
         else
-.v0:    dc.b "VANGUARD CAMPAIGN // 6/6 SECTORS",0
-.v1:    dc.b "VICTORY! SOLIS SECTOR LIBERATED",0
-.v2:    dc.b "KAELEN VANE ARMADA DESTROYED",0
-.v3:    dc.b "[FIRE / LMB] NEW CAMPAIGN",0
+af_out_a1_0: dc.b "VANGUARD CAMPAIGN // FINALE 6/6",0
+af_out_a1_1: dc.b "ACT I: FALL OF KAELEN VANE FLEET",0
+af_out_a1_2: dc.b "FLAGSHIP SD LUCIFER DESTROYED",0
+af_out_a1_3: dc.b "[FIRE / LMB] CONTINUE",0
+
+af_out_a2_0: dc.b "SUBSPACE CORRIDORS SECURED",0
+af_out_a2_1: dc.b "ACT II: ALL SIX SECTORS FREE",0
+af_out_a2_2: dc.b "PEACE RESTORED TO SOLIS SECTOR",0
+af_out_a2_3: dc.b "[FIRE / LMB] CONTINUE",0
+
+af_out_a3_0: dc.b "CARRIER TCS AETHER",0
+af_out_a3_1: dc.b "ACT III: GLORY TO VANGUARD WING",0
+af_out_a3_2: dc.b "THANK YOU FOR PLAYING! MISSION DONE",0
+af_out_a3_3: dc.b "[FIRE / LMB] NEW CAMPAIGN",0
         endif
         even
 
