@@ -1,7 +1,7 @@
         section code,code
 thea1200_init_hw:
-        move.w  #160,mouse_x
-        move.w  #128,mouse_y
+        move.w  #320,mouse_x
+        move.w  #240,mouse_y
         move.w  $dff00a,mouse_prev_xy
         move.w  #256,aga_fade_lvl
         clr.w   screen_shake_cnt
@@ -34,15 +34,15 @@ thea1200_read_peripherals:
         cmp.w   #4,mouse_x
         bge.s   .mx1
         move.w  #4,mouse_x
-.mx1:   cmp.w   #315,mouse_x
+.mx1:   cmp.w   #635,mouse_x
         ble.s   .mx2
-        move.w  #315,mouse_x
+        move.w  #635,mouse_x
 .mx2:   cmp.w   #4,mouse_y
         bge.s   .my1
         move.w  #4,mouse_y
-.my1:   cmp.w   #251,mouse_y
+.my1:   cmp.w   #475,mouse_y
         ble.s   .my2
-        move.w  #251,mouse_y
+        move.w  #475,mouse_y
 .my2:
 
         ; 2. Przycisk RMB oraz LMB myszy
@@ -110,11 +110,11 @@ thea1200_draw_mouse_cursor:
         cmp.w   #308,d0
         bls.s   .cx_ok
         move.w  #308,d0
-.cx_ok: cmp.w   #244,d1
+.cx_ok: cmp.w   #470,d1
         bls.s   .cy_ok
-        move.w  #244,d1
+        move.w  #470,d1
 .cy_ok: lea     chunky_buf,a0
-        mulu.w  #320,d1
+        mulu.w  #640,d1
         add.l   d1,a0
         add.w   d0,a0
         lea     .cur_spr,a1
@@ -126,7 +126,7 @@ thea1200_draw_mouse_cursor:
 .mc_sk: addq.w  #1,d2
         cmp.w   #9,d2
         blt.s   .mc_x
-        adda.w  #320,a0
+        adda.w  #640,a0
         dbf     d3,.mc_y
         movem.l (sp)+,d0-d4/a0-a1
 .mc_end:rts
@@ -159,161 +159,65 @@ screen_shake_cnt:   dc.w 0
 hit_marker_timer:   dc.w 0
 
 aga_apply_24bit_fade:
-        movem.l d0-d7/a0-a2,-(sp)
-        lea     $dff000,a1
+        movem.l d0-d6/a0-a2/a6,-(sp)
+        tst.l   scr_ptr
+        beq.w   .fd_done
+        lea     rgb32_dyn_buf,a1
+        move.w  #256,(a1)+
+        clr.w   (a1)+
         move.w  aga_fade_lvl,d6
-        moveq   #0,d7
-.bk_lp: move.w  d7,d5
-        ror.w   #3,d5
-        move.w  d5,$106(a1)
-        lea     $180(a1),a2
-        moveq   #31,d4
-.hi_lp: move.l  (a0)+,d0
+        move.w  #255,d5
+.fd_lp: move.l  (a0)+,d0
         move.l  d0,d1
         swap    d1
         and.w   #$ff,d1
         mulu.w  d6,d1
         lsr.w   #8,d1
-        move.w  d0,d2
-        lsr.w   #8,d2
-        and.w   #$ff,d2
-        mulu.w  d6,d2
-        lsr.w   #8,d2
-        move.w  d0,d3
-        and.w   #$ff,d3
-        mulu.w  d6,d3
-        lsr.w   #8,d3
-        move.w  d1,d0
-        and.w   #$f0,d0
-        lsl.w   #4,d0
-        and.w   #$f0,d2
-        or.w    d2,d0
-        lsr.w   #4,d3
-        or.w    d3,d0
-        move.w  d0,(a2)+
-        dbf     d4,.hi_lp
-        lea     -128(a0),a0
-        or.w    #$0200,d5
-        move.w  d5,$106(a1)
-        lea     $180(a1),a2
-        moveq   #31,d4
-.lo_lp: move.l  (a0)+,d0
-        move.l  d0,d1
-        swap    d1
+        move.l  d1,d2
+        lsl.l   #8,d2
+        or.l    d2,d1
+        move.l  d1,d2
+        swap    d2
+        or.l    d2,d1
+        move.l  d1,(a1)+
+
+        move.w  d0,d1
+        lsr.w   #8,d1
         and.w   #$ff,d1
         mulu.w  d6,d1
         lsr.w   #8,d1
-        move.w  d0,d2
-        lsr.w   #8,d2
-        and.w   #$ff,d2
-        mulu.w  d6,d2
-        lsr.w   #8,d2
-        move.w  d0,d3
-        and.w   #$ff,d3
-        mulu.w  d6,d3
-        lsr.w   #8,d3
-        and.w   #$0f,d1
-        lsl.w   #8,d1
-        and.w   #$0f,d2
-        lsl.w   #4,d2
-        or.w    d2,d1
-        and.w   #$0f,d3
-        or.w    d3,d1
-        move.w  d1,(a2)+
-        dbf     d4,.lo_lp
-        addq.w  #1,d7
-        cmp.w   #8,d7
-        blt.w   .bk_lp
-        clr.w   $106(a1)
-        movem.l (sp)+,d0-d7/a0-a2
+        move.l  d1,d2
+        lsl.l   #8,d2
+        or.l    d2,d1
+        move.l  d1,d2
+        swap    d2
+        or.l    d2,d1
+        move.l  d1,(a1)+
+
+        move.w  d0,d1
+        and.w   #$ff,d1
+        mulu.w  d6,d1
+        lsr.w   #8,d1
+        move.l  d1,d2
+        lsl.l   #8,d2
+        or.l    d2,d1
+        move.l  d1,d2
+        swap    d2
+        or.l    d2,d1
+        move.l  d1,(a1)+
+        dbf     d5,.fd_lp
+        clr.l   (a1)+
+
+        move.l  scr_ptr,a0
+        lea     44(a0),a0
+        lea     rgb32_dyn_buf,a1
+        move.l  gfx_base,a6
+        jsr     -882(a6)
+.fd_done:
+        movem.l (sp)+,d0-d6/a0-a2/a6
         rts
 
-aga_apply_24bit_tint:
-        movem.l d0-d7/a0-a2,-(sp)
-        lea     $dff000,a1
-        moveq   #0,d7
-.tb_lp: move.w  d7,d5
-        ror.w   #3,d5
-        move.w  d5,$106(a1)
-        lea     $180(a1),a2
-        moveq   #31,d4
-.th_lp: move.l  (a0)+,d0
-        move.l  d0,d1
-        swap    d1
-        and.w   #$ff,d1
-        mulu.w  aga_tint_r,d1
-        lsr.w   #8,d1
-        cmp.w   #255,d1
-        ble.s   .r1
-        move.w  #255,d1
-.r1:    move.w  d0,d2
-        lsr.w   #8,d2
-        and.w   #$ff,d2
-        mulu.w  aga_tint_g,d2
-        lsr.w   #8,d2
-        cmp.w   #255,d2
-        ble.s   .g1
-        move.w  #255,d2
-.g1:    move.w  d0,d3
-        and.w   #$ff,d3
-        mulu.w  aga_tint_b,d3
-        lsr.w   #8,d3
-        cmp.w   #255,d3
-        ble.s   .b1
-        move.w  #255,d3
-.b1:    move.w  d1,d0
-        and.w   #$f0,d0
-        lsl.w   #4,d0
-        and.w   #$f0,d2
-        or.w    d2,d0
-        lsr.w   #4,d3
-        or.w    d3,d0
-        move.w  d0,(a2)+
-        dbf     d4,.th_lp
-        lea     -128(a0),a0
-        or.w    #$0200,d5
-        move.w  d5,$106(a1)
-        lea     $180(a1),a2
-        moveq   #31,d4
-.tl_lp: move.l  (a0)+,d0
-        move.l  d0,d1
-        swap    d1
-        and.w   #$ff,d1
-        mulu.w  aga_tint_r,d1
-        lsr.w   #8,d1
-        cmp.w   #255,d1
-        ble.s   .r2
-        move.w  #255,d1
-.r2:    move.w  d0,d2
-        lsr.w   #8,d2
-        and.w   #$ff,d2
-        mulu.w  aga_tint_g,d2
-        lsr.w   #8,d2
-        cmp.w   #255,d2
-        ble.s   .g2
-        move.w  #255,d2
-.g2:    move.w  d0,d3
-        and.w   #$ff,d3
-        mulu.w  aga_tint_b,d3
-        lsr.w   #8,d3
-        cmp.w   #255,d3
-        ble.s   .b2
-        move.w  #255,d3
-.b2:    and.w   #$0f,d1
-        lsl.w   #8,d1
-        and.w   #$0f,d2
-        lsl.w   #4,d2
-        or.w    d2,d1
-        and.w   #$0f,d3
-        or.w    d3,d1
-        move.w  d1,(a2)+
-        dbf     d4,.tl_lp
-        addq.w  #1,d7
-        cmp.w   #8,d7
-        blt.w   .tb_lp
-        clr.w   $106(a1)
-        movem.l (sp)+,d0-d7/a0-a2
-        rts
+
 aga_tint_r: dc.w 256
 aga_tint_g: dc.w 256
 aga_tint_b: dc.w 256

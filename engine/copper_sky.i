@@ -1,3 +1,5 @@
+BPLCON3 equ $106
+COLOR00 equ $180
 ; ============================================================================
 ; AURA-3D AGA Engine v1.1 - 24-bit Hardware Copper Sky & Horizon Gradient
 ; ============================================================================
@@ -226,3 +228,6 @@ sky_themes_table:
 
     even
 sky_current_theme: dc.w 0
+
+    cnop 0,4
+cop_sky_ptr: dc.l 0

@@ -1,4 +1,5 @@
-BPL_SIZE equ 40*256
+IPC_PARAM_IN equ $30
+BPL_SIZE equ 80*480
     machine 68040
     section code,code
 
@@ -12,18 +13,19 @@ start:
 .ok_sys:
 
     move.l  #0,vbl_tick
-    jsr     hud_fps_init
     jsr     thea1200_init_hw
     jsr     af_load_progress_disk
     jsr     fs2_audio_init
+    jsr     pt_init
+    move.w  #$820f,$dff096
     jsr     pt_init
     jsr     fs2_build_ship_textures
 
     lea     aga_pal256,a0
     jsr     load_aga_256_palette
 
-    move.w  #160,mouse_x
-    move.w  #116,mouse_y
+    move.w  #320,mouse_x
+    move.w  #240,mouse_y
     clr.w   mouse_dx
     clr.w   mouse_dy
     move.b  #1,in_space_mode
@@ -45,7 +47,7 @@ start:
     clr.w   30(a0)
     moveq   #1,d0
     bsr.w   af_switch_music
-    jsr     fs2_run_full_prologue
+    bsr.w   fs2_show_title_screen
     moveq   #2,d0
     bsr.w   af_switch_music
     move.b  player_role,d0
@@ -82,8 +84,8 @@ start:
     clr.w   cam_yaw_10
     clr.w   cam_pitch_10
     clr.w   ship_bank
-    move.w  #160,mouse_x
-    move.w  #116,mouse_y
+    move.w  #320,mouse_x
+    move.w  #240,mouse_y
     clr.w   mouse_dx
     clr.w   mouse_dy
     move.b  #$ff,kbd_held_raw
@@ -93,6 +95,7 @@ start:
     clr.b   cine_active
     jsr     fs2_play_voice_engage
 
+    clr.b   in_title_menu
 mainloop:
     jsr     wait_vbl
     jsr     input_update_controls
@@ -110,8 +113,8 @@ mainloop:
     bsr.w   fs2_check_victory
     bsr.w   fs2_check_defeat
 
-    jsr     c2p_160x128_to_aga
-    jsr     hud_fps_tick
+    jsr     c2p_640x480_to_aga
+    move.b  #1,swap_ready
     ;jsr     hud_draw_overlay
 
     move.b  kbd_held_raw,d0
@@ -126,84 +129,136 @@ mainloop:
 ; DEDYKOWANY EKRAN TYTULOWY FREESPACE 2 AGA / THEA1200 (ZAMIAST STAREGO DEMA)
 ; ============================================================================
 fs2_show_title_screen:
-        movem.l d0-d7/a0-a3,-(sp)
+        movem.l d0-d7/a0-a5,-(sp)
+        move.b  #$ff,kbd_held_raw
+        clr.w   fs2_brf_rot
 .tl_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     pt_music
-
-        ; Wyczysc ekran na gleboka czern kosmosu
         lea     chunky_buf,a0
-        move.w  #20479,d0
+        move.l  #76799,d0
         moveq   #0,d1
 .cl_t:  move.l  d1,(a0)+
         dbf     d0,.cl_t
-
-        ; Rysuj gwiazdy w tle
+        jsr     clear_zbuffer_v2
         jsr     fs2_render_space_skybox
 
-        ; Ramka odprawy VANGUARD (X=24..296, Y=48..196)
-        lea     chunky_buf+48*320+24,a0
-        move.w  #271,d0
-.bx_h:  move.b  #158,(a0,d0.w)
-        move.b  #158,148*320(a0,d0.w)
-        move.b  #148,28*320(a0,d0.w)
-        dbf     d0,.bx_h
-        move.w  #148,d1
-.bx_v:  move.b  #158,(a0)
-        move.b  #158,271(a0)
-        adda.w  #320,a0
-        dbf     d1,.bx_v
+        lea     chunky_buf+24*640+32,a0
+        move.w  #575,d0
+.top_b: move.b  #159,(a0,d0.w)
+        move.b  #159,424*640(a0,d0.w)
+        dbf     d0,.top_b
 
-        ; Teksty ekranu tytulowego (czcionka 5x5)
-        lea     fs2_ttl_1,a2
-        lea     chunky_buf+58*320+74,a3
+        lea     chunky_buf+64*640+32,a0
+        move.w  #278,d0
+.lp_h:  move.b  #156,(a0,d0.w)
+        move.b  #156,326*640(a0,d0.w)
+        move.b  #156,264(a0,d0.w)
+        move.b  #156,326*640+264(a0,d0.w)
+        dbf     d0,.lp_h
+        move.w  #326,d1
+.lp_v:  move.b  #156,(a0)
+        move.b  #156,278(a0)
+        move.b  #156,296(a0)
+        move.b  #156,576(a0)
+        adda.w  #640,a0
+        dbf     d1,.lp_v
+
+        addq.w  #4,fs2_brf_rot
+        move.w  fs2_brf_rot,d0
+        move.w  #90,d1
+        moveq   #0,d2
+        bsr.w   vec_set_rot_xyz
+        clr.w   vec_cam_x
+        clr.w   vec_cam_y
+        clr.w   vec_cam_z
+        move.w  #90,vec_light_x
+        move.w  #140,vec_light_y
+        move.w  #-240,vec_light_z
+        move.w  #8,vec_light_boost
+        lea     g_fs2_mara_verts,a0
+        move.w  #g_fs2_mara_vcount,d7
+        move.w  #-260,d4
+        move.w  #20,d5
+        move.w  #780,d6
+        bsr.w   vec_transform_hp_mesh
+        lea     g_fs2_mara_tris,a0
+        move.b  #160,d5
+        move.b  #1,vec_cockpit_mode
+        bsr.w   vec_draw_gouraud_mesh
+        clr.b   vec_cockpit_mode
+
+        cmp.b   #$01,kbd_held_raw
+        bne.s   .chk_w2
+        move.b  #$ff,kbd_held_raw
+        clr.b   af_wpn_level
+.chk_w2:cmp.b   #$02,kbd_held_raw
+        bne.s   .txt_b
+        move.b  #$ff,kbd_held_raw
+        move.b  #1,af_wpn_level
+.txt_b: lea     fs2_ttl_1,a2
+        lea     chunky_buf+36*640+176,a3
         jsr     fs2_draw_mini_text
-
+        lea     fs2_brf_h1,a2
+        lea     chunky_buf+74*640+52,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_brf_h2,a2
+        lea     chunky_buf+74*640+348,a3
+        jsr     fs2_draw_mini_text
         lea     fs2_ttl_2,a2
-        lea     chunky_buf+88*320+40,a3
+        lea     chunky_buf+112*640+344,a3
         jsr     fs2_draw_mini_text
-
+        lea     fs2_brf_obj1,a2
+        lea     chunky_buf+136*640+344,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_brf_obj2,a2
+        lea     chunky_buf+154*640+344,a3
+        jsr     fs2_draw_mini_text
         lea     fs2_ttl_3,a2
-        lea     chunky_buf+104*320+40,a3
+        tst.b   af_wpn_level
+        beq.s   .w1_ok
+        lea     fs2_brf_w2,a2
+.w1_ok: lea     chunky_buf+204*640+344,a3
         jsr     fs2_draw_mini_text
-
+        lea     fs2_brf_wsel,a2
+        lea     chunky_buf+224*640+344,a3
+        jsr     fs2_draw_mini_text
         lea     fs2_ttl_4,a2
-        lea     chunky_buf+120*320+40,a3
+        lea     chunky_buf+264*640+344,a3
         jsr     fs2_draw_mini_text
-
         lea     fs2_ttl_5,a2
-        lea     chunky_buf+168*320+66,a3
+        lea     chunky_buf+432*640+168,a3
         jsr     fs2_draw_mini_text
 
-        jsr     c2p_160x128_to_aga
-
-        ; Start misji po kliknieciu LPM lub nacisnieciu Spacji ($40) / Enter ($44)
+        jsr     c2p_640x480_to_aga
+        move.b  #1,swap_ready
         btst    #6,CIAAPRA
         beq.s   .tl_go
         cmp.b   #$40,kbd_held_raw
         beq.s   .tl_go
         cmp.b   #$44,kbd_held_raw
         bne.w   .tl_lp
-
 .tl_go: move.b  #$ff,kbd_held_raw
-        ; Poczekaj az gracz pusci LPM, zeby nie wystrzelil w 1. klatce misji
 .rel_m: btst    #6,CIAAPRA
         beq.s   .rel_m
-        movem.l (sp)+,d0-d7/a0-a3
+        movem.l (sp)+,d0-d7/a0-a5
         rts
 
-fs2_ttl_1:      dc.b "FREESPACE DWA EDYCJA AGA",0
+fs2_brf_rot:    dc.w 0
+fs2_ttl_1:      dc.b "AETHER FALCON VANGUARD  ODPRAWA TAKTYCZNA",0
+fs2_brf_h1:     dc.b "ANALIZA CELU 3D  SF MARA SHIVAN",0
+fs2_brf_h2:     dc.b "PARAMETRY SEKTORA I UZBROJENIE",0
 fs2_ttl_2:      dc.b "SEKTOR SOLIS  OBRONA VANGUARD",0
-fs2_ttl_3:      dc.b "UZBROJENIE  DZIALKA SUBACH HL",0
-fs2_ttl_4:      dc.b "RAKIETY  GLOWICE MX PIECDZIESIAT",0
-fs2_ttl_5:      dc.b "WCISNIJ OGIEN LUB SPACJE ABY START",0
+fs2_brf_obj1:   dc.b "CEL 1  ZNISZCZ ESKADRE SF MARA",0
+fs2_brf_obj2:   dc.b "CEL 2  ELIMINUJ KRAZOWNIK SD LUCIFER",0
+fs2_ttl_3:      dc.b "DZIALKA  SUBACH HL SIEDEM STANDARD",0
+fs2_brf_w2:     dc.b "DZIALKA  PROMETHEUS S CIEZKIE",0
+fs2_brf_wsel:   dc.b "KLAWISZ JEDEN LUB DWA ZMIANA DZIALEK",0
+fs2_ttl_4:      dc.b "RAKIETY  GLOWICE MX PIECDZIESIAT R",0
+fs2_ttl_5:      dc.b "NACISNIJ OGIEN LUB SPACJE ABY ROZPOCZAC MISJE",0
         even
 
-
-; ============================================================================
-; EKRAN ZWYCIESTWA / PODSUMOWANIA MISJI VANGUARD (PO ZNISZCZENIU ESKADRY VANE)
-; ============================================================================
 fs2_check_victory:
         cmp.w   #2,fs2_stage
         bne.w   .cv_dn
@@ -218,7 +273,7 @@ fs2_check_victory:
         jsr     fs2_audio_tick
 
         lea     chunky_buf,a0
-        move.w  #20479,d0
+        move.l  #76799,d0
         moveq   #0,d1
 .cl_v:  move.l  d1,(a0)+
         dbf     d0,.cl_v
@@ -226,46 +281,47 @@ fs2_check_victory:
         jsr     fs2_render_space_skybox
 
         ; Ramka podsumowania misji VANGUARD (X=24..296, Y=48..196)
-        lea     chunky_buf+48*320+24,a0
-        move.w  #271,d0
+        lea     chunky_buf+110*640+120,a0
+        move.w  #399,d0
 .vh_lp: move.b  #158,(a0,d0.w)
-        move.b  #158,148*320(a0,d0.w)
-        move.b  #148,28*320(a0,d0.w)
+        move.b  #158,148*640(a0,d0.w)
+        move.b  #148,28*640(a0,d0.w)
         dbf     d0,.vh_lp
-        move.w  #148,d1
+        move.w  #240,d1
 .vv_lp: move.b  #158,(a0)
-        move.b  #158,271(a0)
-        adda.w  #320,a0
+        move.b  #158,399(a0)
+        adda.w  #640,a0
         dbf     d1,.vv_lp
 
         lea     fs2_vic_1,a2
-        lea     chunky_buf+58*320+68,a3
+        lea     chunky_buf+128*640+210,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_vic_2,a2
-        lea     chunky_buf+88*320+40,a3
+        lea     chunky_buf+176*640+150,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_vic_3,a2
-        lea     chunky_buf+106*320+40,a3
+        lea     chunky_buf+204*640+150,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_vic_4,a2
-        lea     chunky_buf+124*320+40,a3
+        lea     chunky_buf+232*640+150,a3
         jsr     fs2_draw_mini_text
 
         move.w  fs2_kills,d0
         lea     fs2_num_buf,a2
         jsr     fs2_u16_to_3dec
         lea     fs2_num_buf,a2
-        lea     chunky_buf+124*320+194,a3
+        lea     chunky_buf+232*640+340,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_vic_5,a2
-        lea     chunky_buf+168*320+60,a3
+        lea     chunky_buf+308*640+190,a3
         jsr     fs2_draw_mini_text
 
-        jsr     c2p_160x128_to_aga
+        jsr     c2p_640x480_to_aga
+    move.b  #1,swap_ready
 
         btst    #6,CIAAPRA
         beq.s   .vc_rst
@@ -333,7 +389,7 @@ fs2_check_defeat:
         jsr     fs2_audio_tick
 
         lea     chunky_buf,a0
-        move.w  #20479,d0
+        move.l  #76799,d0
         moveq   #0,d1
 .cl_d:  move.l  d1,(a0)+
         dbf     d0,.cl_d
@@ -341,35 +397,36 @@ fs2_check_defeat:
         jsr     fs2_render_space_skybox
 
         ; Czerwono-pomaranczowa ramka alarmowa (X=24..296, Y=48..196)
-        lea     chunky_buf+48*320+24,a0
-        move.w  #271,d0
+        lea     chunky_buf+110*640+120,a0
+        move.w  #399,d0
 .dh_lp: move.b  #190,(a0,d0.w)
-        move.b  #190,148*320(a0,d0.w)
-        move.b  #186,28*320(a0,d0.w)
+        move.b  #190,148*640(a0,d0.w)
+        move.b  #186,28*640(a0,d0.w)
         dbf     d0,.dh_lp
-        move.w  #148,d1
+        move.w  #240,d1
 .dv_lp: move.b  #190,(a0)
         move.b  #190,271(a0)
-        adda.w  #320,a0
+        adda.w  #640,a0
         dbf     d1,.dv_lp
 
         lea     fs2_def_1,a2
-        lea     chunky_buf+58*320+68,a3
+        lea     chunky_buf+128*640+210,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_def_2,a2
-        lea     chunky_buf+88*320+40,a3
+        lea     chunky_buf+176*640+150,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_def_3,a2
-        lea     chunky_buf+106*320+40,a3
+        lea     chunky_buf+204*640+150,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_def_4,a2
-        lea     chunky_buf+168*320+56,a3
+        lea     chunky_buf+168*640+56,a3
         jsr     fs2_draw_mini_text
 
-        jsr     c2p_160x128_to_aga
+        jsr     c2p_640x480_to_aga
+    move.b  #1,swap_ready
 
         btst    #6,CIAAPRA
         beq.s   .df_rst
@@ -521,18 +578,11 @@ fs2_update_camera_matrix:
     rts
 
     include "gfx_engine.i"
-    include "vec3d_engine.i"
-    include "scene_player.i"
     include "fs2_ptplayer.i"
-    include "demo_gfx.i"
-    include "engine3d_core.i"
     include "c2p_chunky.i"
     include "aura3d_v2.i"
-    include "particle_trail.i"
-    include "copper_sky.i"
     include "fs2_input.i"
     include "thea1200_hw.i"
-    include "hud_fps.i"
     include "fs2_defs.i"
     include "fs2_tables.i"
     include "fs2_flight.i"
@@ -542,21 +592,26 @@ fs2_update_camera_matrix:
     even
     section fastram_data,data
     even
+cam_ox:         dc.w 0
+cam_oy:         dc.w 0
+cam_oz:         dc.w -150
+cam_sin:        dc.w 0
+cam_cos:        dc.w 256
 disp_bpl1:      dc.l 0
-draw_bpl1:      dc.l 0
 disp_bpl2:      dc.l 0
-draw_bpl2:      dc.l 0
 disp_bpl3:      dc.l 0
-draw_bpl3:      dc.l 0
 disp_bpl4:      dc.l 0
-draw_bpl4:      dc.l 0
 disp_bpl5:      dc.l 0
-draw_bpl5:      dc.l 0
 disp_bpl6:      dc.l 0
-draw_bpl6:      dc.l 0
 disp_bpl7:      dc.l 0
-draw_bpl7:      dc.l 0
 disp_bpl8:      dc.l 0
+draw_bpl1:      dc.l 0
+draw_bpl2:      dc.l 0
+draw_bpl3:      dc.l 0
+draw_bpl4:      dc.l 0
+draw_bpl5:      dc.l 0
+draw_bpl6:      dc.l 0
+draw_bpl7:      dc.l 0
 draw_bpl8:      dc.l 0
 cop_bpl1_ptr:   dc.l 0
 cop_bpl2_ptr:   dc.l 0
@@ -573,12 +628,17 @@ copper_ptr:     dc.l 0
     section rom_p,data_p
     even
 uv_tex_bank:    incbin "../assets/textures.bin"
+    ; Tablica cieniowania UV 3D (256 kolorow x 16 poziomow jasnosci = 4096 B).
+    ; Uklad bajtow: [indeks_koloru * 16 + poziom_jasnosci (0..15)].
+    ; Wymaga wyrownania cnop 0,256 i pelnej zgodnosci bankow z aga_pal256!
+    cnop 0,256
+shade_lut_v2:   incbin "shade_lut_v2.bin"
+
     even
     section fastram_data,data
     even
     section fastram_data,data
     even
-rot_m00:    dc.w 256,0,0
     section code,code
     even
 
@@ -624,11 +684,7 @@ mod_data:       incbin "../assets/mod_intro.mod"
 
     section fastram_bss,bss_p
     even
-    ifd FULL_RES
-chunky_buf:     ds.b 320*256
-    else
-chunky_buf:     ds.b 320*128
-    endif
+chunky_buf:     ds.b 640*480
 edge_buf:       ds.b 256*8
 scroll_font:    ds.b 1024
 ptrail_pool:    ds.b 1024

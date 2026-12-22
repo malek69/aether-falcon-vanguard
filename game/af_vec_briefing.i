@@ -109,51 +109,13 @@ vec_launch_external_v130:
 
 af_restore_aga_aura_display:
         movem.l d0-d1/a0/a5-a6,-(sp)
-        move.l  4.w,a6
-        jsr     -132(a6)
-
-        lea     $dff000,a5
-        move.w  #$7fff,$09a(a5)
-        move.w  #$7fff,$09c(a5)
-        move.w  #$0180,$096(a5)
-        move.w  #$0000,$1fc(a5)         ; FMODE = 0
-        move.w  #$0210,$100(a5)         ; BPLCON0 = 8 bitplanow AGA
-        move.w  #$0000,$102(a5)         ; BPLCON1 = 0
-        move.w  #$0024,$104(a5)         ; BPLCON2 = $0024
-        move.w  #$0c00,$106(a5)         ; BPLCON3 = $0c00
-        move.w  #$0011,$10c(a5)         ; BPLCON4 = $0011
-        move.w  #$2c81,$08e(a5)         ; DIWSTRT
-        move.w  #$2cc1,$090(a5)         ; DIWSTOP
-        move.w  #$0038,$092(a5)         ; DDFSTRT
-        move.w  #$00d0,$094(a5)         ; DDFSTOP
-        move.w  #$0000,$108(a5)         ; BPL1MOD
-        move.w  #$0000,$10a(a5)         ; BPL2MOD
-
-        jsr     build_copper
-        lea     $dff000,a5
-        move.l  #$000a8000,$080(a5)
-        move.w  d0,$088(a5)
-        move.w  #$83cf,$096(a5)
-
-        lea     .get_vbr(pc),a5
-        jsr     -30(a6)
-        move.l  d0,a0
-        move.l  #vbl_irq_handler,$6c(a0)
-        lea     $dff000,a5
-        move.w  #$c020,$09a(a5)
-
         lea     aga_pal256,a0
         jsr     load_aga_256_palette
         clr.b   mouse_lmb_click
         move.b  #$ff,kbd_held_raw
         bsr.w   fs2_wait_release
-
         movem.l (sp)+,d0-d1/a0/a5-a6
         rts
-
-.get_vbr:
-        movec   vbr,d0
-        rte
 
 af_run_vec_tunnel_phase:
         move.l  d2,af_vec_tunnel_z
@@ -187,7 +149,6 @@ af_run_vec_scene_raw:
 
         move.l  4.w,a6
         jsr     -138(a6)
-        move.w  #$c038,$dff09a
 
         lea     af_vec_ipc_blk,a0
         move.l  d4,a1
@@ -225,19 +186,11 @@ af_run_vector_briefing_ipc:
         jsr     fs2_audio_tick
 
         ; Tlo kosmosu i gwiazdy
-        lea     chunky_buf,a0
-        move.w  #20479,d0
-        moveq   #0,d1
-.br_cl: move.l  d1,(a0)+
-        dbf     d0,.br_cl
+        jsr     clear_chunky
         jsr     fs2_render_space_skybox
 
         ; Wyczysc Z-bufor i wyrenderuj obracajacy sie model 3D mysliwca Aether Falcon
-        lea     zbuf_3d,a0
-        move.w  #40959,d0
-        move.l  #$7fff7fff,d1
-.br_zb: move.l  d1,(a0)+
-        dbf     d0,.br_zb
+        jsr     clear_zbuffer_v2
 
         addq.w  #3,af_hangar_rot
         lea     sin_tab_1024,a0
@@ -272,28 +225,28 @@ af_run_vector_briefing_ipc:
         jsr     draw_mesh_v2
 
         ; Ramka terminala taktycznego TCS AETHER (X=20..300, Y=136..238)
-        lea     chunky_buf+136*320+20,a0
+        lea     chunky_buf+255*640+40,a0
         move.w  #279,d0
 .bh_lp: move.b  #158,(a0,d0.w)
-        move.b  #158,102*320(a0,d0.w)
-        move.b  #148,18*320(a0,d0.w)
+        move.b  #158,191*640(a0,d0.w)
+        move.b  #148,34*640(a0,d0.w)
         dbf     d0,.bh_lp
         move.w  #102,d1
 .bv_lp: move.b  #158,(a0)
         move.b  #158,279(a0)
-        adda.w  #320,a0
+        adda.w  #640,a0
         dbf     d1,.bv_lp
 
         lea     af_tb_hdr(pc),a2
-        lea     chunky_buf+143*320+32,a3
+        lea     chunky_buf+268*640+64,a3
         jsr     fs2_draw_mini_text
 
         lea     af_tb_opt1(pc),a2
-        lea     chunky_buf+162*320+32,a3
+        lea     chunky_buf+304*640+64,a3
         jsr     fs2_draw_mini_text
 
         lea     af_tb_opt2(pc),a2
-        lea     chunky_buf+176*320+32,a3
+        lea     chunky_buf+330*640+64,a3
         jsr     fs2_draw_mini_text
 
         ; Pokaz aktywna konfiguracje
@@ -309,14 +262,15 @@ af_run_vector_briefing_ipc:
 .tb_act_std:
         lea     af_tb_act_def(pc),a2
 .tb_drw_act:
-        lea     chunky_buf+196*320+32,a3
+        lea     chunky_buf+368*640+64,a3
         jsr     fs2_draw_mini_text
 
         lea     af_tb_go(pc),a2
-        lea     chunky_buf+218*320+32,a3
+        lea     chunky_buf+409*640+64,a3
         jsr     fs2_draw_mini_text
 
-        jsr     c2p_160x128_to_aga
+        jsr     c2p_640x480_to_aga
+        move.b  #1,swap_ready
 
         ; Obsluga wyboru [1] / [2] oraz startu [LMB / Spacja / Enter]
         move.b  kbd_held_raw,d0

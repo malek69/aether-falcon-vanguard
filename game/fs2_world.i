@@ -5,105 +5,193 @@ FS2_MAX_BOLTS   equ 16
 FS2_BOLT_SIZE   equ 24
 
 fs2_render_space_skybox:
-        movem.l d0-d7/a0-a3,-(sp)
-        move.l  af_sky360_ptr,d0
-        beq.w   .sk_fb
-        move.l  d0,a2
-        lea     chunky_buf,a1
-        move.w  cam_yaw_10,d4
-        and.w   #$3ff,d4
-        mulu.w  #5,d4
-        lsr.w   #3,d4                   ; dokladnie 0..639 = 2 x 320 px na pelne 360 st. (zero skoku!)
-        move.w  cam_pitch,d5
-        asl.w   #1,d5
-        moveq   #0,d6
-.sk_y:  moveq   #0,d0
-        move.w  d6,d0
-        add.w   d5,d0
-        and.w   #$ff,d0
-        mulu.w  #320,d0
-        lea     (a2,d0.l),a3
-        moveq   #0,d1
-        move.w  d4,d1
-        divu.w  #320,d1
-        swap    d1
-        moveq   #79,d2
-.sk_x:  move.b  (a3,d1.w),d3
-        addq.w  #1,d1
-        cmp.w   #320,d1
-        blt.s   .sx1
-        sub.w   #320,d1
-.sx1:   lsl.w   #8,d3
-        move.b  (a3,d1.w),d3
-        addq.w  #1,d1
-        cmp.w   #320,d1
-        blt.s   .sx2
-        sub.w   #320,d1
-.sx2:   swap    d3
-        move.b  (a3,d1.w),d3
-        addq.w  #1,d1
-        cmp.w   #320,d1
-        blt.s   .sx3
-        sub.w   #320,d1
-.sx3:   lsl.w   #8,d3
-        move.b  (a3,d1.w),d3
-        addq.w  #1,d1
-        cmp.w   #320,d1
-        blt.s   .sx4
-        sub.w   #320,d1
-.sx4:   move.l  d3,(a1)+
-        dbf     d2,.sk_x
-        addq.w  #1,d6
-        cmp.w   #196,d6
-        blt.s   .sk_y
-        move.w  #5119,d0
-        moveq   #0,d1
-.sk_bt: move.l  d1,(a1)+
-        dbf     d0,.sk_bt
+        movem.l d0-d7/a0-a2,-(sp)
+        jsr     clear_chunky
 
-        lea     fs2_star_seed,a0
-        lea     chunky_buf,a1
-        move.w  cam_yaw,d4
-        asl.w   #2,d4
-        move.w  cam_pitch,d5
-        asl.w   #2,d5
-        moveq   #127,d7
-.st_lp: move.w  (a0)+,d0
-        move.w  (a0)+,d1
-        move.b  (a0)+,d2
-        move.b  (a0)+,d3
-        move.w  d4,d6
-        lsr.w   d3,d6
-        sub.w   d6,d0
-        and.w   #511,d0
-        cmp.w   #320,d0
-        bge.s   .st_nx
-        move.w  d5,d6
-        lsr.w   d3,d6
-        sub.w   d6,d1
-        and.w   #255,d1
-        cmp.w   #244,d1
-        bge.s   .st_nx
-        mulu.w  #320,d1
+        ; Oblicz predkosc lotu d5 (bazowa + przepustnica + dopalacz SPACE)
+        moveq   #0,d5
+        move.b  ship_throttle,d5
+        lsr.w   #3,d5
+        addq.w  #3,d5
+        tst.b   boost_held
+        beq.s   .no_bst
+        add.w   #18,d5
+.no_bst:
+        ; Delta obrotu kamery (yaw/pitch) przesuwa pyl w przestrzeni
+        move.w  cam_yaw_10,d4
+        move.w  d4,d0
+        sub.w   fs2_prev_yaw(pc),d4
+        move.w  d0,fs2_prev_yaw
+        asl.w   #3,d4
+
+        move.w  cam_pitch,d6
+        move.w  d6,d0
+        sub.w   fs2_prev_pitch(pc),d6
+        move.w  d0,fs2_prev_pitch
+        asl.w   #3,d6
+
+        lea     chunky_buf,a0
+        lea     fs2_dust_pool(pc),a1
+        moveq   #95,d7                  ; 96 czasteczek 3D w przestrzeni
+.dp_lp: move.w  (a1),d0                 ; x (-512..511)
+        move.w  2(a1),d1                ; y (-384..383)
+        move.w  4(a1),d2                ; z (16..512)
+
+        sub.w   d4,d0
+        add.w   d6,d1
+        sub.w   d5,d2
+        cmp.w   #18,d2
+        bgt.s   .dp_ok
+        add.w   #490,d2
+.dp_ok: move.w  d0,(a1)+
+        move.w  d1,(a1)+
+        move.w  d2,(a1)+
+
+        ; Rzut perspektywiczny 3D na wizjer kokpitu (320, 155)
+        ext.l   d0
+        asl.l   #7,d0
+        divs.w  d2,d0
+        add.w   #320,d0
+        bmi.s   .dp_nx
+        cmp.w   #638,d0
+        bge.s   .dp_nx
+
+        ext.l   d1
+        asl.l   #7,d1
+        divs.w  d2,d1
+        add.w   #155,d1
+        bmi.s   .dp_nx
+        cmp.w   #308,d1
+        bge.s   .dp_nx
+
+        mulu.w  #640,d1
         add.w   d0,d1
-        move.b  d2,(a1,d1.l)
-        tst.b   d3
-        bne.s   .st_nx
-        move.b  #156,1(a1,d1.l)
-.st_nx: dbf     d7,.st_lp
-        movem.l (sp)+,d0-d7/a0-a3
+        cmp.w   #160,d2
+        bgt.s   .dp_far
+        move.b  #255,(a0,d1.l)          ; Bliska czasteczka + smuga predkosci
+        move.b  #158,1(a0,d1.l)
+        tst.b   boost_held
+        beq.s   .dp_nx
+        move.b  #158,640(a0,d1.l)
+        bra.s   .dp_nx
+.dp_far:move.b  #92,(a0,d1.l)
+.dp_nx: dbf     d7,.dp_lp
+        movem.l (sp)+,d0-d7/a0-a2
         rts
-.sk_fb: lea     chunky_buf,a0
-        move.w  #20479,d0
-        moveq   #0,d1
-.sfb_l: move.l  d1,(a0)+
-        dbf     d0,.sfb_l
-        movem.l (sp)+,d0-d7/a0-a3
-        rts
+
+fs2_prev_yaw:   dc.w 0
+fs2_prev_pitch: dc.w 0
+fs2_dust_pool:
+        dc.w    -453,-347,24
+        dc.w    -280,-208,29
+        dc.w    -107,-69,34
+        dc.w    66,70,39
+        dc.w    239,209,44
+        dc.w    412,348,49
+        dc.w    -439,-281,54
+        dc.w    -266,-142,59
+        dc.w    -93,-3,64
+        dc.w    80,136,69
+        dc.w    253,275,74
+        dc.w    426,-354,79
+        dc.w    -425,-215,84
+        dc.w    -252,-76,89
+        dc.w    -79,63,94
+        dc.w    94,202,99
+        dc.w    267,341,104
+        dc.w    440,-288,109
+        dc.w    -411,-149,114
+        dc.w    -238,-10,119
+        dc.w    -65,129,124
+        dc.w    108,268,129
+        dc.w    281,-361,134
+        dc.w    454,-222,139
+        dc.w    -397,-83,144
+        dc.w    -224,56,149
+        dc.w    -51,195,154
+        dc.w    122,334,159
+        dc.w    295,-295,164
+        dc.w    468,-156,169
+        dc.w    -383,-17,174
+        dc.w    -210,122,179
+        dc.w    -37,261,184
+        dc.w    136,-368,189
+        dc.w    309,-229,194
+        dc.w    482,-90,199
+        dc.w    -369,49,204
+        dc.w    -196,188,209
+        dc.w    -23,327,214
+        dc.w    150,-302,219
+        dc.w    323,-163,224
+        dc.w    496,-24,229
+        dc.w    -355,115,234
+        dc.w    -182,254,239
+        dc.w    -9,-375,244
+        dc.w    164,-236,249
+        dc.w    337,-97,254
+        dc.w    510,42,259
+        dc.w    -341,181,264
+        dc.w    -168,320,269
+        dc.w    5,-309,274
+        dc.w    178,-170,279
+        dc.w    351,-31,284
+        dc.w    -500,108,289
+        dc.w    -327,247,294
+        dc.w    -154,-382,299
+        dc.w    19,-243,304
+        dc.w    192,-104,309
+        dc.w    365,35,314
+        dc.w    -486,174,319
+        dc.w    -313,313,324
+        dc.w    -140,-316,329
+        dc.w    33,-177,334
+        dc.w    206,-38,339
+        dc.w    379,101,344
+        dc.w    -472,240,349
+        dc.w    -299,379,354
+        dc.w    -126,-250,359
+        dc.w    47,-111,364
+        dc.w    220,28,369
+        dc.w    393,167,374
+        dc.w    -458,306,379
+        dc.w    -285,-323,384
+        dc.w    -112,-184,389
+        dc.w    61,-45,394
+        dc.w    234,94,399
+        dc.w    407,233,404
+        dc.w    -444,372,409
+        dc.w    -271,-257,414
+        dc.w    -98,-118,419
+        dc.w    75,21,424
+        dc.w    248,160,429
+        dc.w    421,299,434
+        dc.w    -430,-330,439
+        dc.w    -257,-191,444
+        dc.w    -84,-52,449
+        dc.w    89,87,454
+        dc.w    262,226,459
+        dc.w    435,365,464
+        dc.w    -416,-264,469
+        dc.w    -243,-125,474
+        dc.w    -70,14,479
+        dc.w    103,153,484
+        dc.w    276,292,489
+        dc.w    449,-337,494
+        dc.w    -402,-198,499
+        even
+
 
 fs2_update_and_draw_world:
         movem.l d0-d7/a0-a5,-(sp)
         jsr     clear_zbuffer_v2
+        move.b  #1,vec_cockpit_mode
+        clr.w   vec_cam_x
+        clr.w   vec_cam_y
+        clr.w   vec_cam_z
+        move.w  #90,vec_light_x
+        move.w  #140,vec_light_y
+        move.w  #-240,vec_light_z
+        move.w  #4,vec_light_boost
         clr.b   target_locked
 
         ; Klawisz V ($34) = wezwanie statku wsparcia TCS Support (tarcze + rakiety 100%)
@@ -386,7 +474,7 @@ fs2_update_and_draw_world:
         blt.s   .chk_rz
         cmp.b   #4,28(a4)
         bge.s   .chk_rz                 ; Stacja Coriolis (4) i Brama Skokowa (5) widoczne z bliska (Z >= 420)!
-        move.w  #1250,d1                ; duze okrety liniowe (Fenris/Lucifer) przycinane przy 1250
+        move.w  #1500,d1                ; duze okrety liniowe (Fenris/Lucifer) przycinane przy 1250
 .chk_rz:cmp.w   d1,d0
         blt.s   .rej_m
 
@@ -422,18 +510,107 @@ fs2_update_and_draw_world:
         bra.w   .sh_nx
 .do_prj:
 
-        move.l  d7,-(sp)
-        move.w  d0,d7
-        lea     fs2_proj_verts,a1
-        jsr     transform_and_project_verts
-        move.l  (sp)+,d7
+        ; Transformacja pozycji statku do przestrzeni kamery 360 (rx, ry, rz)
+        movem.l d0-d7/a0-a3,-(sp)
+        move.l  (a4),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a4),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a4),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
 
-        movem.l d7/a4,-(sp)
+        lea     cam_m00,a2
+        move.w  d0,d4
+        muls.w  (a2),d4
+        move.w  d1,d3
+        muls.w  2(a2),d3
+        add.l   d3,d4
+        move.w  d2,d3
+        muls.w  4(a2),d3
+        add.l   d3,d4
+        asr.l   #8,d4                   ; d4 = rx
+
+        move.w  d0,d5
+        muls.w  6(a2),d5
+        move.w  d1,d3
+        muls.w  8(a2),d3
+        add.l   d3,d5
+        move.w  d2,d3
+        muls.w  10(a2),d3
+        add.l   d3,d5
+        asr.l   #8,d5                   ; d5 = ry
+
+        move.w  d0,d6
+        muls.w  12(a2),d6
+        move.w  d1,d3
+        muls.w  14(a2),d3
+        add.l   d3,d6
+        move.w  d2,d3
+        muls.w  16(a2),d3
+        add.l   d3,d6
+        asr.l   #8,d6                   ; d6 = rz
+
+        ; Wybor modelu High-Poly Gourauda wg typu statku 28(a4)
+        move.b  28(a4),d0
+        cmp.b   #4,d0
+        bge.w   .skip_gouraud
+        cmp.b   #3,d0
+        beq.s   .g_cap
+        cmp.b   #2,d0
+        beq.s   .g_fen
+        cmp.b   #1,d0
+        beq.s   .g_herc
+        lea     g_fs2_mara_verts,a0
+        move.w  #g_fs2_mara_vcount,d7
+        lea     g_fs2_mara_tris,a3
+        bra.s   .g_rdy
+.g_herc:lea     g_fs2_hercules_verts,a0
+        move.w  #g_fs2_hercules_vcount,d7
+        lea     g_fs2_hercules_tris,a3
+        bra.s   .g_rdy
+.g_fen: cmp.b   #1,29(a4)
+        beq.s   .g_cap
+        lea     g_fs2_fenris_verts,a0
+        move.w  #g_fs2_fenris_vcount,d7
+        lea     g_fs2_fenris_tris,a3
+        bra.s   .g_rdy
+.g_cap: lea     g_fs2_capital_verts,a0
+        move.w  #g_fs2_capital_vcount,d7
+        lea     g_fs2_capital_tris,a3
+
+.g_rdy: ; Oblicz macierz obrotu statku wzgledem kamery
+        move.w  18(a4),d0
+        sub.w   cam_yaw_10,d0
+        move.w  20(a4),d1
+        sub.w   cam_pitch,d1
+        move.w  22(a4),d2
+        bsr.w   vec_set_rot_xyz
+
+        bsr.w   vec_transform_hp_mesh
+
+        ; Zapisz 2D srodek bryly (z hp_proj_buf) dla ramki namierzania HUD
+        lea     hp_proj_buf,a1
+        move.w  (a1),d3
+        move.w  2(a1),d4
+        lea     fs2_proj_verts,a2
+        move.w  d3,(a2)
+        move.w  d4,2(a2)
+        move.w  4(a1),4(a2)
+
         move.l  a3,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jsr     draw_mesh_v2
-        movem.l (sp)+,d7/a4
+        move.b  #0,d5                   ; Jasna stal/tytan Terran (Bank 0)
+        cmp.b   #1,29(a4)
+        bne.s   .g_pal
+        move.b  #160,d5                 ; Ognista czerwien/plazma Shivan (Bank 5)
+.g_pal: bsr.w   vec_draw_gouraud_mesh
+.skip_gouraud:
+        movem.l (sp)+,d0-d7/a0-a3
 
         cmp.w   fs2_locked_idx,d7
         bne.s   .sh_nx
@@ -448,6 +625,9 @@ fs2_update_and_draw_world:
         neg.w   d0
 .dz_p:  lsr.w   #2,d0
         move.w  d0,fs2_tgt_dist
+        lea     fs2_proj_verts,a1
+        move.w  (a1),d3
+        move.w  2(a1),d4
         bsr.w   fs2_draw_target_and_lead
 
 .sh_nx: lea     FS2_SHIP_SIZE(a4),a4
@@ -455,6 +635,7 @@ fs2_update_and_draw_world:
 
         bsr.w   fs2_draw_space_dust
         bsr.w   fs2_update_and_draw_bolts
+        clr.b   vec_cockpit_mode
         bsr.w   fs2_draw_explosion_3d
         bsr.w   fs2_mission_director
 
@@ -1190,11 +1371,11 @@ fs2_update_and_draw_bolts:
         ext.l   d3
         asl.l   #8,d3
         divs.w  d5,d3
-        add.w   #160,d3
+        add.w   #320,d3
         ext.l   d4
         asl.l   #8,d4
         divs.w  d5,d4
-        add.w   #116,d4
+        add.w   #155,d4
         bsr.w   .clamp_scr
         move.w  d3,fs2_bx2
         move.w  d4,fs2_by2
@@ -1204,12 +1385,12 @@ fs2_update_and_draw_bolts:
         ext.l   d3
         asl.l   #8,d3
         divs.w  fs2_cam_z1,d3
-        add.w   #160,d3
+        add.w   #320,d3
         move.w  fs2_cam_y1,d4
         ext.l   d4
         asl.l   #8,d4
         divs.w  fs2_cam_z1,d4
-        add.w   #116,d4
+        add.w   #155,d4
         bsr.w   .clamp_scr
         move.w  d3,fs2_bx1
         move.w  d4,fs2_by1
@@ -1218,12 +1399,12 @@ fs2_update_and_draw_bolts:
         lea     chunky_buf,a0
         ; Jasna glowica plazmowa (3x3 px) przy czubku pocisku, zeby bylo widac strzaly z daleka
         move.w  fs2_by1,d0
-        mulu.w  #320,d0
+        mulu.w  #640,d0
         add.w   fs2_bx1,d0
         move.b  #95,(a0,d0.l)
         move.b  #95,1(a0,d0.l)
-        move.b  #95,320(a0,d0.l)
-        move.b  #95,321(a0,d0.l)
+        move.b  #95,640(a0,d0.l)
+        move.b  #95,641(a0,d0.l)
 
         move.b  #159,d2                 ; Cyjanowy laser gracza
         tst.b   20(a1)
@@ -1246,15 +1427,15 @@ fs2_update_and_draw_bolts:
         neg.w   d3
         moveq   #-1,d5                  ; sx = -1
 .dx_ok: ; dy = -abs(y1 - y0), sy = sign(y1 - y0)
-        move.w  #320,d6                 ; sy = +320 bajtow
+        move.w  #640,d6                 ; sy = +640 bajtow
         sub.w   d1,d4                   ; d4 = y1 - y0
         bge.s   .dy_ok
         neg.w   d4
-        move.w  #-320,d6                ; sy = -320 bajtow
+        move.w  #-640,d6                ; sy = -640 bajtow
 .dy_ok: neg.w   d4                      ; d4 = -abs(dy)
 
         ; Oblicz startowy offset w chunky_buf: a2 = a0 + y0*320 + x0
-        mulu.w  #320,d1
+        mulu.w  #640,d1
         add.w   d0,d1
         lea     (a0,d1.l),a2
 
@@ -1271,9 +1452,12 @@ fs2_update_and_draw_bolts:
 .cnt_c: move.w  d3,d0
         add.w   d4,d0                   ; err = dx + (-dy)
 
-.br_lp: move.b  d2,(a2)
-        move.b  d2,1(a2)
-        move.b  #255,320(a2)            ; jasny rdzen wiazki
+.br_lp: move.b  d2,-1(a2)
+        move.b  #255,(a2)
+        move.b  #255,1(a2)
+        move.b  d2,2(a2)
+        move.b  #255,640(a2)
+        move.b  #255,641(a2)            ; jasny rdzen wiazki
         cmp.b   #2,20(a1)
         bne.s   .br_st
         move.b  #190,-1(a2)             ; grubsza smuga spalinowa dla rakiety MX-50
@@ -1328,15 +1512,15 @@ fs2_update_and_draw_bolts:
         cmp.w   #16,d3
         bge.s   .cx1
         move.w  #16,d3
-.cx1:   cmp.w   #303,d3
+.cx1:   cmp.w   #623,d3
         ble.s   .cx2
-        move.w  #303,d3
+        move.w  #623,d3
 .cx2:   cmp.w   #12,d4
         bge.s   .cy1
         move.w  #12,d4
-.cy1:   cmp.w   #188,d4
+.cy1:   cmp.w   #296,d4
         ble.s   .cy2
-        move.w  #188,d4
+        move.w  #296,d4
 .cy2:   rts
 
 .bl_nx: lea     FS2_BOLT_SIZE(a1),a1
@@ -1349,38 +1533,38 @@ fs2_draw_target_and_lead:
         movem.l d0-d4/a0,-(sp)
         cmp.w   #30,d3
         blt.w   .tb_dn
-        cmp.w   #290,d3
+        cmp.w   #610,d3
         bgt.w   .tb_dn
         cmp.w   #26,d4
         blt.w   .tb_dn
-        cmp.w   #178,d4
+        cmp.w   #286,d4
         bgt.w   .tb_dn
         lea     chunky_buf,a0
         sub.w   #14,d3
         sub.w   #11,d4
-        mulu.w  #320,d4
+        mulu.w  #640,d4
         add.w   d3,d4
         move.b  #255,(a0,d4.l)
         move.b  #255,1(a0,d4.l)
         move.b  #255,2(a0,d4.l)
-        move.b  #255,320(a0,d4.l)
-        move.b  #255,640(a0,d4.l)
+        move.b  #255,1280(a0,d4.l)
+        move.b  #255,1280(a0,d4.l)
         move.b  #255,26(a0,d4.l)
         move.b  #255,27(a0,d4.l)
         move.b  #255,28(a0,d4.l)
-        move.b  #255,348(a0,d4.l)
-        move.b  #255,668(a0,d4.l)
-        add.l   #22*320,d4
+        move.b  #255,1308(a0,d4.l)
+        move.b  #255,1308(a0,d4.l)
+        add.l   #22*640,d4
         move.b  #255,(a0,d4.l)
         move.b  #255,1(a0,d4.l)
         move.b  #255,2(a0,d4.l)
-        move.b  #255,-320(a0,d4.l)
-        move.b  #255,-640(a0,d4.l)
+        move.b  #255,-1280(a0,d4.l)
+        move.b  #255,-1280(a0,d4.l)
         move.b  #255,26(a0,d4.l)
         move.b  #255,27(a0,d4.l)
         move.b  #255,28(a0,d4.l)
-        move.b  #255,-292(a0,d4.l)
-        move.b  #255,-612(a0,d4.l)
+        move.b  #255,-1252(a0,d4.l)
+        move.b  #255,-1252(a0,d4.l)
 .tb_dn: movem.l (sp)+,d0-d4/a0
         lea     fs2_proj_verts,a1
         move.w  (a1),d0
@@ -1391,11 +1575,11 @@ fs2_draw_target_and_lead:
         blt.w   .off_screen
         cmp.w   #56,d0
         blt.w   .off_screen
-        cmp.w   #300,d0
+        cmp.w   #610,d0
         bgt.w   .off_screen
         cmp.w   #56,d1
         blt.w   .off_screen
-        cmp.w   #185,d1
+        cmp.w   #290,d1
         bgt.w   .off_screen
 
         move.b  #1,target_locked
@@ -1407,12 +1591,12 @@ fs2_draw_target_and_lead:
         tst.b   29(a4)
         bne.s   .col_ok
         move.b  #158,d3
-.col_ok:mulu.w  #320,d1
+.col_ok:mulu.w  #640,d1
         add.w   d0,d1
-        move.b  d3,-12*320-12(a0,d1.l)
-        move.b  d3,-12*320+12(a0,d1.l)
-        move.b  d3,12*320-12(a0,d1.l)
-        move.b  d3,12*320+12(a0,d1.l)
+        move.b  d3,-12*640-12(a0,d1.l)
+        move.b  d3,-22*640+24(a0,d1.l)
+        move.b  d3,12*640-12(a0,d1.l)
+        move.b  d3,22*640+24(a0,d1.l)
 
         ; Prawdziwa projekcja 3D punktu wyprzedzenia: P_lead = P_ship + ((V_ship * (rz >> 7)) >> 3)
         movem.l d2-d7/a2,-(sp)
@@ -1500,12 +1684,12 @@ fs2_draw_target_and_lead:
         ext.l   d0
         asl.l   #8,d0
         divs.w  d3,d0
-        add.w   #160,d0                 ; sx_lead
+        add.w   #320,d0                 ; sx_lead
 
         ext.l   d1
         asl.l   #8,d1
         divs.w  d3,d1
-        add.w   #128,d1                 ; sy_lead
+        add.w   #155,d1                 ; sy_lead
 
         ; Zapisz wspolrzedne wyprzedzenia dla korekcji zbieznosci dzialek
         move.w  d0,target_aim_x
@@ -1513,11 +1697,11 @@ fs2_draw_target_and_lead:
 
         cmp.w   #32,d0
         blt.w   .ld_pop
-        cmp.w   #288,d0
+        cmp.w   #608,d0
         bgt.w   .ld_pop
         cmp.w   #28,d1
         blt.w   .ld_pop
-        cmp.w   #178,d1
+        cmp.w   #290,d1
         bgt.w   .ld_pop
 
         ; Rysuj lacznik (kropke posrednia) miedzy srodkiem statku a punktem wyprzedzenia
@@ -1527,12 +1711,12 @@ fs2_draw_target_and_lead:
         move.w  2(a1),d3
         add.w   d1,d3
         asr.w   #1,d3
-        mulu.w  #320,d3
+        mulu.w  #640,d3
         add.w   d2,d3
         move.b  #95,(a0,d3.l)
 
         ; Rysuj wyrazny celownik wyprzedzenia (romb + krzyzyk w bieli #255 i zolci #95)
-        mulu.w  #320,d1
+        mulu.w  #640,d1
         add.w   d0,d1
         move.b  #255,(a0,d1.l)
         move.b  #95,-2(a0,d1.l)
@@ -1544,10 +1728,10 @@ fs2_draw_target_and_lead:
         move.b  #95,640(a0,d1.l)
         move.b  #95,960(a0,d1.l)
         ; Narożniki rombu wokól celownika wyprzedzenia (+-4, +-4)
-        move.b  #255,-4*320-4(a0,d1.l)
-        move.b  #255,-4*320+4(a0,d1.l)
-        move.b  #255,4*320-4(a0,d1.l)
-        move.b  #255,4*320+4(a0,d1.l)
+        move.b  #255,-4*640-4(a0,d1.l)
+        move.b  #255,-8*640+8(a0,d1.l)
+        move.b  #255,4*640-4(a0,d1.l)
+        move.b  #255,8*640+8(a0,d1.l)
 .ld_pop:movem.l (sp)+,d2-d7/a2
         bra.w   .ld_end
 
@@ -1602,7 +1786,7 @@ fs2_draw_target_and_lead:
         ble.s   .oy2
         move.w  #184,d1
 .oy2:   lea     chunky_buf,a0
-        mulu.w  #320,d1
+        mulu.w  #640,d1
         add.w   d0,d1
         move.b  #190,(a0,d1.l)
         move.b  #255,-1(a0,d1.l)
@@ -1672,7 +1856,7 @@ fs2_draw_live_radar:
         tst.b   29(a1)
         bne.s   .rc_ok
         move.b  #158,d3
-.rc_ok: mulu.w  #320,d2
+.rc_ok: mulu.w  #640,d2
         add.w   d6,d2
         move.b  d3,(a2,d2.l)
         move.b  d3,1(a2,d2.l)
@@ -2056,7 +2240,7 @@ fs2_draw_explosion_3d:
         ext.l   d3
         asl.l   #8,d3
         divs.w  d0,d3
-        add.w   #160,d3
+        add.w   #320,d3
         ext.l   d4
         asl.l   #8,d4
         divs.w  d0,d4
@@ -2093,7 +2277,7 @@ fs2_draw_explosion_3d:
         moveq   #34,d5
 .fb_r2:
         lea     chunky_buf,a0
-        mulu.w  #320,d4
+        mulu.w  #640,d4
         add.w   d3,d4
         adda.l  d4,a0                   ; a0 = centrum eksplozji
 
@@ -2111,7 +2295,7 @@ fs2_draw_explosion_3d:
         move.w  d7,d3
         neg.w   d3
 .fb_ylp:move.w  d3,d4
-        muls.w  #320,d4
+        muls.w  #640,d4
         lea     (a0,d4.l),a1
         move.w  d3,d4
         muls.w  d4,d4
@@ -2155,7 +2339,7 @@ fs2_draw_explosion_3d:
         ; Odlamki po skosach (nie krzyzyk!): (+d5, -d6), (-d5, +d6), (+d6, +d5), (-d6, -d5)
         move.w  d6,d4
         neg.w   d4
-        muls.w  #320,d4
+        muls.w  #640,d4
         add.w   d5,d4
         move.b  #95,(a0,d4.l)
         move.b  #127,1(a0,d4.l)
@@ -2163,7 +2347,7 @@ fs2_draw_explosion_3d:
         move.b  #127,321(a0,d4.l)
 
         move.w  d6,d4
-        muls.w  #320,d4
+        muls.w  #640,d4
         sub.w   d5,d4
         move.b  #95,(a0,d4.l)
         move.b  #127,-1(a0,d4.l)
@@ -2171,7 +2355,7 @@ fs2_draw_explosion_3d:
         move.b  #127,319(a0,d4.l)
 
         move.w  d5,d4
-        muls.w  #320,d4
+        muls.w  #640,d4
         add.w   d6,d4
         move.b  #95,(a0,d4.l)
         move.b  #127,1(a0,d4.l)
@@ -2179,7 +2363,7 @@ fs2_draw_explosion_3d:
 
         move.w  d5,d4
         neg.w   d4
-        muls.w  #320,d4
+        muls.w  #640,d4
         sub.w   d6,d4
         move.b  #95,(a0,d4.l)
         move.b  #127,-1(a0,d4.l)
@@ -2188,7 +2372,7 @@ fs2_draw_explosion_3d:
         ; Druga para asymetrycznych odlamkow: (+d5, +d5-4), (-d5+3, -d5)
         move.w  d5,d4
         subq.w  #4,d4
-        muls.w  #320,d4
+        muls.w  #640,d4
         add.w   d5,d4
         move.b  #127,(a0,d4.l)
         move.b  #127,1(a0,d4.l)
@@ -2196,7 +2380,7 @@ fs2_draw_explosion_3d:
 
         move.w  d5,d4
         neg.w   d4
-        muls.w  #320,d4
+        muls.w  #640,d4
         sub.w   d5,d4
         addq.w  #5,d4
         move.b  #127,(a0,d4.l)
@@ -2467,7 +2651,7 @@ fs2_draw_iff_bracket:
         bgt.w   .ib_dn
         cmp.w   #20,d1
         blt.w   .ib_dn
-        cmp.w   #178,d1
+        cmp.w   #290,d1
         bgt.w   .ib_dn
 
         ; Kolor IFF: wróg (team==1) -> jasnoczerwony (123), stacja/brama (type>=4) -> blekit (156), sojusznik (team==0) -> zielony (158)
@@ -2485,7 +2669,7 @@ fs2_draw_iff_bracket:
 
 .ib_dr: subq.w  #7,d0
         subq.w  #7,d1
-        mulu.w  #320,d1
+        mulu.w  #640,d1
         add.w   d0,d1
         lea     chunky_buf,a0
         adda.l  d1,a0
@@ -2502,17 +2686,17 @@ fs2_draw_iff_bracket:
         move.b  d4,334(a0)
         move.b  d4,654(a0)
 
-        move.b  d4,12*320(a0)
-        move.b  d4,13*320(a0)
-        move.b  d4,14*320(a0)
-        move.b  d4,14*320+1(a0)
-        move.b  d4,14*320+2(a0)
+        move.b  d4,22*640(a0)
+        move.b  d4,24*640(a0)
+        move.b  d4,26*640(a0)
+        move.b  d4,26*640+2(a0)
+        move.b  d4,26*640+4(a0)
 
-        move.b  d4,12*320+14(a0)
-        move.b  d4,13*320+14(a0)
-        move.b  d4,14*320+14(a0)
-        move.b  d4,14*320+12(a0)
-        move.b  d4,14*320+13(a0)
+        move.b  d4,22*640+28(a0)
+        move.b  d4,24*640+28(a0)
+        move.b  d4,26*640+28(a0)
+        move.b  d4,26*640+24(a0)
+        move.b  d4,26*640+26(a0)
 .ib_dn: movem.l (sp)+,d0-d4/a0-a1
         rts
 
@@ -2589,12 +2773,12 @@ fs2_draw_space_dust:
         ext.l   d3
         asl.l   #8,d3
         divs.w  d5,d3
-        add.w   #160,d3                 ; sx1
+        add.w   #320,d3                 ; sx1
 
         ext.l   d4
         asl.l   #8,d4
         divs.w  d5,d4
-        add.w   #116,d4                 ; sy1
+        add.w   #155,d4                 ; sy1
 
         cmp.w   #26,d3
         blt.w   .ds_nx
@@ -2607,7 +2791,7 @@ fs2_draw_space_dust:
 
         ; Rysuj glowe pylu (jasny punkt)
         move.w  d4,d0
-        mulu.w  #320,d0
+        mulu.w  #640,d0
         add.w   d3,d0
         move.b  #254,(a0,d0.l)
 
@@ -2631,7 +2815,7 @@ fs2_draw_space_dust:
         blt.s   .ds_nx
         cmp.w   #182,d2
         bgt.s   .ds_nx
-        mulu.w  #320,d2
+        mulu.w  #640,d2
         add.w   d1,d2
         move.b  #156,(a0,d2.l)
         tst.b   boost_held

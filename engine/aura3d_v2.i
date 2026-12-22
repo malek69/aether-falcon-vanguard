@@ -277,14 +277,10 @@ transform_and_project_verts:
     divs.w  d2,d1
 
 .pz_scr:
-    ifd FULL_RES
-    add.w   #160,d3
-    add.w   #128,d1
-    else
-    asr.l   #1,d1
-    add.w   #160,d3                  ; srodek X = 80 (ekran 160x128)
-    add.w   #64,d1                  ; srodek Y = 64
-    endif
+    asl.l   #1,d3
+    asl.l   #1,d1
+    add.w   #320,d3
+    add.w   #240,d1
     move.w  d3,(a1)+                ; sx
     move.w  d1,(a1)+                ; sy
     move.w  (sp)+,d0
@@ -340,17 +336,17 @@ draw_mesh_v2:
     move.w  (a3),d0
     cmp.w   #-480,d0
     blt.w   .dm_skip_tri
-    cmp.w   #800,d0
+    cmp.w   #1120,d0
     bgt.w   .dm_skip_tri
     move.w  (a4),d0
     cmp.w   #-480,d0
     blt.w   .dm_skip_tri
-    cmp.w   #800,d0
+    cmp.w   #1120,d0
     bgt.w   .dm_skip_tri
     move.w  (a5),d0
     cmp.w   #-480,d0
     blt.w   .dm_skip_tri
-    cmp.w   #800,d0
+    cmp.w   #1120,d0
     bgt.w   .dm_skip_tri
 
     ; Backface culling + pole 2D: cross = (x1-x0)*(y2-y0) - (y1-y0)*(x2-x0)
@@ -395,11 +391,10 @@ draw_mesh_v2:
     move.b  (a0)+,d1                ; v2
     move.w  d1,(a6)+
 
-    ; Wybierz teksture (tex_id * 4096) i poziom jasnosci (4..15 wg pola widocznej sciany)
-    move.w  (a0)+,d1                ; tex_id
+    move.w  (a0)+,d1                ; tex_id (0=kobalt, 1=chrom, 2=zloto, 3=turkus)
     lsl.w   #8,d1
     lsl.w   #4,d1                   ; * 4096
-    lea     (a2,d1.w),a5            ; a5 = wskaznik na teksture 64x64
+    lea     (a2,d1.w),a5
 
     move.w  (a0)+,d2                ; base_shade
     asr.l   #6,d0                   ; skaluj pole cross na przyrost jasnosci 0..11
@@ -408,6 +403,9 @@ draw_mesh_v2:
     moveq   #11,d0
 .sh_cap:
     add.w   d2,d0
+    bge.s   .sh_min
+    moveq   #0,d0
+.sh_min:
     cmp.w   #15,d0
     ble.s   .sh_ok
     moveq   #15,d0
@@ -440,6 +438,7 @@ draw_uv_z_tri:
     move.l  a5,v2_tex_ptr
     and.w   #$0f,d7
     lsl.w   #8,d7
+    and.w   #$0f,d7
     lea     shade_lut_v2,a0
     add.w   d7,a0
     move.l  a0,v2_shade_ptr
@@ -481,15 +480,9 @@ draw_uv_z_tri:
     bpl.s   .yc1
     moveq   #0,d6
 .yc1:
-    ifd FULL_RES
-    cmp.w   #255,d7
+    cmp.w   #479,d7
     ble.s   .yc2
-    move.w  #255,d7
-    else
-    cmp.w   #127,d7
-    ble.s   .yc2
-    move.w  #127,d7
-    endif
+    move.w  #479,d7
 .yc2:
     cmp.w   d6,d7
     ble.w   .uvz_done
@@ -531,7 +524,7 @@ draw_uv_z_tri:
     lea     chunky_buf,a1
     lea     zbuf_3d,a2
     move.w  d6,d0
-    mulu.w  #320,d0
+    mulu.w  #640,d0
     add.l   d0,a1
     add.l   d0,d0
     add.l   d0,a2
@@ -606,9 +599,9 @@ draw_uv_z_tri:
     clr.w   d6
     add.l   d6,d5
 .xr_clip:
-    cmp.w   #319,d1
+    cmp.w   #639,d1
     ble.s   .xr_clip_ok
-    move.w  #319,d1
+    move.w  #639,d1
 .xr_clip_ok:
     sub.w   d0,d1
     bmi.w   .next_y
@@ -654,8 +647,8 @@ draw_uv_z_tri:
     addq.w  #1,d6
     move.w  d6,v2_cur_y
     lea     32(a0),a0
-    lea     320(a1),a1
-    lea     640(a2),a2
+    lea     640(a1),a1
+    lea     1280(a2),a2
     cmp.w   d7,d6
     ble.w   .span_y
 
@@ -727,15 +720,9 @@ scan_uvz_edge:
     lea     v2_edge_buf,a2
 
 .se_step:
-    ifd FULL_RES
-    cmp.w   #255,d3
+    cmp.w   #479,d3
     ble.s   .se_ylim_ok
-    move.w  #255,d3
-    else
-    cmp.w   #127,d3
-    ble.s   .se_ylim_ok
-    move.w  #127,d3
-    endif
+    move.w  #479,d3
 .se_ylim_ok:
     tst.w   d1
     bmi.s   .se_adv
@@ -777,6 +764,7 @@ scan_uvz_edge:
     rts
 
     even
+rot_m00: dc.w 256
 rot_m01: dc.w 0
 rot_m02: dc.w 0
 rot_m10: dc.w 0
@@ -943,6 +931,23 @@ draw_env_mesh_v2:
     cmp.w   #12,4(a6)
     blt.w   .dem_skip
 
+    ; Guard-band screen cull 640x480 (-480 .. +1120)
+    move.w  (a4),d0
+    cmp.w   #-480,d0
+    blt.w   .dem_skip
+    cmp.w   #1120,d0
+    bgt.w   .dem_skip
+    move.w  (a5),d0
+    cmp.w   #-480,d0
+    blt.w   .dem_skip
+    cmp.w   #1120,d0
+    bgt.w   .dem_skip
+    move.w  (a6),d0
+    cmp.w   #-480,d0
+    blt.w   .dem_skip
+    cmp.w   #1120,d0
+    bgt.w   .dem_skip
+
     ; Backface culling
     move.w  (a5),d0
     sub.w   (a4),d0
@@ -1064,17 +1069,16 @@ phong_norm_lut:
 recip_table_32:
     incbin  "recip_table_32.bin"
 
-shade_lut_v2:
     incbin  "shade_lut_v2.bin"
 
     section fastram_zbuf,bss_p
     even
     ifd FULL_RES
-zbuf_3d:      ds.w 320*256
-v2_edge_buf:  ds.b 256*32
+zbuf_3d:      ds.w 640*480
+v2_edge_buf:  ds.b 480*40
     else
 zbuf_3d:      ds.w 320*128
-v2_edge_buf:  ds.b 128*32
+v2_edge_buf:  ds.b 480*32
     endif
 v2_proj_buf:  ds.w 2048*3
 v2_env_buf:   ds.l 2048
@@ -1260,15 +1264,10 @@ draw_uv_gouraud_z_tri:
     bpl.s   .gyc1
     moveq   #0,d6
 .gyc1:
-    ifd FULL_RES
-    cmp.w   #255,d7
-    ble.s   .gyc2
-    move.w  #255,d7
-    else
-    cmp.w   #127,d7
-    ble.s   .gyc2
-    move.w  #127,d7
-    endif
+    cmp.w   #479,d7
+    ble.s   .uvg_yc2
+    move.w  #479,d7
+.uvg_yc2:
 .gyc2:
     cmp.w   d6,d7
     ble.w   .guvz_done
@@ -1311,7 +1310,7 @@ draw_uv_gouraud_z_tri:
     lea     chunky_buf,a1
     lea     zbuf_3d,a2
     move.w  d6,d0
-    mulu.w  #320,d0
+    mulu.w  #640,d0
     add.l   d0,a1
     add.l   d0,d0
     add.l   d0,a2
@@ -1366,6 +1365,7 @@ draw_uv_gouraud_z_tri:
     swap    d7
     move.l  d7,g_ds
 
+    move.l  8(a0),d4                ; przywroc ul (nadpisane przez muls.l d2,d4:d6/d7!)
     move.l  16(a0),d2               ; cur_s (16.16)
 
     tst.w   d0
@@ -1386,9 +1386,9 @@ draw_uv_gouraud_z_tri:
     add.l   d6,d2
     moveq   #0,d0
 .gxl_ok:
-    cmp.w   #319,d1
+    cmp.w   #639,d1
     ble.s   .gxr_ok
-    move.w  #319,d1
+    move.w  #639,d1
 .gxr_ok:
     sub.w   d0,d1
     bmi.w   .gnext_y
@@ -1439,8 +1439,8 @@ draw_uv_gouraud_z_tri:
     addq.w  #1,d6
     move.w  d6,g_cur_y
     lea     40(a0),a0
-    lea     320(a1),a1
-    lea     640(a2),a2
+    lea     640(a1),a1
+    lea     1280(a2),a2
     cmp.w   d7,d6
     ble.w   .gspan_y
 
@@ -1520,15 +1520,10 @@ scan_gouraud_edge:
     lea     v2_g_edge_buf,a2
 
 .gse_lp:
-    ifd FULL_RES
-    cmp.w   #255,d3
-    ble.s   .gse_ylim
-    move.w  #255,d3
-    else
-    cmp.w   #127,d3
-    ble.s   .gse_ylim
-    move.w  #127,d3
-    endif
+    cmp.w   #479,d3
+    ble.s   .sge_ylim_ok
+    move.w  #479,d3
+.sge_ylim_ok:
 .gse_ylim:
     tst.w   d1
     bmi.s   .gse_adv
@@ -1590,7 +1585,7 @@ v2_g_pkt:   ds.w 18
 
     section fastram_bss,bss_p
     ifd FULL_RES
-v2_g_edge_buf: ds.b 256*40
+v2_g_edge_buf: ds.b 480*40
     else
 v2_g_edge_buf: ds.b 128*40
     endif
@@ -1637,13 +1632,13 @@ draw_z_orb_v2:
     muls.l  #256,d1
     divs.l  d2,d4
     divs.l  d2,d1
-    add.w   #160,d4                  ; cx
-    add.w   #128,d1                  ; cy
+    add.w   #320,d4                  ; cx
+    add.w   #240,d1                  ; cy
     else
     muls.l  #128,d1
     divs.l  d2,d4
     divs.l  d2,d1
-    add.w   #160,d4                  ; cx
+    add.w   #320,d4                  ; cx
     add.w   #64,d1                  ; cy
     endif
     move.w  d4,orb_cx
@@ -1694,7 +1689,7 @@ draw_z_orb_v2:
     lea     chunky_buf,a1
     lea     zbuf_3d,a2
     move.w  d5,d0
-    mulu.w  #320,d0
+    mulu.w  #640,d0
     add.l   d0,a1
     add.l   d0,d0
     add.l   d0,a2

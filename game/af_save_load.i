@@ -28,7 +28,6 @@ af_save_progress_disk:
         ; Probuj zapisac na dysk przez dos.library (AmigaDOS / FS-UAE)
         move.l  4.w,a6
         jsr     -138(a6)                ; Permit()
-        move.w  #$c038,$dff09a          ; Wlacz przerwania systemowe dla handlera dysku
         lea     af_dos_name,a1
         moveq   #0,d0
         jsr     -552(a6)                ; OpenLibrary("dos.library", 0)
@@ -54,8 +53,7 @@ af_save_progress_disk:
         move.l  4.w,a6
         jsr     -414(a6)                ; CloseLibrary()
 
-.sv_sys:move.w  #$3fdf,$dff09a          ; Przywroc wylaczne przejecie sprzetu poza VERTB
-        move.w  #$8020,$dff09a
+.sv_sys:
         move.l  4.w,a6
         jsr     -132(a6)                ; Forbid()
         move.b  #$ff,kbd_held_raw
@@ -68,7 +66,6 @@ af_load_progress_disk:
         movem.l d0-d7/a0-a6,-(sp)
         move.l  4.w,a6
         jsr     -138(a6)                ; Permit()
-        move.w  #$c038,$dff09a
         lea     af_dos_name,a1
         moveq   #0,d0
         jsr     -552(a6)
@@ -102,8 +99,7 @@ af_load_progress_disk:
         move.l  4.w,a6
         jsr     -414(a6)
 
-.ld_sys:move.w  #$3fdf,$dff09a
-        move.w  #$8020,$dff09a
+.ld_sys:
         move.l  4.w,a6
         jsr     -132(a6)
         move.b  #$ff,kbd_held_raw

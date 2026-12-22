@@ -44,11 +44,7 @@ af_draw_term_bg:
         clr.w   user_yaw
         clr.w   user_pitch
         jsr     fs2_update_camera_matrix
-        lea     zbuf_3d,a0
-        move.w  #40959,d0
-        move.l  #$7fff7fff,d1
-.zb:    move.l  d1,(a0)+
-        dbf     d0,.zb
+        jsr     clear_zbuffer_v2
         move.w  af_hangar_rot,d0
         move.w  #20,d1
         moveq   #6,d2
@@ -59,23 +55,23 @@ af_draw_term_bg:
 
 af_draw_term_box:
         movem.l d0-d1/a0,-(sp)
-        lea     chunky_buf+110*320+16,a0
+        lea     chunky_buf+206*640+32,a0
         move.w  #135,d1
 .bg:    move.w  #287,d0
 .bx:    move.b  #130,(a0,d0.w)
         dbf     d0,.bx
-        adda.w  #320,a0
+        adda.w  #640,a0
         dbf     d1,.bg
-        lea     chunky_buf+110*320+16,a0
+        lea     chunky_buf+206*640+32,a0
         move.w  #287,d0
 .bh:    move.b  #158,(a0,d0.w)
-        move.b  #158,135*320(a0,d0.w)
-        move.b  #148,14*320(a0,d0.w)
+        move.b  #158,253*640(a0,d0.w)
+        move.b  #148,26*640(a0,d0.w)
         dbf     d0,.bh
         move.w  #135,d1
 .bv:    move.b  #158,(a0)
         move.b  #158,287(a0)
-        adda.w  #320,a0
+        adda.w  #640,a0
         dbf     d1,.bv
         movem.l (sp)+,d0-d1/a0
         rts
@@ -115,53 +111,54 @@ af_dock_station_terminal:
         jsr     draw_mesh_v2
         bsr.w   af_draw_term_box
         lea     af_dk_hdr(pc),a2
-        lea     chunky_buf+115*320+24,a3
+        lea     chunky_buf+216*640+48,a3
         jsr     fs2_draw_mini_text
         move.w  af_liberated_cnt,d0
         add.b   #'0',d0
         move.b  d0,af_dk_sec_num
         lea     af_dk_sec(pc),a2
-        lea     chunky_buf+115*320+252,a3
+        lea     chunky_buf+216*640+504,a3
         jsr     fs2_draw_mini_text
         lea     af_dk_st1(pc),a2
-        lea     chunky_buf+130*320+24,a3
+        lea     chunky_buf+244*640+48,a3
         jsr     fs2_draw_mini_text
         move.l  af_credits,d0
-        lea     chunky_buf+130*320+52,a3
+        lea     chunky_buf+244*640+104,a3
         bsr.w   af_draw_dec4
         lea     af_dk_st2(pc),a2
-        lea     chunky_buf+130*320+104,a3
+        lea     chunky_buf+244*640+208,a3
         jsr     fs2_draw_mini_text
         moveq   #0,d0
         move.w  af_cargo_tons,d0
-        lea     chunky_buf+130*320+144,a3
+        lea     chunky_buf+244*640+288,a3
         bsr.w   af_draw_dec4
         lea     af_dk_st3(pc),a2
-        lea     chunky_buf+130*320+196,a3
+        lea     chunky_buf+244*640+392,a3
         jsr     fs2_draw_mini_text
         moveq   #0,d0
         move.w  player_shield,d0
-        lea     chunky_buf+130*320+240,a3
+        lea     chunky_buf+244*640+480,a3
         bsr.w   af_draw_dec4
         lea     af_dk_o1(pc),a2
-        lea     chunky_buf+146*320+24,a3
+        lea     chunky_buf+274*640+48,a3
         jsr     fs2_draw_mini_text
         lea     af_dk_o2(pc),a2
-        lea     chunky_buf+160*320+24,a3
+        lea     chunky_buf+300*640+48,a3
         jsr     fs2_draw_mini_text
         lea     af_dk_o3(pc),a2
-        lea     chunky_buf+174*320+24,a3
+        lea     chunky_buf+326*640+48,a3
         jsr     fs2_draw_mini_text
         lea     af_dk_o4(pc),a2
-        lea     chunky_buf+188*320+24,a3
+        lea     chunky_buf+352*640+48,a3
         jsr     fs2_draw_mini_text
         lea     af_dk_o5(pc),a2
-        lea     chunky_buf+202*320+24,a3
+        lea     chunky_buf+379*640+48,a3
         jsr     fs2_draw_mini_text
         lea     af_dk_o6(pc),a2
-        lea     chunky_buf+224*320+24,a3
+        lea     chunky_buf+420*640+48,a3
         jsr     fs2_draw_mini_text
-        jsr     c2p_160x128_to_aga
+        jsr     c2p_640x480_to_aga
+        move.b  #1,swap_ready
         move.b  kbd_held_raw,d0
         cmp.b   #$ff,d0
         beq.w   .dk_lp
@@ -267,28 +264,28 @@ af_jumpgate_computer:
         jsr     draw_mesh_v2
         bsr.w   af_draw_term_box
         lea     af_jg_hdr(pc),a2
-        lea     chunky_buf+115*320+40,a3
+        lea     chunky_buf+216*640+80,a3
         jsr     fs2_draw_mini_text
         lea     af_jg_s1(pc),a2
-        lea     chunky_buf+132*320+24,a3
+        lea     chunky_buf+248*640+48,a3
         jsr     fs2_draw_mini_text
         lea     af_jg_s2(pc),a2
-        lea     chunky_buf+146*320+24,a3
+        lea     chunky_buf+274*640+48,a3
         jsr     fs2_draw_mini_text
         lea     af_jg_s3(pc),a2
-        lea     chunky_buf+160*320+24,a3
+        lea     chunky_buf+300*640+48,a3
         jsr     fs2_draw_mini_text
         lea     af_jg_s4(pc),a2
-        lea     chunky_buf+174*320+24,a3
+        lea     chunky_buf+326*640+48,a3
         jsr     fs2_draw_mini_text
         lea     af_jg_s5(pc),a2
-        lea     chunky_buf+188*320+24,a3
+        lea     chunky_buf+352*640+48,a3
         jsr     fs2_draw_mini_text
         lea     af_jg_s6(pc),a2
-        lea     chunky_buf+202*320+24,a3
+        lea     chunky_buf+379*640+48,a3
         jsr     fs2_draw_mini_text
         lea     af_sector_ctrl,a0
-        lea     chunky_buf+132*320+276,a1
+        lea     chunky_buf+248*640+552,a1
         moveq   #0,d6
 .jg_okl:tst.b   (a0,d6.w)
         bne.s   .jg_okn
@@ -303,9 +300,10 @@ af_jumpgate_computer:
         blt.s   .jg_okl
 
         lea     af_jg_ex(pc),a2
-        lea     chunky_buf+224*320+24,a3
+        lea     chunky_buf+420*640+48,a3
         jsr     fs2_draw_mini_text
-        jsr     c2p_160x128_to_aga
+        jsr     c2p_640x480_to_aga
+        move.b  #1,swap_ready
         move.b  kbd_held_raw,d0
         cmp.b   #$ff,d0
         beq.w   .jg_lp

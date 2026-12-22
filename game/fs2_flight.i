@@ -35,8 +35,8 @@ fs2_flight_update_360:
         bra.w   .kbd_done
 .k_ctr: cmp.b   #$33,d0                 ; C = centrowanie drazka
         bne.s   .k_ets1
-        move.w  #160,mouse_x
-        move.w  #116,mouse_y
+        move.w  #320,mouse_x
+        move.w  #240,mouse_y
         bra.w   .kbd_done
 
         ; ETS: 1 ($01)=Bron, 2 ($02)=Tarcze, 3 ($03)=Silniki, 4 ($04)=Reset
@@ -66,8 +66,8 @@ fs2_flight_update_360:
 .kbd_done:
 
         ; 2. Bezposrednie, precyzyjne celowanie mysza (1:1 z ruchem dloni, zero plywania po zatrzymaniu!)
-        move.w  #160,mouse_x
-        move.w  #116,mouse_y
+        move.w  #320,mouse_x
+        move.w  #240,mouse_y
 
         move.w  mouse_dx,d0
         beq.s   .m_noyaw
